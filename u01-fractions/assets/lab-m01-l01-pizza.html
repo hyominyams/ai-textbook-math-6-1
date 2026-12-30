@@ -6,7 +6,7 @@
 <title>피자·빵 공평 분배기</title>
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&family=Noto+Sans+Thai:wght@500;700;800&family=Noto+Sans+Khmer:wght@500;700;800&display=swap">
 <style>
   :root{--rose:#E11D48;--rose-deep:#9F1239;--rose-mid:#FDA4AF;--rose-pastel:#FFE4E6;--rose-soft:#FFF1F2;--navy:#2B4C7E;--navy-deep:#1d3557;--ink:#25304a;--muted:#5b6478;--line:#ecc9cd;--good:#0f7a55;--good-bg:#e8f8f0;--bad:#dc2626;--bad-bg:#fff0f0;
     --font:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;--disp:"NanumSquareRound",var(--font);--num:"Outfit",var(--font)}
@@ -87,12 +87,22 @@
   .ans small{line-height:1.3;align-self:center}
   @media (max-aspect-ratio:1/1){.panel{min-height:14.500rem}.foods{order:-1;flex-basis:100%;justify-content:center}}
   @media (max-aspect-ratio:1/1){.foods button{flex:1}.controls{gap:.7rem}}
+
+  /* 한국어 밖의 언어: 낱말 단위 줄바꿈을 풀고 태국어·크메르어는 글꼴과 줄 간격을 넉넉하게 */
+  html:not(:lang(ko)) body{word-break:normal}
+  :lang(th){--font:"Noto Sans Thai","Leelawadee UI",Pretendard,sans-serif;--disp:var(--font)}
+  :lang(km){--font:"Noto Sans Khmer","Khmer UI","Leelawadee UI",Pretendard,sans-serif;--disp:var(--font)}
+  h1{font-size:calc(1.85rem*var(--k,1))} .note{font-size:calc(1.35rem*var(--k,1))} .t{font-size:calc(1.3rem*var(--k,1))} .panel small{font-size:calc(1.25rem*var(--k,1))}
+  button{font-size:calc(1.4rem*var(--k,1))} button.main{font-size:calc(1.5rem*var(--k,1))} .stepper{font-size:calc(1.25rem*var(--k,1))} .stepper button{font-size:2.2rem} header button{white-space:nowrap}
+  :is(:lang(th),:lang(km)) :is(h1,.note,.t,button,.name,.hint){line-height:1.45}
+  @media (max-aspect-ratio:1/1){h1{font-size:calc(1.7rem*var(--k,1))}}
+  .sym{font-style:normal;font-family:var(--num);font-weight:800;margin-right:.25em;color:var(--navy)} .sym.a{color:var(--rose-deep)}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-pie" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico,#ffe4e6)"/><path d="M12 12V3M12 12l7.8 4.5M12 12l-7.8 4.5"/></symbol><symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5" fill="var(--ico,#ffe4e6)"/><path d="M9 4v16M15 4v16M3 12h18"/></symbol><symbol id="i-steps" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V15h5v-5h5V5h6v15z" fill="var(--ico,#ffe4e6)"/></symbol><symbol id="i-cut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6" fill="var(--ico,#ffe4e6)"/><circle cx="6" cy="18" r="2.6" fill="var(--ico,#ffe4e6)"/><path d="M8.2 7.5 20 17M8.2 16.5 20 7"/></symbol><symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.6h4.6"/></symbol><symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4M6 4h12l-3 4 3 4H6" fill="var(--ico,#ffe4e6)"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17c0-2-3-3.600-3-7a6 6 0 0 1 12 0c0 3.400-3 5-3 7z" fill="var(--ico,#ffe4e6)"/><path d="M9.500 20.500h5"/></symbol><symbol id="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico,#ffe4e6)"/><path d="m7.500 12.300 3 3 6-6.500"/></symbol><symbol id="i-no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico,#ffe4e6)"/><path d="m8.500 8.500 7 7m0-7-7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.700 5.700 6.300.800-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.800z" fill="var(--ico,#ffe4e6)"/></symbol></defs></svg>
 <main class="lab">
-  <header><h1><svg class="ico " aria-hidden="true"><use href="#i-pie"/></svg><span data-t="title"></span></h1><span class="rule"><i class="ex" style="font-style:normal;font-size:1em;color:inherit">● ÷ ▲ = <span class="fr"><span>●</span><span>▲</span></span></i></span><button type="button" id="reset"><svg class="ico " aria-hidden="true"><use href="#i-reset"/></svg><span data-t="reset"></span></button></header>
+  <header><h1><svg class="ico " aria-hidden="true"><use href="#i-pie"/></svg><span data-t="title"></span></h1><span class="rule"><i class="ex" style="font-style:normal;font-size:1em;color:var(--navy)"><span class="hot">▲</span> ÷ ● = <span class="fr"><span class="hot">▲</span><span>●</span></span></i></span><button type="button" id="reset"><svg class="ico " aria-hidden="true"><use href="#i-reset"/></svg><span data-t="reset"></span></button></header>
   <section class="body">
     <div class="stage"><svg id="scene" viewBox="0 0 360 250" role="img" data-a="scene">
       <defs>
@@ -110,8 +120,8 @@
   </section>
   <section class="controls">
     <div class="foods" role="group" data-a="food"><button type="button" data-food="pizza"><svg viewBox="-31 -31 62 62" aria-hidden="true"><use href="#food-pizza"/></svg><span data-t="pizza"></span></button><button type="button" data-food="bread"><svg viewBox="-31 -31 62 62" aria-hidden="true"><use href="#food-bread"/></svg><span data-t="bread"></span></button></div>
-    <div class="stepper" role="group" data-a="countLabel"><span data-t="countLabel"></span><div><button type="button" id="mMinus" data-a="minus">−</button><output id="mOut"></output><button type="button" id="mPlus" data-a="plus">+</button></div></div>
-    <div class="stepper" role="group" data-a="peopleLabel"><span data-t="peopleLabel"></span><div><button type="button" id="nMinus" data-a="minus">−</button><output id="nOut"></output><button type="button" id="nPlus" data-a="plus">+</button></div></div>
+    <div class="stepper" role="group" data-a="countLabel"><span><i class="sym a" aria-hidden="true">▲</i><span data-t="countLabel"></span></span><div><button type="button" id="mMinus" data-a="minus">−</button><output id="mOut"></output><button type="button" id="mPlus" data-a="plus">+</button></div></div>
+    <div class="stepper" role="group" data-a="peopleLabel"><span><i class="sym" aria-hidden="true">●</i><span data-t="peopleLabel"></span></span><div><button type="button" id="nMinus" data-a="minus">−</button><output id="nOut"></output><button type="button" id="nPlus" data-a="plus">+</button></div></div>
     <button type="button" class="main" id="cut"><svg class="ico " aria-hidden="true"><use href="#i-cut"/></svg><span data-t="cut"></span></button>
   </section>
   <p class="note" id="mission" aria-live="polite"></p>
@@ -192,6 +202,231 @@
       "rest": "The other pieces are for {k} more",
       "mission": "<b>Mission</b> Share 5 breads among 4 people. What is one share as a mixed number? Try it!",
       "win": "Mission complete! 5 ÷ 4 = [5/4] = [1 1/4], so each person gets [1 1/4]."
+    },
+    "zh": {
+      "title": "披萨和面包公平分",
+      "reset": "重置",
+      "scene": "操作台上的披萨和我的盘子",
+      "food": "选择食物",
+      "pizza": "披萨",
+      "bread": "面包",
+      "countLabel": "食物（个）",
+      "peopleLabel": "人数（人）",
+      "minus": "减少一个",
+      "plus": "增加一个",
+      "cut": "平均切开分一分",
+      "plate": "我的盘子（1 人份）",
+      "ask": "每人能分到多少？",
+      "each": "{m} 块 [1/{n}]",
+      "improper": "假分数",
+      "proper": "真分数",
+      "mixed": "带分数",
+      "whole": "自然数",
+      "reduce": "约分后",
+      "less": "不到 1 个。",
+      "rest": "其余的归另外 {k} 人",
+      "mission": "<b>任务</b> 5 个面包平均分给 4 人，每人分到多少？用带分数表示，动手试试！",
+      "win": "任务完成！5 ÷ 4 = [5/4] = [1 1/4]，每人分到 [1 1/4] 个。"
+    },
+    "vi": {
+      "title": "Chia đều pizza và bánh mì",
+      "reset": "Làm lại",
+      "scene": "Pizza trên bàn và đĩa của em",
+      "food": "Chọn món",
+      "pizza": "Pizza",
+      "bread": "Bánh mì",
+      "countLabel": "Số bánh",
+      "peopleLabel": "Số người",
+      "minus": "Bớt một",
+      "plus": "Thêm một",
+      "cut": "Cắt đều và chia",
+      "plate": "Đĩa của em (phần của 1 người)",
+      "ask": "Mỗi người được bao nhiêu?",
+      "each": "{m} miếng [1/{n}]",
+      "improper": "Phân số lớn hơn hoặc bằng 1",
+      "proper": "Phân số nhỏ hơn 1",
+      "mixed": "Hỗn số",
+      "whole": "Số tự nhiên",
+      "reduce": "Rút gọn",
+      "less": "Ít hơn 1 cái bánh.",
+      "rest": "Phần còn lại là của {k} bạn khác",
+      "mission": "<b>Nhiệm vụ</b> Chia đều 5 bánh mì cho 4 người. Mỗi người được bao nhiêu? Viết bằng hỗn số nhé!",
+      "win": "Hoàn thành! 5 ÷ 4 = [5/4] = [1 1/4], mỗi người được [1 1/4] cái."
+    },
+    "ja": {
+      "title": "ピザ・パンを等しく分けよう",
+      "reset": "リセット",
+      "scene": "台の上のピザと自分の皿",
+      "food": "食べ物を選ぶ",
+      "pizza": "ピザ",
+      "bread": "パン",
+      "countLabel": "食べ物（個）",
+      "peopleLabel": "人数（人）",
+      "minus": "一つへらす",
+      "plus": "一つふやす",
+      "cut": "等分して分ける",
+      "plate": "自分の皿（1人分）",
+      "ask": "1人分はどれだけですか。",
+      "each": "[1/{n}] が {m} 個",
+      "improper": "仮分数",
+      "proper": "真分数",
+      "mixed": "帯分数",
+      "whole": "自然数",
+      "reduce": "約分すると",
+      "less": "1個より少ないです。",
+      "rest": "残りはほかの {k} 人の分",
+      "mission": "<b>ミッション</b> パン5個を4人で等分すると、1人分は帯分数でいくつ？ やってみよう！",
+      "win": "ミッション成功！ 5 ÷ 4 = [5/4] = [1 1/4]、1人分は [1 1/4] 個です。"
+    },
+    "ru": {
+      "title": "Делим пиццу и хлеб поровну",
+      "reset": "Сброс",
+      "scene": "Пицца на столе и моя тарелка",
+      "food": "Выбрать еду",
+      "pizza": "Пицца",
+      "bread": "Хлеб",
+      "countLabel": "Сколько еды",
+      "peopleLabel": "Сколько людей",
+      "minus": "Убрать одну",
+      "plus": "Добавить одну",
+      "cut": "Разрезать и раздать",
+      "plate": "Моя тарелка (доля одного)",
+      "ask": "Сколько получит каждый?",
+      "each": "Кусков по [1/{n}]: {m}",
+      "improper": "Неправильная дробь",
+      "proper": "Правильная дробь",
+      "mixed": "Смешанное число",
+      "whole": "Натуральное число",
+      "reduce": "Сократим",
+      "less": "Меньше одной целой.",
+      "rest": "Остальные куски — другим (их {k})",
+      "mission": "<b>Задание</b> Раздели 5 хлебов на 4 человек. Какова доля одного? Ответ — смешанное число.",
+      "win": "Готово! 5 ÷ 4 = [5/4] = [1 1/4]. Каждый получит [1 1/4] хлеба."
+    },
+    "th": {
+      "title": "แบ่งพิซซ่าและขนมปังให้เท่ากัน",
+      "reset": "เริ่มใหม่",
+      "scene": "พิซซ่าบนโต๊ะและจานของฉัน",
+      "food": "เลือกอาหาร",
+      "pizza": "พิซซ่า",
+      "bread": "ขนมปัง",
+      "countLabel": "อาหาร (ชิ้น)",
+      "peopleLabel": "จำนวนคน",
+      "minus": "ลดหนึ่ง",
+      "plus": "เพิ่มหนึ่ง",
+      "cut": "ตัดเท่า ๆ กันแล้วแบ่ง",
+      "plate": "จานของฉัน (ส่วนของ 1 คน)",
+      "ask": "แต่ละคนได้เท่าไร?",
+      "each": "[1/{n}] จำนวน {m} ชิ้น",
+      "improper": "เศษเกิน",
+      "proper": "เศษส่วนแท้",
+      "mixed": "จำนวนคละ",
+      "whole": "จำนวนนับ",
+      "reduce": "ทอนแล้วได้",
+      "less": "น้อยกว่า 1 ชิ้นเต็ม",
+      "rest": "ส่วนที่เหลือเป็นของเพื่อนอีก {k} คน",
+      "mission": "<b>ภารกิจ</b> แบ่งขนมปัง 5 ชิ้นให้ 4 คนเท่า ๆ กัน แต่ละคนได้เท่าไร? ตอบเป็นจำนวนคละ",
+      "win": "สำเร็จ! 5 ÷ 4 = [5/4] = [1 1/4] แต่ละคนได้ [1 1/4] ชิ้น"
+    },
+    "tl": {
+      "title": "Pantay na Hatian ng Pizza at Tinapay",
+      "reset": "I-reset",
+      "scene": "Pizza sa mesa at ang plato ko",
+      "food": "Pumili ng pagkain",
+      "pizza": "Pizza",
+      "bread": "Tinapay",
+      "countLabel": "Ilang piraso",
+      "peopleLabel": "Ilang tao",
+      "minus": "Bawasan ng isa",
+      "plus": "Dagdagan ng isa",
+      "cut": "Hatiin at ibahagi",
+      "plate": "Plato ko (para sa 1 tao)",
+      "ask": "Gaano karami ang sa bawat isa?",
+      "each": "{m} piraso ng [1/{n}]",
+      "improper": "Improper fraction",
+      "proper": "Proper fraction",
+      "mixed": "Mixed number",
+      "whole": "Natural na bilang",
+      "reduce": "Pinasimple",
+      "less": "Mas kaunti sa 1 buo.",
+      "rest": "Ang iba ay para sa {k} pang kaibigan",
+      "mission": "<b>Misyon</b> Hatiin ang 5 tinapay sa 4 na tao. Ano ang bahagi ng isa bilang mixed number?",
+      "win": "Tagumpay! 5 ÷ 4 = [5/4] = [1 1/4], kaya tig-[1 1/4] ang bawat isa."
+    },
+    "km": {
+      "title": "ចែកភីហ្សា និងនំប៉័ងឱ្យស្មើគ្នា",
+      "reset": "ចាប់ផ្តើមឡើងវិញ",
+      "scene": "ភីហ្សាលើតុ និងចានរបស់ខ្ញុំ",
+      "food": "ជ្រើសអាហារ",
+      "pizza": "ភីហ្សា",
+      "bread": "នំប៉័ង",
+      "countLabel": "ចំនួននំ",
+      "peopleLabel": "ចំនួនមនុស្ស",
+      "minus": "បន្ថយមួយ",
+      "plus": "បន្ថែមមួយ",
+      "cut": "កាត់ស្មើៗ ហើយចែក",
+      "plate": "ចានរបស់ខ្ញុំ (ចំណែក 1 នាក់)",
+      "ask": "ម្នាក់ៗបានប៉ុន្មាន?",
+      "each": "[1/{n}] ចំនួន {m} ដុំ",
+      "improper": "ប្រភាគលើស",
+      "proper": "ប្រភាគតូចជាង 1",
+      "mixed": "ចំនួនចម្រុះ",
+      "whole": "ចំនួនធម្មជាតិ",
+      "reduce": "សម្រួលរួច",
+      "less": "តិចជាង 1 ដុំពេញ។",
+      "rest": "ដុំដែលនៅសល់សម្រាប់មិត្ត {k} នាក់ទៀត",
+      "mission": "<b>បេសកកម្ម</b> ចែកនំប៉័ង 5 ឱ្យ 4 នាក់ស្មើគ្នា។ ម្នាក់បានប៉ុន្មាន? ឆ្លើយជាចំនួនចម្រុះ។",
+      "win": "ជោគជ័យ! 5 ÷ 4 = [5/4] = [1 1/4] ម្នាក់ៗបាន [1 1/4]។"
+    },
+    "mn": {
+      "title": "Пицца, талхыг тэнцүү хуваая",
+      "reset": "Дахин эхлэх",
+      "scene": "Ширээн дээрх пицца ба миний таваг",
+      "food": "Хоол сонгох",
+      "pizza": "Пицца",
+      "bread": "Талх",
+      "countLabel": "Хоолны тоо",
+      "peopleLabel": "Хүний тоо",
+      "minus": "Нэгээр хасах",
+      "plus": "Нэгээр нэмэх",
+      "cut": "Тэнцүү хувааж өгөх",
+      "plate": "Миний таваг (1 хүний хувь)",
+      "ask": "Нэг хүнд хэд ногдох вэ?",
+      "each": "[1/{n}] хэмжээтэй {m} зүсэм",
+      "improper": "Засагдах бутархай",
+      "proper": "Зөв бутархай",
+      "mixed": "Холимог бутархай",
+      "whole": "Натурал тоо",
+      "reduce": "Хураавал",
+      "less": "Нэг бүтнээс бага.",
+      "rest": "Үлдсэн нь өөр {k} найзын хувь",
+      "mission": "<b>Даалгавар</b> 5 талхыг 4 хүнд тэнцүү хуваа. Нэг хүнд хэд ногдох вэ? Холимог бутархайгаар хэл.",
+      "win": "Амжилттай! 5 ÷ 4 = [5/4] = [1 1/4]. Нэг хүнд [1 1/4] талх ногдоно."
+    },
+    "uz": {
+      "title": "Pitsa va nonni teng bo'lamiz",
+      "reset": "Qaytadan",
+      "scene": "Stoldagi pitsa va mening likopcham",
+      "food": "Taom tanlash",
+      "pizza": "Pitsa",
+      "bread": "Non",
+      "countLabel": "Taom soni",
+      "peopleLabel": "Odam soni",
+      "minus": "Bitta kamaytirish",
+      "plus": "Bitta ko'paytirish",
+      "cut": "Teng kesib bo'lish",
+      "plate": "Mening likopcham (1 kishining ulushi)",
+      "ask": "Bir kishiga qancha tegadi?",
+      "each": "[1/{n}] dan {m} bo'lak",
+      "improper": "Noto'g'ri kasr",
+      "proper": "To'g'ri kasr",
+      "mixed": "Aralash son",
+      "whole": "Natural son",
+      "reduce": "Qisqartirsak",
+      "less": "1 butundan kam.",
+      "rest": "Qolgan bo'laklar yana {k} do'stga",
+      "mission": "<b>Topshiriq</b> 5 ta nonni 4 kishiga teng bo'l. Bir kishiga qancha tegadi? Aralash son bilan ayt.",
+      "win": "Bajarildi! 5 ÷ 4 = [5/4] = [1 1/4]. Har kishiga [1 1/4] ta non tegadi."
     }
   };
 
@@ -203,20 +438,31 @@
   let lang = 'ko';
   // 문장 속 {이름}은 값으로, [a/b]와 [w a/b]는 세로 분수로 바꾼다
   function t(key, v = {}) {
-    const s = (I18N[lang][key] ?? I18N.ko[key])
+    const s = (I18N[lang][key] ?? I18N.en[key])
       .replace(/\{(\w+):(\S+?)\/(\S+?)\}/g, (_, k, end, open) => v[k] + ('013678'.includes(String(v[k]).at(-1)) ? end : open))   // {n:은/는} 받침 있는 수 / 없는 수
       .replace(/\{(\w+)\}/g, (_, k) => v[k])
       .replace(/([÷×]) /g, '$1&nbsp;');
     return s.replace(/\[(?:(\d+) )?(\d+)\/(\d+)\]/g, (_, w, a, b) => w ? mx(w, a, b) : fr(a, b));
   }
   function applyLang(next) {
-    lang = Object.hasOwn(I18N, next) ? next : 'ko';
+    lang = Object.hasOwn(I18N, next) ? next : 'en'   // 없는 언어는 모든 교구·영상에서 영어로;
     document.documentElement.lang = lang === 'ko-easy' ? 'ko' : lang;
     document.title = t('title');
     document.querySelectorAll('[data-t]').forEach(el => { el.innerHTML = t(el.dataset.t); });
     document.querySelectorAll('[data-a]').forEach(el => el.setAttribute('aria-label', t(el.dataset.a)));
     render();
   }
+  /* 글이 칸을 넘으면 그 칸의 글자를 84%까지 줄인다 */
+  const FIT = [['h1', (el, r) => el.offsetHeight > 4.6 * r || tooWide(el)], ['.controls', (el, r) => tooWide(el) || el.offsetHeight > (innerWidth > innerHeight ? 6.4 : 17) * r], ['.panel', el => tooTall(el) || tooWide(el)], ['.note', (el, r) => el.offsetHeight > 5.4 * r]];
+  function fit() {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    for (const [sel, full] of FIT) document.querySelectorAll(sel).forEach(el => {
+      for (let k = 1; ; k -= .04) { el.style.setProperty('--k', k); if (k <= .84 || !full(el, rem)) break; }
+    });
+  }
+  const tooWide = el => el.scrollWidth > el.clientWidth + 1, tooTall = el => el.scrollHeight > el.clientHeight + 1;
+  addEventListener('resize', () => fit());
+  document.fonts?.ready.then(() => fit());
   window.addEventListener('message', e => {
     if (e.data?.type === 'set-lang') applyLang(e.data.lang);
     if (e.data?.type === 'set-cvd') document.body.classList.toggle('cvd-mode', !!e.data.enabled);
@@ -279,6 +525,7 @@
     }
     $('mission').className = 'note' + (won ? ' win' : '');
     $('mission').innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-' + (won ? 'ok' : 'flag') + '"/></svg><span>' + t(won ? 'win' : 'mission') + '</span>';
+    fit();
   }
   function setup() {
     run++;

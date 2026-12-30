@@ -44,7 +44,7 @@
       display: inline-flex; align-items: center; gap: 5px; transition: all .15s;
     }
     .btn:hover { background: var(--green-soft); border-color: var(--green); }
-    .btn.primary { background: var(--green-deep); color: #fff; border-color: var(--green-deep); --ico-fill: rgba(255,255,255,.3); }
+    .btn.primary { background: var(--green-deep); color: #fff; border-color: var(--green-deep); --ico-fill: rgba(255,255,255,0.28); }
     .btn.primary:hover { background: #881337; }
     .btn[hidden] { display: none; }
 
@@ -277,18 +277,18 @@
     .stamp span {font-size:11px}
     .slot,.num-input {font-family:var(--font);font-size:14px}
     .slot {min-width:87px;padding-inline:6px}
-    #inp-q4b {width:94px}
+
     .calc-box label {display:block}
     .calc-box label+label {border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
     .result {color:var(--green-deep)}
-    .match-wrap {grid-template-columns:minmax(0,1fr) 18% minmax(0,1.75fr)}
+    .match-wrap {grid-template-columns:minmax(0,1fr) 18% minmax(0,1fr)}
     #leftCol {grid-column:1;grid-row:1}
     #rightCol {grid-column:3;grid-row:1}
     .match-col {display:grid;grid-template-rows:repeat(3,1fr)}
     .match-svg {position:absolute;inset:0;width:100%;height:100%;grid-column:2 / 3;grid-row:1 / 2;pointer-events:none}
     .match-svg path {stroke:var(--green-deep);stroke-width:2.8;fill:none}
     .is-wrong .pair-miss {stroke:var(--red);stroke-dasharray:5 3}
-    .match-node {height:100%}
+    .match-node {height:100%;column-gap:.55em}.calc-box .m-frac-input{align-items:center;justify-items:center}
     .match-node.active {box-shadow:0 0 0 2px var(--green)}
     .essay-area {display:block;min-height:98px}
     .kw-pill.hit:before {margin-right:3px}
@@ -397,11 +397,11 @@
 
 <div class="exam-grid"><div class="col"><article class="q-block" id="q1" data-pts="15" aria-labelledby="head1"><svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><path d="M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6" fill="none" stroke="#dc2626" stroke-width="3.1" stroke-linecap="round"/></svg>
 <svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg><h2 class="q-head" id="head1"><span class="q-num">01</span><span><span class="q-type">4지선다</span> 빵 2개를 3명이 똑같이 나눕니다. 한 사람이 받는 양은 몇 개인가요?</span><span class="q-pts">15점</span></h2><div class="mc-list" data-q="q1" data-ans="1" role="group" aria-labelledby="head1"><button class="mc-opt" data-v="0" aria-pressed="false"><span class="mc-circ">1</span><span><span class="m-frac" aria-label="2분의 3"><span>3</span><span>2</span></span></span></button><button class="mc-opt" data-v="1" aria-pressed="false"><span class="mc-circ">2</span><span><span class="m-frac" aria-label="3분의 2"><span>2</span><span>3</span></span></span></button><button class="mc-opt" data-v="2" aria-pressed="false"><span class="mc-circ">3</span><span><span class="m-frac" aria-label="3분의 1"><span>1</span><span>3</span></span></span></button><button class="mc-opt" data-v="3" aria-pressed="false"><span class="mc-circ">4</span><span><span class="m-frac" aria-label="2분의 1"><span>1</span><span>2</span></span></span></button></div><div class="explain" id="exp-q1"><b class="earned"></b><strong>정답 ②</strong> 2 ÷ 3 = <span class="m-frac" aria-label="3분의 2"><span>2</span><span>3</span></span>입니다.</div></article><article class="q-block" id="q2" data-pts="15" aria-labelledby="head2"><svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><path d="M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6" fill="none" stroke="#dc2626" stroke-width="3.1" stroke-linecap="round"/></svg>
-<svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg><h2 class="q-head" id="head2"><span class="q-num">02</span><span><span class="q-type">빈칸 채우기</span> <span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span> ÷ 2를 곱셈으로 바꾸어 계산합니다. 보기에서 순서대로 고르세요.</span><span class="q-pts">15점</span></h2><div class="blank-sentence"><span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span> ÷ 2 = <span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span> × <button class="slot" data-slot="0" data-ans="1/2" aria-label="빈칸 1">?</button> = <button class="slot" data-slot="1" data-ans="3/8" aria-label="빈칸 2">?</button></div><div class="chip-bank"><button class="word-chip" data-word="2">2</button><button class="word-chip" data-word="1/2"><span class="m-frac"><span>1</span><span>2</span></span></button><button class="word-chip" data-word="3/8"><span class="m-frac"><span>3</span><span>8</span></span></button><button class="word-chip" data-word="3/4"><span class="m-frac"><span>3</span><span>4</span></span></button></div><p class="guide screen">보기를 누르면 첫 빈칸에 들어갑니다. 채운 칸을 누르면 취소됩니다.</p><div class="explain" id="exp-q2"><b class="earned"></b><strong>1/2 · 3/8</strong> 2로 나누는 것은 <span class="m-frac" aria-label="2분의 1"><span>1</span><span>2</span></span>을 곱하는 것과 같습니다.</div></article><article class="q-block" id="q3" data-pts="20" aria-labelledby="head3"><svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><path d="M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6" fill="none" stroke="#dc2626" stroke-width="3.1" stroke-linecap="round"/></svg>
+<svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg><h2 class="q-head" id="head2"><span class="q-num">02</span><span><span class="q-type">빈칸 채우기</span> <span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span> ÷ 2를 곱셈으로 바꾸어 계산합니다. 약분한 답이 되도록 보기에서 순서대로 고르세요.</span><span class="q-pts">15점</span></h2><div class="blank-sentence"><span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span> ÷ 2 = <span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span> × <button class="slot" data-slot="0" data-ans="1/2" aria-label="빈칸 1">?</button> = <button class="slot" data-slot="1" data-ans="3/8" aria-label="빈칸 2">?</button></div><div class="chip-bank"><button class="word-chip" data-word="2">2</button><button class="word-chip" data-word="1/2"><span class="m-frac"><span>1</span><span>2</span></span></button><button class="word-chip" data-word="3/8"><span class="m-frac"><span>3</span><span>8</span></span></button><button class="word-chip" data-word="3/4"><span class="m-frac"><span>3</span><span>4</span></span></button></div><p class="guide screen">보기를 누르면 첫 빈칸에 들어갑니다. 채운 칸을 누르면 취소됩니다.</p><div class="explain" id="exp-q2"><b class="earned"></b><strong>1/2 · 3/8</strong> 2로 나누는 것은 <span class="m-frac" aria-label="2분의 1"><span>1</span><span>2</span></span>을 곱하는 것과 같습니다.</div></article><article class="q-block" id="q3" data-pts="20" aria-labelledby="head3"><svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><path d="M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6" fill="none" stroke="#dc2626" stroke-width="3.1" stroke-linecap="round"/></svg>
 <svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg><h2 class="q-head" id="head3"><span class="q-num">03</span><span><span class="q-type">4지선다</span> <span class="m-frac" aria-label="7분의 6"><span>6</span><span>7</span></span> ÷ 3의 계산 결과를 고르세요. 가장 간단한 분수로 나타냅니다.</span><span class="q-pts">20점</span></h2><div class="mc-list" data-q="q3" data-ans="2" role="group" aria-labelledby="head3"><button class="mc-opt" data-v="0" aria-pressed="false"><span class="mc-circ">1</span><span><span class="m-frac" aria-label="21분의 6"><span>6</span><span>21</span></span></span></button><button class="mc-opt" data-v="1" aria-pressed="false"><span class="mc-circ">2</span><span><span class="m-frac" aria-label="7분의 3"><span>3</span><span>7</span></span></span></button><button class="mc-opt" data-v="2" aria-pressed="false"><span class="mc-circ">3</span><span><span class="m-frac" aria-label="7분의 2"><span>2</span><span>7</span></span></span></button><button class="mc-opt" data-v="3" aria-pressed="false"><span class="mc-circ">4</span><span><span class="m-frac" aria-label="2분의 7"><span>7</span><span>2</span></span></span></button></div><div class="explain" id="exp-q3"><b class="earned"></b><strong>정답 ③</strong> <span class="m-frac" aria-label="7분의 6"><span>6</span><span>7</span></span>은 <span class="m-frac" aria-label="7분의 1"><span>1</span><span>7</span></span>이 6개이므로 셋으로 나누면 각각 <span class="m-frac" aria-label="7분의 1"><span>1</span><span>7</span></span>이 2개입니다.</div></article></div><div class="col"><article class="q-block" id="q4" data-pts="15" aria-labelledby="head4"><svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><path d="M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6" fill="none" stroke="#dc2626" stroke-width="3.1" stroke-linecap="round"/></svg>
 <svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg><h2 class="q-head" id="head4"><span class="q-num">04</span><span><span class="q-type">직접 입력</span> 리본 3 m를 4명에게 똑같이 나누면 한 사람에게 몇 m씩 돌아가나요? 분자와 분모를 입력하세요. 크기가 같은 분수도 정답입니다.</span><span class="q-pts">15점</span></h2><div class="calc-box">3 ÷ 4 = <span class="m-frac-input"><input id="inp-q4a" type="number" min="0" step="1" inputmode="numeric" aria-label="답의 분자"><input id="inp-q4b" type="number" min="1" step="1" inputmode="numeric" aria-label="답의 분모"></span> m</div><div class="explain" id="exp-q4"><b class="earned"></b><strong><span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span> m</strong> 3 ÷ 4 = <span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span>입니다. 크기가 같은 분수도 정답입니다.</div></article><article class="q-block" id="q5" data-pts="15" aria-labelledby="head5"><svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><path d="M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6" fill="none" stroke="#dc2626" stroke-width="3.1" stroke-linecap="round"/></svg>
 <svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg><h2 class="q-head" id="head5"><span class="q-num">05</span><span><span class="q-type">선 긋기</span> 계산식과 그 값이 같도록 하나씩 연결하세요.</span><span class="q-pts">15점</span></h2><p class="guide screen">왼쪽과 오른쪽을 하나씩 누르세요. 같은 짝을 다시 고르면 선이 지워집니다.</p><div class="match-wrap" id="matchWrap"><div class="match-col" id="leftCol"><button class="match-node" data-side="L" data-id="0" aria-pressed="false"><span class="m-frac" aria-label="5분의 4"><span>4</span><span>5</span></span> ÷ 2</button><button class="match-node" data-side="L" data-id="1" aria-pressed="false"><span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span> ÷ 3</button><button class="match-node" data-side="L" data-id="2" aria-pressed="false"><span class="m-frac" aria-label="3분의 2"><span>2</span><span>3</span></span> ÷ 2</button></div><svg class="match-svg" id="matchSvg" aria-hidden="true" preserveAspectRatio="none"></svg><div class="match-col" id="rightCol"><button class="match-node" data-side="R" data-id="1" aria-pressed="false"><span class="m-frac" aria-label="4분의 1"><span>1</span><span>4</span></span></button><button class="match-node" data-side="R" data-id="2" aria-pressed="false"><span class="m-frac" aria-label="3분의 1"><span>1</span><span>3</span></span></button><button class="match-node" data-side="R" data-id="0" aria-pressed="false"><span class="m-frac" aria-label="5분의 2"><span>2</span><span>5</span></span></button></div></div><div class="sr" id="matchStatus" aria-live="polite"></div><div class="explain" id="exp-q5"><b class="earned"></b><strong>차례로 <span class="m-frac" aria-label="5분의 2"><span>2</span><span>5</span></span>, <span class="m-frac" aria-label="4분의 1"><span>1</span><span>4</span></span>, <span class="m-frac" aria-label="3분의 1"><span>1</span><span>3</span></span></strong> 한 몫에 나누는 수를 곱하면 처음 분수가 됩니다.</div></article><article class="q-block" id="q6" data-pts="20" aria-labelledby="head6"><svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><path d="M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6" fill="none" stroke="#dc2626" stroke-width="3.1" stroke-linecap="round"/></svg>
-<svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg><h2 class="q-head" id="head6"><span class="q-num">06</span><span><span class="q-type">서술형</span> <span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span> ÷ 2를 계산하는 방법과 답을 설명하세요.</span><span class="q-pts">20점</span></h2><textarea class="essay-area" id="essayInput" aria-label="계산 방법과 답" placeholder="계산하는 방법과 답을 써 보세요."></textarea><div class="kw-row" id="kwRow"><b>핵심어 확인</b><span class="kw-pill" data-kw="곱|×">곱하기</span><span class="kw-pill" data-kw="1/2|2분의1|이분의일">2분의 1</span><span class="kw-pill" data-kw="3/8|8분의3|팔분의삼">8분의 3</span><span class="kw-pill" data-kw="나누|÷|등분">나누기</span><output id="hits">0 / 4</output></div><div class="explain" id="exp-q6"><b class="earned"></b><strong>예시 답안</strong> 2로 나누는 것은 <span class="m-frac" aria-label="2분의 1"><span>1</span><span>2</span></span>을 곱하는 것과 같으므로 <span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span> × <span class="m-frac" aria-label="2분의 1"><span>1</span><span>2</span></span> = <span class="m-frac" aria-label="8분의 3"><span>3</span><span>8</span></span>입니다.<span class="hand-tip">정답을 포함해 핵심어 세 묶음 이상이면 20점, 그 밖에 두 묶음 이상이면 10점입니다. 핵심어만으로 내용의 정확성을 판단할 수 없으므로 예시 답안과 비교하세요.</span></div></article></div></div></main>
+<svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg><h2 class="q-head" id="head6"><span class="q-num">06</span><span><span class="q-type">서술형</span> <span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span> ÷ 2를 계산하는 방법과 답을 설명하세요.</span><span class="q-pts">20점</span></h2><textarea class="essay-area" id="essayInput" aria-label="계산 방법과 답" placeholder="계산하는 방법과 답을 써 보세요."></textarea><p class="screen" style="font-size:12px;line-height:1.45;margin:6px 0">정답을 포함해 세 묶음 이상 들어가면 20점, 그 밖에 두 묶음 이상이면 10점입니다.</p><div class="kw-row" id="kwRow"><b>핵심어 확인</b><span class="kw-pill" data-kw="곱|×">곱하기</span><span class="kw-pill" data-kw="1/2|2분의1|이분의일">곱하는 분수</span><span class="kw-pill" data-kw="3/8|8분의3|팔분의삼">계산한 답</span><span class="kw-pill" data-kw="나누|÷|등분">나누기</span><output id="hits">0 / 4</output></div><div class="explain" id="exp-q6"><b class="earned"></b><strong>예시 답안</strong> 2로 나누는 것은 <span class="m-frac" aria-label="2분의 1"><span>1</span><span>2</span></span>을 곱하는 것과 같으므로 <span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span> × <span class="m-frac" aria-label="2분의 1"><span>1</span><span>2</span></span> = <span class="m-frac" aria-label="8분의 3"><span>3</span><span>8</span></span>입니다.<span class="hand-tip">정답을 포함해 세 묶음 이상 들어가면 20점, 그 밖에 두 묶음 이상이면 10점입니다. 핵심어만으로 내용의 정확성을 판단할 수 없으므로 예시 답안과 비교하세요.</span></div></article></div></div></main>
 <script>
 
 'use strict';
@@ -492,10 +492,10 @@ const matchObserver=new ResizeObserver(drawLines);
 matchObserver.observe($('matchWrap'));
 nodes.forEach(node=>matchObserver.observe(node));
 function checkKeywords(){
-  const text=essay.value.normalize('NFC').replace(/\s/g,'');
+  const text=essay.value.normalize('NFKC').replace(/\s+/g,' ').replace(/(\d)\s*(\/|분의)\s*(?=\d)/g,'$1$2');
   let count=0;
   for(const p of all('.kw-pill')){
-    const hit=p.dataset.kw.split('|').some(k=>{if(!/\d/.test(k))return text.includes(k);return new RegExp('(^|[^0-9])'+k+'(?![0-9])').test(text)});
+    const hit=p.dataset.kw.split('|').some(k=>{if(!/\d/.test(k))return text.includes(k);return new RegExp('(^|[^0-9./])'+k+'(?![0-9/]|[.][0-9])').test(text)});
     p.classList.toggle('hit',hit);if(hit)count++;
   }
   $('hits').textContent=count+' / 4';
@@ -521,7 +521,7 @@ function scoreCard(card){
   }
   if(card.id==='q4'){
     const a=$('inp-q4a'),b=$('inp-q4b'),av=Number(a.value),bv=Number(b.value);
-    const ok=a.value.trim()!=='' && b.value.trim()!=='' && Number.isSafeInteger(av) && Number.isSafeInteger(bv) && av>0 && bv>0 && av*currentSet.q4[1]===bv*currentSet.q4[0];
+    const ok=a.value.trim()!=='' && b.value.trim()!=='' && Number.isSafeInteger(av) && Number.isSafeInteger(bv) && av>0 && bv>0 && av*currentSet.q4[2]*currentSet.q4[3]===bv*(currentSet.q4[0]*currentSet.q4[2]+currentSet.q4[1]);
     result(a,ok,'inp');result(b,ok,'inp');return ok?15:0;
   }
   if(card.id==='q5'){
@@ -548,7 +548,13 @@ function clearCard(card){
   if(card.id==='q5'){selected=null;pairs.clear();syncPairs()}
   if(card.id==='q6')checkKeywords();
 }
+function showEssayNumbers(graded){
+  const pills=all('.kw-pill');
+  pills[1].textContent=graded?pills[1].dataset.answer:'곱하는 분수';
+  pills[2].textContent=graded?pills[2].dataset.answer:'계산한 답';
+}
 function clearScore(){
+  showEssayNumbers(false);
   $('scoreBox').classList.remove('graded');$('scoreVal').textContent='—';
   $('stamp').classList.remove('show');$('retryWrongBtn').hidden=true;
   $('gradeBtn').disabled=false;
@@ -566,6 +572,7 @@ $('gradeBtn').onclick=()=>{
   }
   $('scoreVal').textContent=total;
   $('scoreBox').classList.add('graded');
+  showEssayNumbers(true);
   $('stampScore').textContent=total+'점';
   $('stampText').textContent=total>=85?'참 잘했어요!':total>=60?'조금만 더!':'다시 도전!';
   $('stamp').classList.add('show');
@@ -593,17 +600,17 @@ $('resetBtn').onclick=()=>{
 
 // 네 유형 묶음은 모두 자연수로 나누며 회차마다 모든 문항의 숫자가 바뀝니다.
 const sets=[
- {q1:[2,3],q2:[3,4,2],q3:[6,7,3],q4:[3,4],q5:[[4,5,2],[3,4,3],[2,3,2]],q6:[5,6,2]},
- {q1:[3,5],q2:[2,5,3],q3:[8,9,4],q4:[5,6],q5:[[6,7,3],[4,9,2],[3,5,3]],q6:[4,5,3]},
- {q1:[4,7],q2:[3,5,2],q3:[9,10,3],q4:[7,8],q5:[[8,9,4],[6,11,3],[4,7,2]],q6:[3,7,4]},
- {q1:[5,8],q2:[4,7,3],q3:[4,5,2],q4:[2,5],q5:[[6,13,2],[8,11,4],[9,10,3]],q6:[5,8,3]}
+ {q1:[7,4],q2:[4,5,6],q3:[6,7,3],q4:[1,1,4,2],q5:[[4,5,2],[3,4,3],[2,3,2]],q6:[5,6,2]},
+ {q1:[8,5],q2:[6,7,4],q3:[8,9,4],q4:[2,1,3,4],q5:[[6,7,3],[4,9,2],[3,5,3]],q6:[4,5,3]},
+ {q1:[9,7],q2:[8,9,6],q3:[9,10,3],q4:[1,3,5,6],q5:[[8,9,4],[6,11,3],[4,7,2]],q6:[3,7,4]},
+ {q1:[11,6],q2:[6,11,9],q3:[4,5,2],q4:[3,1,2,5],q5:[[6,13,2],[8,11,4],[9,10,3]],q6:[5,8,3]}
 ];
 let round=1, currentSet=sets[0];
 const fraction=(a,b)=>`<span class="m-frac" aria-label="${b}분의 ${a}"><span>${a}</span><span>${b}</span></span>`;
 const gcd=(a,b)=>b?gcd(b,a%b):a;
 const reducedFraction=(a,b)=>{const g=gcd(a,b);return [a/g,b/g]};
 const answerMarkup=(id,html)=>{$('exp-q'+id).innerHTML='<b class="earned"></b>'+html};
-const question=(id,kind,html)=>{$('head'+id).children[1].innerHTML=`<span class="q-type">${kind}</span> ${html}`};
+const question=(id,kind,html)=>{const title=$('head'+id).children[1];title.dataset.original=title.innerHTML=`<span class="q-type">${kind}</span> ${html}`};
 function renderChoices(q,values,correct){
  const list=$('q'+q).querySelector('.mc-list');list.dataset.ans=correct;
  values.forEach(([a,b],i)=>{list.children[i].lastElementChild.innerHTML=fraction(a,b)});
@@ -611,6 +618,13 @@ function renderChoices(q,values,correct){
 function rotate(values,offset){
   const start=offset%values.length;
   return values.slice(start).concat(values.slice(0,start));
+}
+let easy=false;
+function refreshQuestions(){
+ for(const el of all('.q-block h2 > :nth-child(2)')){
+  if(!el.dataset.original)continue;
+  el.innerHTML=easy?el.dataset.original.replace('똑같이 나눕니다.','똑같이 나눠요.').replace('한 사람이 받는 양은 몇 개인가요?', '한 명은 몇 개를 받나요?').replace('식을 곱셈으로 바꾸어 계산합니다. 약분한 답이 되도록 보기에서 순서대로 고르세요.', '를 곱셈으로 바꿔요. 곱할 분수와 약분한 답을 골라요.').replace('의 계산 결과를 고르세요. 가장 간단한 분수로 나타냅니다.', '를 계산해요. 가장 간단한 분수를 골라요.').replace('한 사람의 몫을 분수로 쓰세요. 크기가 같은 분수도 정답입니다.', '한 명이 받는 길이를 분수로 써요. 같은 값도 맞아요.').replace('하나에 얼마씩 돌아가는지 곱셈을 이용해 설명하세요.', '하나에 얼마씩 담을까요? 곱셈으로 풀이를 써요.').replace('선물 하나에 얼마씩 담을까요?', '선물 하나에 몇 m씩 쓸까요?'):el.dataset.original;
+ }
 }
 function renderSet(set){
  const variant=(round-1)%sets.length;
@@ -632,16 +646,18 @@ function renderSet(set){
    chips[i].dataset.word=value;const parts=value.split('/');
    chips[i].innerHTML=parts.length===2?fraction(parts[0],parts[1]):value;
  });
- answerMarkup(2,`<strong>${fraction(1,n)} · ${fraction(ca,cb)}</strong> 나누는 수가 ${n}이면 ${fraction(1,n)}만큼을 구합니다.`);
+ answerMarkup(2,`<strong>${fraction(1,n)} · ${fraction(ca,cb)}</strong> ${fraction(a,b)} × ${fraction(1,n)} = ${fraction(a,b*n)}입니다. 분자와 분모를 ${gcd(a,b*n)}(으)로 나누어 약분합니다.`);
  [a,b,n]=set.q3;const k=a/n;
  question(3,'4지선다',`${fraction(a,b)} ÷ ${n}의 계산 결과를 고르세요. 가장 간단한 분수로 나타냅니다.`);
  renderChoices(3,rotate([[1,b],[a,b],[k,b],[b,k]],variant),answerIndex(2));
  answerMarkup(3,`<strong>정답 ${number(2)}</strong> 크기가 ${fraction(1,b)}인 조각 ${a}개를 ${n}등분하면 한 묶음은 ${k}개입니다.`);
- [a,b]=set.q4;
- question(4,'직접 입력',`리본 ${a} m를 ${b}명에게 똑같이 나누면 한 사람에게 몇 m씩 돌아가나요? 분자와 분모를 입력하세요. 크기가 같은 분수도 정답입니다.`);
+ const [whole,top,bottom,divisor]=set.q4;
+ const total=whole*bottom+top;
+ const mixed='<span class="m-mixed">'+whole+fraction(top,bottom)+'</span>';
+ question(4,'직접 입력','리본 '+mixed+' m를 '+divisor+'명에게 똑같이 나눕니다. 한 사람의 몫을 분수로 쓰세요. 크기가 같은 분수도 정답입니다.');
  const box=$('q4').querySelector('.calc-box'),input=box.querySelector('.m-frac-input');
- box.replaceChildren(document.createTextNode(`${a} ÷ ${b} = `),input,document.createTextNode(' m'));
- answerMarkup(4,`<strong>${fraction(a,b)} m</strong> ${a} ÷ ${b} = ${fraction(a,b)}입니다. 크기가 같은 분수도 정답입니다.`);
+ box.replaceChildren();box.insertAdjacentHTML('beforeend',mixed+' ÷ '+divisor+' = ');box.append(input,' m');
+ answerMarkup(4,'<strong>'+fraction(...reducedFraction(total,bottom*divisor))+' m</strong> '+mixed+' ÷ '+divisor+' = '+fraction(total,bottom)+' × '+fraction(1,divisor)+' = '+fraction(total,bottom*divisor)+'입니다.');
  const results=[];
  const order=[[1,2,0],[2,0,1],[2,1,0],[1,0,2]][variant];
  all('#rightCol .match-node').forEach((node,i)=>node.dataset.id=String(order[i]));
@@ -649,12 +665,13 @@ function renderSet(set){
  answerMarkup(5,`<strong>차례로 ${results.join(', ')}</strong> 한 몫에 나누는 수를 곱하면 처음 분수가 됩니다.`);
  [a,b,n]=set.q6;const [ea,eb]=reducedFraction(a,b*n);
  const [noun,unit,group]=[['주스','L','컵'],['리본','m','선물'],['물감','L','통'],['밀가루','kg','봉지']][variant];
- question(6,'서술형',`${noun} ${fraction(a,b)} ${unit}를 ${group} ${n}개에 똑같이 나눕니다. ${group} 하나에 얼마씩 돌아가는지 곱셈을 이용해 설명하세요.`);
+ question(6,'서술형',`${noun} ${fraction(a,b)} ${unit}${unit==='kg'?'을':'를'} ${group} ${n}개에 똑같이 나눕니다. ${group} 하나에 얼마씩 돌아가는지 곱셈을 이용해 설명하세요.`);
  const pills=all('.kw-pill');
- pills[1].dataset.kw=`1/${n}|${n}분의1`;pills[1].textContent=`${n}분의 1`;
- pills[2].dataset.kw=`${ea}/${eb}|${eb}분의${ea}`;pills[2].textContent=`${eb}분의 ${ea}`;
- answerMarkup(6,`<strong>예시 답안</strong> 전체를 ${n}등분한 한 몫은 ${fraction(1,n)}만큼이므로 곱셈으로 나타내면 ${fraction(a,b)} × ${fraction(1,n)} = ${fraction(ea,eb)} ${unit}입니다.<span class="hand-tip">핵심어 세 묶음 이상은 20점, 두 묶음은 10점입니다. 핵심어만으로 내용의 정확성을 판단할 수 없으므로 예시 답안과 비교하세요.</span>`);
- syncChips();syncPairs();checkKeywords();
+ pills[1].dataset.kw=`1/${n}|${n}분의1`;pills[1].dataset.answer=`${n}분의 1`;
+ pills[2].dataset.kw=`${ea}/${eb}|${eb}분의${ea}`;pills[2].dataset.answer=`${eb}분의 ${ea}`;
+ answerMarkup(6,`<strong>예시 답안</strong> 전체를 ${n}등분한 한 몫은 ${fraction(1,n)}만큼이므로 곱셈으로 나타내면 ${fraction(a,b)} × ${fraction(1,n)} = ${fraction(ea,eb)} ${unit}입니다.<span class="hand-tip">정답을 포함해 세 묶음 이상 들어가면 20점, 그 밖에 두 묶음 이상이면 10점입니다. 핵심어만으로 내용의 정확성을 판단할 수 없으므로 예시 답안과 비교하세요.</span>`);
+ showEssayNumbers(false);
+ refreshQuestions();syncChips();syncPairs();checkKeywords();
 }
 renderSet(currentSet);
 $('newTestBtn').onclick=()=>{
@@ -662,6 +679,7 @@ $('newTestBtn').onclick=()=>{
  $('state').textContent=round+'회차 · 6문항 · 100점';window.scrollTo(0,0);
 };
 window.addEventListener('message',event=>{
+  if(event.source===parent&&event.data?.type==='set-lang'){easy=event.data.lang==='ko-easy';refreshQuestions()}
   if(event.source===parent&&event.data?.type==='set-cvd')document.body.classList.toggle('cvd-mode',!!event.data.enabled);
 });
 if(window!==parent)parent.postMessage({type:'module-ready'},'*');

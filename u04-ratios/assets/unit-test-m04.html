@@ -1,0 +1,426 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>4단원 실전 단원평가 · 비와 비율</title><style>
+    :root {
+      --green: #0D9488; --green-deep: #115E59; --green-soft: #F0FDFA; --green-pastel: #CCFBF1;
+      --ink: #1e293b; --muted: #52637a; --line: #eadcbf; --paper: #ffffff;
+      --red: #dc2626; --red-soft: #fef2f2; --good: #059669;
+      --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
+      --disp: "NanumSquareRound", var(--font);
+      --num: "Outfit", sans-serif;
+      --hand: "Gowun Dodum", var(--font);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: #e9f1f8;
+      color: var(--ink);
+      padding: 20px 16px 40px;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .ico { width: 1.15em; height: 1.15em; vertical-align: -.2em; }
+
+    /* 상단 액션 바 */
+    .toolbar {
+      max-width: 1020px; margin: 0 auto 14px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
+    }
+    .toolbar-left { display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 700; color: var(--green-deep); }
+    .tag { background: var(--green-deep); color: #fff; font-family: var(--num); font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px; }
+    .toolbar-btns { display: flex; gap: 7px; flex-wrap: wrap; }
+    .btn {
+      font: 700 13px var(--font); padding: 7px 13px; border-radius: 8px; cursor: pointer;
+      border: 1px solid var(--line); background: #fff; color: var(--green-deep);
+      display: inline-flex; align-items: center; gap: 5px; transition: all .15s;
+    }
+    .btn:hover { background: var(--green-soft); border-color: var(--green); }
+    .btn.primary { background: var(--green-deep); color: #fff; border-color: var(--green-deep); --ico-fill: rgba(255,255,255,.3); }
+    .btn.primary:hover { background: #881337; }
+    .btn[hidden] { display: none; }
+
+    /* A4 출판 시험지 시트 */
+    .sheet {
+      position: relative;
+      max-width: 1020px; margin: 0 auto;
+      background: var(--paper);
+      border: 1px solid #eadcbf;
+      border-radius: 4px;
+      box-shadow: 0 14px 36px rgba(18, 43, 72, 0.12);
+      padding: 28px 34px 30px;
+    }
+
+    /* 시험지 머리글 */
+    .exam-header {
+      display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: end;
+      border-bottom: 2.5px solid var(--green-deep); padding-bottom: 14px; margin-bottom: 20px;
+    }
+    .exam-kicker { font-size: 12px; font-weight: 800; color: var(--green-deep); letter-spacing: .04em; margin-bottom: 4px; }
+    .exam-title { font-family: var(--disp); font-size: 27px; font-weight: 800; color: #0f2942; display: flex; align-items: center; gap: 10px; }
+    .exam-title .u-badge {
+      font-family: var(--num); font-size: 15px; font-weight: 900;
+      color: var(--green-deep); background: var(--green-pastel); border: 1.5px solid var(--green);
+      padding: 2px 10px; border-radius: 6px;
+    }
+    .student-meta {
+      display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted);
+    }
+    .meta-box {
+      border: 1px solid #beaff6; border-radius: 6px; padding: 5px 10px; background: var(--green-soft);
+      display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--green-deep);
+    }
+    .meta-box input {
+      width: 82px; border: none; border-bottom: 1.5px solid var(--green-deep); background: transparent;
+      font: 700 13.5px var(--font); color: var(--ink); text-align: center; outline: none;
+    }
+    .score-box {
+      min-width: 112px; border: 1.5px solid var(--green-deep); border-radius: 8px;
+      text-align: center; padding: 4px 12px; background: #fff;
+    }
+    .score-box small { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); }
+    .score-box strong { font-family: var(--num); font-size: 24px; font-weight: 900; color: var(--green-deep); }
+    .score-box.graded strong { color: var(--red); }
+
+    /* 선생님 빨간 도장 */
+    .stamp {
+      position: absolute; top: 22px; right: 162px;
+      width: 96px; height: 96px; border-radius: 50%;
+      border: 3.5px solid var(--red); color: var(--red);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transform: rotate(-14deg) scale(1.6); opacity: 0; pointer-events: none;
+      background: rgba(254, 242, 242, 0.88);
+      box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3.5px var(--red);
+      transition: transform .35s cubic-bezier(.2, 1.5, .4, 1), opacity .25s;
+    }
+    .stamp.show { opacity: .94; transform: rotate(-12deg) scale(1); }
+    .stamp b { font-family: var(--num); font-size: 24px; font-weight: 900; line-height: 1; }
+    .stamp span { font-family: var(--hand); font-size: 12px; font-weight: 700; margin-top: 3px; }
+
+    /* 2단 시험지 본문 */
+    .exam-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0 30px; position: relative;
+    }
+    .exam-grid::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
+      width: 1px; background: #eadcbf;
+    }
+    .col { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+
+    /* 개별 문항 */
+    .q-block { position: relative; padding-bottom: 16px; border-bottom: 1px dashed #eadcbf; }
+    .q-block:last-child { border-bottom: 0; padding-bottom: 0; }
+    .q-block.hide-correct { opacity: .38; pointer-events: none; }
+    .q-head {
+      display: flex; align-items: baseline; gap: 7px; margin-bottom: 8px;
+      font-size: 14.5px; font-weight: 700; line-height: 1.5; color: #13283d;
+    }
+    .q-num {
+      font-family: var(--num); font-size: 17px; font-weight: 900; color: var(--green-deep);
+      flex: none; position: relative; display: inline-block; min-width: 24px;
+    }
+    .q-pts {
+      flex: none; margin-left: auto; font-size: 11px; font-weight: 700;
+      color: var(--muted); background: #f1f6fb; padding: 1px 6px; border-radius: 4px;
+    }
+    .q-type {
+      display: inline-block; font-size: 11px; font-weight: 800; color: var(--green-deep);
+      background: var(--green-pastel); padding: 1px 7px; border-radius: 4px; margin-right: 4px;
+      vertical-align: 1px;
+    }
+
+    /* 빨간 색연필 채점 마크 (○ / /) */
+    .grade-mark {
+      position: absolute; left: -12px; top: -10px; width: 46px; height: 46px;
+      pointer-events: none; opacity: 0; transform: scale(.7); transition: all .25s ease;
+    }
+    .q-block.is-right .grade-mark.mark-o,
+    .q-block.is-wrong .grade-mark.mark-x { opacity: .92; transform: scale(1); }
+
+    /* 자료 박스 */
+    .data-box {
+      border: 1px solid #eadcbf; border-radius: 8px; background: #fffdf7;
+      padding: 10px 12px; margin: 8px 0 10px;
+    }
+    .data-box svg { display: block; width: 100%; height: auto; }
+
+    /* 유형 1: 4지선다 원형 번호 */
+    .mc-list { list-style: none; display: grid; gap: 6px; }
+    .mc-opt {
+      display: flex; align-items: baseline; gap: 8px; padding: 6px 9px;
+      border: 1px solid #e3def4; border-radius: 7px; cursor: pointer;
+      font-size: 13.5px; line-height: 1.45; background: #fff; transition: all .12s;
+    }
+    .mc-opt:hover { border-color: var(--green); background: var(--green-soft); }
+    .mc-opt.selected { border-color: var(--green-deep); background: var(--green-pastel); font-weight: 700; color: #115E59; }
+    .mc-opt.ans-good { border-color: var(--good); background: #ecfdf5; color: #065f46; font-weight: 700; }
+    .mc-opt.ans-bad { border-color: var(--red); background: var(--red-soft); color: #991b1b; }
+    .mc-circ {
+      flex: none; width: 20px; height: 20px; border-radius: 50%;
+      border: 1.5px solid #6b859e; display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--num); font-size: 11.5px; font-weight: 800; color: #36506b;
+    }
+    .mc-opt.selected .mc-circ { background: var(--green-deep); border-color: var(--green-deep); color: #fff; }
+
+    /* 유형 2: 빈칸 단어 칩 채우기 */
+    .blank-sentence {
+      background: var(--green-soft); border: 1px solid #dbd1ff; border-radius: 8px;
+      padding: 12px 14px; font-size: 14.5px; font-weight: 700; line-height: 2; text-align: center;
+      margin-bottom: 10px;
+    }
+    .slot {
+      display: inline-flex; align-items: center; justify-content: center; min-width: 78px; height: 28px;
+      padding: 0 10px; margin: 0 3px; border: 1.5px dashed var(--green-deep); border-radius: 6px;
+      background: #fff; color: var(--green-deep); font-weight: 800; cursor: pointer; vertical-align: middle;
+    }
+    .slot.filled { border-style: solid; background: var(--green-pastel); }
+    .slot.slot-good { border-color: var(--good); background: #ecfdf5; color: #065f46; }
+    .slot.slot-bad { border-color: var(--red); background: var(--red-soft); color: #991b1b; }
+    .chip-bank { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .word-chip {
+      font: 700 12.5px var(--font); padding: 5px 11px; border-radius: 99px;
+      border: 1px solid #b9abe8; background: #fff; color: var(--green-deep); cursor: pointer;
+    }
+    .word-chip:hover { background: var(--green-pastel); }
+    .word-chip.used { opacity: .35; cursor: default; }
+
+    /* 유형 3: 단답·숫자 입력 */
+    .calc-box {
+      background: #fffdf7; border: 1px solid #d9d3f4; border-radius: 8px;
+      padding: 12px 14px; font-size: 14px; line-height: 1.7;
+    }
+    .num-input {
+      width: 68px; padding: 4px 8px; margin: 0 4px; text-align: center;
+      font: 800 16px var(--num); color: var(--green-deep);
+      border: 1.5px solid var(--green-deep); border-radius: 6px; background: #fff;
+    }
+    .num-input.inp-good { border-color: var(--good); background: #ecfdf5; color: #065f46; }
+    .num-input.inp-bad { border-color: var(--red); background: var(--red-soft); color: #991b1b; }
+
+    /* 유형 4: SVG 선 긋기 짝짓기 */
+    .match-wrap { position: relative; display: grid; grid-template-columns: 1fr 56px 1fr; align-items: stretch; gap: 0; margin-top: 6px; }
+    .match-col { display: flex; flex-direction: column; gap: 8px; }
+    .match-node {
+      font: 700 12.5px var(--font); padding: 8px 10px; border-radius: 8px;
+      border: 1.5px solid #eadcbf; background: #fff; color: var(--ink); cursor: pointer;
+      text-align: center; min-height: 40px; display: flex; align-items: center; justify-content: center;
+      transition: all .12s;
+    }
+    .match-node:hover { border-color: var(--green); background: var(--green-soft); }
+    .match-node.active { border-color: var(--green-deep); background: var(--green-pastel); color: var(--green-deep); box-shadow: 0 0 0 2px rgba(14,165,233,.25); }
+    .match-node.paired { border-color: var(--green-deep); background: #ecfdf5; }
+    .match-svg { position: relative; width: 56px; height: 100%; overflow: visible; }
+
+    /* 유형 5: 서술형 + 핵심어 체크 */
+    .essay-area {
+      width: 100%; min-height: 78px; padding: 10px 12px; border: 1.5px solid #c1b7e5; border-radius: 8px;
+      font: 500 13.5px/1.55 var(--font); color: var(--ink); resize: vertical; background: #fff;
+    }
+    .essay-area:focus { outline: none; border-color: var(--green-deep); background: #fcfeff; }
+    .kw-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; align-items: center; font-size: 11.5px; color: var(--muted); }
+    .kw-pill { padding: 2px 8px; border-radius: 99px; border: 1px solid #cbd9e6; background: #f8fafc; font-weight: 700; color: #64748b; }
+    .kw-pill.hit { border-color: var(--good); background: #ecfdf5; color: #065f46; }
+
+    /* 해설 박스 */
+    .explain {
+      display: none; margin-top: 9px; padding: 8px 11px; border-radius: 7px;
+      background: #F0FDFA; border: 1px solid #efddb8; font-size: 12.5px; line-height: 1.5; color: #26415c;
+    }
+    .explain.show { display: block; }
+    .explain strong { color: var(--green-deep); }
+    .explain .hand-tip { font-family: var(--hand); color: #8a3a10; margin-top: 3px; display: block; }
+
+    /* A4 인쇄 모드 */
+
+    body {padding:12px 14px 28px;background:#fff8e8;line-height:1.45}
+    .toolbar,.sheet {max-width:1120px}
+    .toolbar {position:sticky;top:0;z-index:5;box-shadow:0 4px 15px #1d123b10}
+    .sheet {padding:22px 30px 26px;border-top:4px solid var(--green-deep)}
+    .exam-header {align-items:center}
+    .exam-title {color:#251949;font-size:26px}
+    .q-head {font-family:var(--disp);font-weight:800;font-size:15.5px}
+    .q-block {scroll-margin-top:78px}
+    .match-wrap {isolation:isolate}
+    .match-node {z-index:1}
+    .match-node.paired {position:relative}
+    .match-node.paired::after {content:'';position:absolute;width:7px;height:7px;border-radius:50%;background:var(--green-deep);top:calc(50% - 3.5px)}
+    #leftCol .paired::after{right:-4px}
+    #rightCol .paired::after{left:-4px}
+    .is-wrong .match-node.paired::after{background:currentColor}
+    @media print {.match-node.paired::after{display:none}}
+    @media screen and (min-width:821px) and (max-width:1020px){.exam-title{font-size:21px}}
+    .data-box {padding:7px 10px}
+    .data-box p,.guide {color:#58506d;line-height:1.45;font-size:12px;text-align:center;margin:5px auto}
+    .data-box svg {max-height:166px}
+    .cells svg {max-height:142px}
+    .data-box p {margin-bottom:0}
+    .mc-opt {font-family:inherit;text-align:left;color:inherit;width:100%;align-items:center}
+    button:not(:disabled) {cursor:pointer}
+    button:disabled {cursor:default}
+    button:disabled,input:disabled,textarea:disabled {opacity:1;-webkit-text-fill-color:currentColor}
+    .btn:disabled,.word-chip.used {opacity:.55}
+    .mc-opt.ans-good:after,.kw-pill.hit:before {content:'✓';margin-left:auto;font-weight:900}
+    .mc-opt.ans-bad:after {content:'×';margin-left:auto;font-weight:900}
+    .q-block.hide-correct {opacity:.55}
+    .q-block.hide-correct .explain {display:none}
+    .explain .earned {margin-right:7px;color:var(--red)}
+    .stamp {top:12px;right:322px;width:78px;height:78px;z-index:1}
+    .stamp b {font-size:20px}
+    .stamp span {font-size:11px}
+    .slot,.num-input {font-family:var(--font);font-size:14px}
+    .slot {min-width:87px;padding-inline:6px}
+    #inp-q4b {width:94px}
+    .calc-box label {display:block}
+    .calc-box label+label {border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
+    .result {color:var(--green-deep)}
+    .match-wrap {grid-template-columns:minmax(0,1fr) 18% minmax(0,1fr)}
+    #leftCol {grid-column:1;grid-row:1}
+    #rightCol {grid-column:3;grid-row:1}
+    .match-col {display:grid;grid-template-rows:repeat(3,1fr)}
+    .match-svg {position:absolute;inset:0;width:100%;height:100%;grid-column:2 / 3;grid-row:1 / 2;pointer-events:none}
+    .match-svg path {stroke:var(--green-deep);stroke-width:2.8;fill:none}
+    .is-wrong .pair-miss {stroke:var(--red);stroke-dasharray:5 3}
+    .match-node {height:100%}
+    .match-node.active {box-shadow:0 0 0 2px var(--green)}
+    .essay-area {display:block;min-height:98px}
+    .kw-pill.hit:before {margin-right:3px}
+    .kw-row output {font-weight:800;color:var(--green-deep)}
+    .sr {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+    :focus-visible,.meta-box input:focus,.essay-area:focus {outline:3px solid #d08700;outline-offset:2px}
+    .cvd-mode {--green:#0072b2;--green-deep:#005587;--green-soft:#f2f8fd;--green-pastel:#d8efff;--good:#005587;--red:#ab4300;--red-soft:#fff1df;background:#ecf5fb}
+    .cvd-mode :is(.ans-good,.inp-good,.slot-good,.hit){background:#e3f4ff;color:#00466f;border:2px solid #005587}
+    .cvd-mode :is(.ans-bad,.inp-bad,.slot-bad){background:#fff1df;color:#853300;border:2px dashed #ab4300}
+    .cvd-mode .data-box,.cvd-mode .calc-box {background:#fff}
+    @media screen and (max-width:950px) {
+      .stamp{position:static;display:none;flex:none;width:72px;height:72px}
+      .stamp.show{display:flex;margin:0 auto 8px}
+      .sheet {padding:18px}
+      .exam-title {font-size:22px}
+      .exam-header {gap:10px}
+      .q-block {scroll-margin-top:125px}
+    }
+    @media screen and (max-width:820px) {
+      .exam-grid,.exam-header {grid-template-columns:minmax(0,1fr)}
+      .exam-grid::before {display:none}
+      .col+.col {margin-top:22px}
+      .student-meta,.toolbar-btns {width:100%;justify-content:space-between}
+      .toolbar {gap:6px;padding:8px}
+      .btn {padding:7px;font-size:12px}
+      .sheet {padding:16px}
+      body {padding:5px}
+      .toolbar-btns {justify-content:flex-start;gap:5px}
+      .q-head {font-size:14px}
+      .blank-sentence {font-size:13px;padding:8px}
+      .match-node {padding:6px 3px}
+      .meta-box input {width:72px}
+      .exam-title {font-size:20px}
+      .toolbar-left {font-size:12px}
+      .score-box {min-width:96px}
+      .u-badge {flex:none}
+      .q-block {scroll-margin-top:150px}
+    }
+    @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+    @page {size:A4 portrait;margin:10mm}
+    @media print {
+      *{print-color-adjust:exact;-webkit-print-color-adjust:exact;transition:none!important}
+      body,body.cvd-mode {background:white;padding:0;--green-deep:#115E59}
+      .sheet {max-width:none;padding:0;border:0;box-shadow:none}
+      .toolbar,.stamp,.grade-mark,.kw-row,.explain,.screen,.match-svg,.mc-opt:after,.sr {display:none!important}
+      .exam-title {font-size:17pt}.exam-header {margin-bottom:4mm;padding-bottom:3mm;gap:2mm}
+      .exam-grid {grid-template-columns:1fr 1fr;gap:7mm}
+      .col{gap:3.5mm}
+      .q-block {break-inside:avoid;padding-bottom:3mm;opacity:1!important}
+      .q-head {font-size:10pt;margin-bottom:1.4mm;gap:1mm}
+      .q-pts,.q-type {font-size:7pt}
+      .data-box {padding:1mm;margin:1.5mm 0}
+      .data-box svg {max-height:34mm}.cells svg {max-height:29mm}
+      .data-box p,.guide {font-size:7.5pt;margin:1mm}
+      .mc-list {gap:1mm}
+      .sheet .q-block :is(.mc-opt,.match-node,.word-chip,.slot,.num-input,.essay-area,.mc-circ) {background:white!important;border:1px solid #85968d!important;color:#221b39!important;opacity:1!important;box-shadow:none;font-weight:500}
+      .mc-opt {font-size:8.7pt;padding:1mm;gap:1.5mm;line-height:1.35}
+      .mc-circ {width:4.5mm;height:4.5mm;font-size:8pt}
+      .blank-sentence,.calc-box {padding:2mm;font-size:9pt}
+      .slot {min-width:19mm;padding:0 1mm;height:6mm}
+      .chip-bank {gap:1mm}.word-chip {font-size:8pt;padding:1mm 1.6mm}
+      .match-node {min-height:8mm;font-size:8pt;padding:1mm}
+      .match-col {gap:1.4mm}
+      .essay-area {height:30mm;resize:none}
+      .sheet .q-block :is(.slot,.num-input,.essay-area),.score-box strong,.meta-box input {color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}
+      input::placeholder,textarea::placeholder{color:transparent!important}
+    }
+
+   .m-frac-input input {width:3em;min-width:0;text-align:center;font:700 15px var(--font);border:1px solid var(--green-deep);border-radius:4px;background:white} .m-frac-input input.inp-good{border-color:var(--good);background:#ecfdf5}.m-frac-input input.inp-bad{border-color:var(--red);background:var(--red-soft)} @media print {.m-frac-input input{color:transparent!important;-webkit-text-fill-color:transparent!important}} .word-chip:has(.m-frac),.slot:has(.m-frac){height:auto;min-height:2.9em;vertical-align:middle;padding:3px 10px}.calc-box .m-frac-input{width:max-content;gap:5px;position:relative}.calc-box .m-frac-input input{width:50px;appearance:textfield}.calc-box .m-frac-input::after{content:"";position:absolute;top:50%;width:100%;height:1.5px;background:currentColor}.m-frac-input input::-webkit-inner-spin-button{appearance:none} @media print{.word-chip:has(.m-frac){font-size:9pt}.slot .m-frac{visibility:hidden}} 
+.long-answer{display:inline-grid;grid-template-columns:32px 86px;gap:2px 0;align-items:center;font-size:19px;font-variant-numeric:tabular-nums}
+.long-answer input{grid-column:2;width:100%;margin:0;text-align:center}
+.long-answer span{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+.long-answer span:after{content:"";height:31px;width:12px;border:solid currentColor;border-width:0 2px 0 0;border-radius:50%}
+.long-answer b{border-top:2px solid currentColor;text-align:center}
+
+.m-frac{display:inline-grid;vertical-align:middle;justify-items:stretch;text-align:center;line-height:1.2;min-width:1.6em;margin:0 3px}
+.m-frac>span{padding:2px 4px}
+.m-frac>span:first-child{border-bottom:1.6px solid currentColor}
+.m-frac input{width:58px;margin:0;text-align:center}
+#q3 .calc-box{display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap}
+#q3 .calc-box label{display:flex;align-items:center;gap:6px;margin:0;padding:0;border:0}
+#q3 input{width:70px;margin:0}
+.rubric{font-size:12px;line-height:1.5;margin:6px 0}
+@media print{.rubric{font-size:8pt}.m-frac input{padding:1mm}.m-frac>span{padding:1px 3px}}
+.cvd-toggle{font-size:12px}.btn.primary{--ico-fill:rgba(255,255,255,.28)}
+</style></head><body><div class="toolbar"><div class="toolbar-left"><span class="tag">MATH 6-1</span><span id="state"></span></div><div class="toolbar-btns"><button class="btn" id="new">새 문제지로 바꾸기</button><button class="btn" id="reset">초기화</button><button class="btn" id="retry" hidden>틀린 문제 다시 풀기</button><button class="btn cvd-toggle" id="cvd" aria-pressed="false">색약 모드</button><button class="btn" onclick="print()">인쇄하기</button><button class="btn primary" id="grade">채점하기</button></div></div><main class="sheet"><header class="exam-header"><div><div class="exam-kicker">초등 수학 6-1 · 단원 마무리</div><h1 class="exam-title"><span class="u-badge">04</span> 비와 비율 실전 단원평가</h1></div><div class="student-meta"><label class="meta-box">이름 <input aria-label="이름"></label><div class="score-box" id="score"><small>내 점수</small><strong id="total">—</strong><small>/ 100점</small></div></div></header><div class="stamp" id="stamp"><b id="stampScore"></b><span id="stampText"></span></div><div class="exam-grid"><div class="col" id="col1"></div><div class="col" id="col2"></div></div></main><script>
+'use strict';
+const $=id=>document.getElementById(id),all=(s,r=document)=>[...r.querySelectorAll(s)];
+const sets=[
+ {a:3,b:5,frac:[3,5],dec:.6,pct:60,price:10000,off:2000,rate:20,match:[['0.2','20%'],['0.5','50%'],['0.75','75%']],salt:6,water:300,conc:2},
+ {a:2,b:5,frac:[2,5],dec:.4,pct:40,price:20000,off:5000,rate:25,match:[['0.1','10%'],['0.4','40%'],['0.8','80%']],salt:6,water:200,conc:3},
+ {a:3,b:4,frac:[3,4],dec:.75,pct:75,price:30000,off:3000,rate:10,match:[['0.3','30%'],['0.6','60%'],['0.9','90%']],salt:10,water:200,conc:5},
+ {a:1,b:5,frac:[1,5],dec:.2,pct:20,price:40000,off:6000,rate:15,match:[['0.25','25%'],['0.7','70%'],['0.8','80%']],salt:8,water:200,conc:4}
+];let round=0,pairs=new Map(),selected=null,observer;
+function card(i,type,q,body,pts){return '<article class="q-block" id="q'+i+'" data-pts="'+pts+'"><svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19" fill="none" stroke="#dc2626" stroke-width="3"/></svg><svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 L9 41" stroke="#dc2626" stroke-width="4"/></svg><h2 class="q-head"><span class="q-num">0'+i+'</span><span><span class="q-type">'+type+'</span> '+q+'</span><span class="q-pts">'+pts+'점</span></h2>'+body+'<div class="explain" id="exp'+i+'"></div></article>'}
+function particle(number,withFinal,withoutFinal){
+  return /[013678]$/.test(String(number))?withFinal:withoutFinal;
+}
+function reading(z){
+  const {a,b}=z;
+  return [b+'에 대한 '+a+'의 비',a+'의 '+b+'에 대한 비',a+particle(a,'과','와')+' '+b+'의 비',a+' 대 '+b][round%4];
+}
+function fraction(n,d){
+  return '<span class="m-frac"><span>'+n+'</span><span>'+d+'</span></span>';
+}
+function render(){
+  const z=sets[round%4];
+  pairs.clear();selected=null;if(observer)observer.disconnect();
+  let choices=[reading(z),z.a+'에 대한 '+z.b+'의 비',z.b+particle(z.b,'과','와')+' '+z.a+'의 합',z.b+'에서 '+z.a+particle(z.a,'을','를')+' 뺀 값'];
+  let k=round%4;choices=choices.slice(k).concat(choices.slice(0,k));
+$('col1').innerHTML=card(1,'비 읽기','비 '+z.a+' : '+z.b+particle(z.b,'을','를')+' 바르게 읽은 것은 어느 것인가요?',
+  '<div class="mc-list">'+choices.map((x,i)=>'<button class="mc-opt" data-value="'+x+'" aria-pressed="false"><span class="mc-circ">'+(i+1)+'</span>'+x+'</button>').join('')+'</div>',15)
++card(2,'비율 · 분수','여학생 '+z.a+'명, 남학생 '+z.b+'명이 있어요. 남학생 수에 대한 여학생 수의 비율을 분수로 나타내세요.',
+  '<div class="calc-box">비율 = '+fraction('<input class="num-input" id="num" inputmode="numeric" aria-label="분자">','<input class="num-input" id="den" inputmode="numeric" aria-label="분모">')+'</div>',15)
++card(3,'소수와 백분율','비 '+z.a+' : '+z.b+'의 비율을 소수와 백분율로 나타내세요.',
+  '<div class="calc-box"><label>소수 <input class="num-input" id="dec" inputmode="decimal"></label><label>백분율 <input class="num-input" id="pct" inputmode="decimal"> %</label></div>',15);
+$('col2').innerHTML=card(4,'실생활 · 할인율','정가 '+z.price.toLocaleString('ko-KR')+'원인 물건을 '+z.off.toLocaleString('ko-KR')+'원 할인합니다. 정가를 기준으로 할인율은 몇 %인가요?','<div class="calc-box">할인율 = <input class="num-input" id="rate" inputmode="decimal" aria-label="할인율"> %</div>',15)+card(5,'선 긋기','비율이 같은 소수와 백분율을 하나씩 연결하세요.','<p class="guide">왼쪽과 오른쪽을 하나씩 누르세요. 같은 짝을 다시 고르면 선이 지워집니다.</p><div class="match-wrap" id="matchWrap"><div class="match-col" id="leftCol">'+z.match.map((x,i)=>'<button class="match-node" data-side="L" data-id="'+i+'" aria-pressed="false">'+x[0]+'</button>').join('')+'</div><svg class="match-svg" id="matchSvg" aria-hidden="true"></svg><div class="match-col" id="rightCol">'+[1,2,0].map(i=>'<button class="match-node" data-side="R" data-id="'+i+'" aria-pressed="false">'+z.match[i][1]+'</button>').join('')+'</div></div><div class="sr" id="matchStatus" aria-live="polite"></div>',20)+card(6,'서술형 · 진하기','소금물 '+z.water+' g에 소금이 '+z.salt+' g 들어 있습니다. 소금물의 진하기는 몇 %인지 구하는 방법과 함께 쓰세요.','<textarea class="essay-area" id="essay" aria-label="진하기를 구하는 방법과 답" placeholder="계산하는 방법과 답을 써 보세요."></textarea><p class="rubric">정답을 포함한 핵심어 3개는 20점, 2개는 10점입니다. 진하기의 단위(% 또는 퍼센트)도 쓰세요.</p><div class="kw-row"><b>핵심어 확인</b><span class="kw-pill" data-kind="divide">나누기</span><span class="kw-pill" data-kind="whole">소금물의 양</span><span class="kw-pill" data-kind="result">진하기</span><output id="hits">0 / 3</output></div>',20);
+all('.mc-opt').forEach(b=>b.onclick=()=>all('.mc-opt').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b))}));all('.match-node').forEach(b=>b.onclick=()=>{if(!selected||selected.dataset.side===b.dataset.side)selected=selected===b?null:b;else{let l=selected.dataset.side==='L'?selected:b,r=selected.dataset.side==='R'?selected:b,remove=pairs.get(l.dataset.id)===r.dataset.id;for(let [a,v] of pairs)if(a===l.dataset.id||v===r.dataset.id)pairs.delete(a);if(!remove)pairs.set(l.dataset.id,r.dataset.id);selected=null}syncPairs()});$('essay').oninput=keywords;observer=new ResizeObserver(draw);observer.observe($('matchWrap'));all('.match-node').forEach(x=>observer.observe(x));$('state').textContent=(round+1)+'회차 · 6문항 · 100점';$('total').textContent='—';$('score').classList.remove('graded');$('stamp').classList.remove('show');$('grade').disabled=false;$('retry').hidden=true}
+function draw(){let svg=$('matchSvg');if(!svg)return;let rect=svg.getBoundingClientRect();if(!rect.width)return;svg.setAttribute('viewBox','0 0 '+rect.width+' '+rect.height);svg.replaceChildren();for(let [a,b] of pairs){let l=document.querySelector('[data-side="L"][data-id="'+a+'"]').getBoundingClientRect(),r=document.querySelector('[data-side="R"][data-id="'+b+'"]').getBoundingClientRect();let x=l.right-rect.left,y=l.top+l.height/2-rect.top,X=r.left-rect.left,Y=r.top+r.height/2-rect.top,p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d','M'+x+' '+y+' C'+(x+(X-x)*.4)+' '+y+' '+(x+(X-x)*.6)+' '+Y+' '+X+' '+Y);svg.append(p)}}
+function syncPairs(){all('.match-node').forEach(n=>{let paired=n.dataset.side==='L'?pairs.has(n.dataset.id):[...pairs.values()].includes(n.dataset.id);n.classList.toggle('paired',paired);n.classList.toggle('active',n===selected);n.setAttribute('aria-pressed',String(n===selected));n.setAttribute('aria-label',n.textContent+(paired?' 연결됨':''))});$('matchStatus').textContent=pairs.size+'개 연결됨';draw()}
+function essayLabels(graded){
+  const z=sets[round%4];
+  document.querySelector('[data-kind="whole"]').textContent=graded?z.water+' g':'소금물의 양';
+  document.querySelector('[data-kind="result"]').textContent=graded?z.conc+'%':'진하기';
+}
+function keywords(){
+  const z=sets[round%4],text=$('essay').value.normalize('NFKC');
+  const hasDivision=/나누|나눠|÷|나눗셈|분의|\d\s*\/\s*\d/.test(text);
+  const numbers=[...text.matchAll(/[-+−]?\d+(?:\.\d+)?(?:\s*(%|퍼센트))?/g)];
+  const hasWhole=numbers.some(m=>!m[1]&&Number(m[0])===z.water);
+  const hasResult=numbers.some(m=>m[1]&&parseFloat(m[0])===z.conc&&!/[.\d]/.test(text[m.index-1]||''));
+  const hit=[hasDivision,hasWhole,hasResult];
+  all('.kw-pill').forEach((p,i)=>p.classList.toggle('hit',hit[i]));
+  $('hits').textContent=hit.filter(Boolean).length+' / 3';
+  return hit;
+}
+function numOK(id,x){let s=$(id).value.normalize('NFKC').trim();return s!=='' && /^\d+(\.\d+)?$/.test(s) && Math.abs(Number(s)-x)<1e-9}
+$('grade').onclick=()=>{let z=sets[round%4],choice=document.querySelector('.mc-opt.selected'),a=$('num').value.normalize('NFKC').trim(),b=$('den').value.normalize('NFKC').trim(),valid=/^\d+$/.test(a)&&/^\d+$/.test(b)&&Number(a)>0&&Number(b)>0&&Number.isSafeInteger(Number(a))&&Number.isSafeInteger(Number(b))&&Number(a)*z.b===Number(b)*z.a,hit=keywords(),count=hit.filter(Boolean).length,results=[!!choice&&choice.dataset.value===reading(z),valid,numOK('dec',z.dec)&&numOK('pct',z.pct),numOK('rate',z.rate),[0,1,2].every(i=>pairs.get(String(i))===String(i)),count===3],ex=[z.a+' : '+z.b+particle(z.b,'은','는')+' '+reading(z)+particle(reading(z),'이라고','라고')+' 읽습니다. 기준량은 '+z.b+'입니다.',
+ '기준량은 남학생 수 '+z.b+'명이고 비교하는 양은 여학생 수 '+z.a+'명입니다. '+z.a+' ÷ '+z.b+' = ',z.a+' ÷ '+z.b+' = '+z.dec+', '+z.dec+' × 100 = '+z.pct+'이므로 '+z.pct+'%입니다.','할인액 ÷ 정가 × 100 = '+z.off+' ÷ '+z.price+' × 100 = '+z.rate+'%입니다.',z.match.map(x=>x.join(' = ')).join(' · '),'예시 답안: 소금의 양을 소금물의 양으로 나누어 '+z.salt+' ÷ '+z.water+' × 100 = '+z.conc+'%입니다. 핵심어로 자동 확인하므로 예시 답안과 내용을 비교하세요.'],total=0;all('.q-block').forEach((c,i)=>{let pts=results[i]?+c.dataset.pts:0;if(i===5&&!results[i]&&count>=2)pts=10;total+=pts;c.classList.toggle('is-right',pts===+c.dataset.pts);c.classList.toggle('is-wrong',pts!==+c.dataset.pts);c.classList.remove('hide-correct');let e=$('exp'+(i+1));e.textContent=pts+' / '+c.dataset.pts+'점 · '+ex[i];if(i===1){e.insertAdjacentHTML('beforeend',fraction(...z.frac));e.append('입니다. 크기가 같은 분수도 정답입니다.')}
+e.classList.add('show');all('input,button,textarea',c).forEach(x=>x.disabled=true)});essayLabels(true);
+$('stampText').textContent=total>=85?'참 잘했어요!':total>=60?'훌륭해요!':'다시 확인해요';
+$('total').textContent=total;$('score').classList.add('graded');$('stampScore').textContent=total+'점';$('stamp').classList.add('show');$('retry').hidden=total===100;$('grade').disabled=true;window.scrollTo(0,0)};
+$('retry').onclick=()=>{essayLabels(false);all('.q-block').forEach(c=>{if(c.classList.contains('is-right'))c.classList.add('hide-correct');else{c.classList.remove('is-wrong');c.querySelector('.explain').classList.remove('show');all('input,textarea',c).forEach(x=>{x.disabled=false;x.value=''});all('button',c).forEach(x=>x.disabled=false);if(c.id==='q1')all('.selected',c).forEach(x=>{x.classList.remove('selected');x.setAttribute('aria-pressed','false')});if(c.id==='q5'){pairs.clear();selected=null;syncPairs()}if(c.id==='q6')keywords()}});$('grade').disabled=false;$('retry').hidden=true;$('stamp').classList.remove('show');$('state').textContent='다시 풀기 · 정답 점수 유지'};
+$('reset').onclick=render;$('new').onclick=()=>{round++;render();window.scrollTo(0,0)};$('cvd').onclick=()=>{let on=document.body.classList.toggle('cvd-mode');$('cvd').setAttribute('aria-pressed',String(on))};window.addEventListener('message',e=>{if(e.source===parent&&e.data?.type==='set-cvd'){document.body.classList.toggle('cvd-mode',!!e.data.enabled);$('cvd').setAttribute('aria-pressed',String(!!e.data.enabled))}});render();if(window!==parent)parent.postMessage({type:'module-ready'},'*');
+</script></body></html>

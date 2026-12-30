@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자릿값 수 모형 받아내림 등분 실험실</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&family=Noto+Sans+Thai:wght@500;700;800&family=Noto+Sans+Khmer:wght@500;700;800&display=swap">
+<style>
+  :root{--amb:#B45309;--amb-deep:#92400E;--amb-mid:#FBBF24;--amb-pastel:#FEF3C7;--amb-soft:#FFFBEB;--navy:#2B4C7E;--navy-deep:#1d3557;--ink:#25304a;--muted:#5b6478;--line:#ecd9ae;--good:#0f7a55;--good-bg:#e8f8f0;--bad:#dc2626;--bad-bg:#fff0f0;
+    --font:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;--disp:"NanumSquareRound",var(--font);--num:"Outfit",var(--font)}
+  body.cvd-mode{--amb:#0072B2;--amb-deep:#004a75;--amb-mid:#8cc6e8;--amb-pastel:#d6ebf7;--amb-soft:#eef7fc;--line:#9cc7e0;--good:#0072B2;--good-bg:#e0f1fb;--bad:#C24E00;--bad-bg:#fff0e2}
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html{font-size:min(calc(100vw / 56),calc(100vh / 41),24px);height:100%}
+  body{height:100%;overflow:hidden;font-family:var(--font);font-size:1.35rem;line-height:1.4;color:var(--ink);word-break:keep-all;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent;
+    background:radial-gradient(circle at 20% 0,#fffdf9,#fff3ea 60%,#fbe6da)}
+  .ico{width:1.3em;height:1.3em;flex:none;--ico:var(--amb-pastel)}
+  .lab{height:100%;padding:.8rem 1rem;display:flex;flex-direction:column;gap:.7rem}
+  header{display:flex;align-items:center;gap:.8rem;flex:none;min-height:3.4rem}
+  h1{font:800 1.85rem/1.2 var(--disp);color:var(--navy-deep);display:flex;align-items:center;gap:.6rem;flex:1;min-width:0;letter-spacing:-.02em}
+  h1 .ico{color:var(--amb)}
+  .rule{font-size:1.4rem;color:var(--amb-deep);white-space:nowrap;display:inline-flex;align-items:center;gap:.3em}
+  button{font:700 1.4rem/1.2 var(--font);color:var(--navy);background:#fff;border:1px solid #b9c6d8;border-radius:.9rem;cursor:pointer;min-height:3.4rem;padding:.3rem 1.1rem;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;touch-action:manipulation}
+  button:hover:not(:disabled){background:#f3f7fc}
+  button:disabled{opacity:.38;cursor:default}
+  button.main{background:var(--amb);border-color:var(--amb);color:#fff;font-size:1.5rem}
+  button.main .ico{--ico:rgba(255,255,255,.28)}
+  button.main:hover:not(:disabled){background:var(--amb-deep)}
+  :focus-visible{outline:.25rem solid #f59e0b;outline-offset:.1rem}
+  .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 17.500rem;gap:.8rem}
+  .stage{position:relative;min-height:0;border-radius:1.1rem;overflow:hidden;border:1px solid #cf9f6e;
+    background:linear-gradient(115deg,rgba(255,255,255,.34),transparent 45%,rgba(110,60,20,.14)),
+      repeating-linear-gradient(178deg,rgba(140,84,36,.09) 0 1px,transparent 1px 7px),
+      repeating-linear-gradient(0deg,rgba(120,70,30,.24) 0 1px,transparent 1px 5.200rem),
+      linear-gradient(#f1d2a8,#e6bd8a)}
+  .stage>svg{position:absolute;inset:0;width:100%;height:100%}
+  .panel{min-height:0;background:#fffdf9;border:1px solid var(--line);border-radius:1.1rem;padding:.9rem 1rem;display:flex;flex-direction:column;justify-content:safe center;gap:.6rem;text-align:center}
+  .panel small{font-size:1.25rem;font-weight:700;color:var(--muted)}
+  .controls{flex:none;display:flex;align-items:flex-end;gap:1rem}
+  .controls .main{flex:1;min-height:3.8rem}
+  .stepper{display:flex;flex-direction:column;gap:.2rem;font-size:1.25rem;font-weight:700;color:var(--navy-deep);text-align:center}
+  .stepper div{display:flex;align-items:center;background:#fff;border:1px solid #b9c6d8;border-radius:.9rem;overflow:hidden}
+  .stepper button{border:0;border-radius:0;width:3.600rem;min-height:3.600rem;padding:0;font:800 2.2rem/1 var(--num);color:var(--amb-deep);background:var(--amb-soft)}
+  .stepper button:focus-visible{outline-offset:-.3rem}
+  .stepper output{width:3.200rem;font:800 2rem/1 var(--num);color:var(--navy-deep)}
+  .note{flex:none;display:flex;align-items:center;gap:.7rem;min-height:3.8rem;padding:.5rem 1rem;border-radius:.9rem;background:#fff;border:1px dashed var(--amb-mid);font-size:1.35rem;font-weight:600;line-height:1.35}
+  .note .ico{color:var(--amb);width:1.9rem;height:1.9rem}
+  .note.win{background:var(--good-bg);border:1px solid var(--good);color:var(--good)}
+  .note.win .ico{color:var(--good);--ico:#fff}
+  .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-family:var(--num);font-weight:800;line-height:1.12;text-align:center}
+  .fr>span{padding:0 .22em}
+  .fr>span:first-child{border-bottom:.09em solid currentColor;min-width:1.1em}
+  .mx{display:inline-flex;align-items:center;gap:.14em;vertical-align:middle;font-family:var(--num);font-weight:800}
+  .mx>b{font-size:1.35em;line-height:1;font-weight:800}
+  .ex{display:flex;align-items:center;justify-content:center;gap:.4em;font-family:var(--num);font-weight:800;color:var(--navy-deep);font-size:2rem}
+  .note .fr,.t .fr{font-size:.95em}
+  .hot{color:var(--amb-deep)}
+  @media (max-aspect-ratio:1/1){
+    html{font-size:min(calc(100vw / 36),calc(100vh / 62),22px)}
+    .body{grid-template-columns:none;grid-template-rows:minmax(0,1fr) auto}
+    h1{font-size:1.7rem}
+    .rule{font-size:1.25rem}
+    .controls{flex-wrap:wrap;justify-content:space-between}
+    .controls .main{flex:1 1 100%;min-height:4.400rem}
+    .stepper button{min-height:4rem;width:3.700rem}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+  :root{--p1:#D97706;--p01:#0F8A7E;--p001:#7C4DDB}
+  body.cvd-mode{--p1:#E69F00;--p01:#007A59;--p001:#B8558F}
+  .lab{gap:.6rem}
+  .set{display:flex;gap:.6rem;flex:none}
+  .set button{flex:1;font:800 1.600rem/1 var(--num);padding:.2rem .4rem;white-space:nowrap}
+  .set [aria-pressed=true]{background:var(--amb-pastel);border:2px solid var(--amb);color:var(--amb-deep)}
+  .stage{flex:1}
+  .stage svg text{font-family:var(--font)}
+  .u{transition:transform .65s cubic-bezier(.35,0,.25,1)}
+  .u.left{cursor:pointer;outline:none}
+  .u.left .halo{animation:glow 1s ease-in-out infinite alternate}
+  .u.left:focus-visible .halo{stroke:#1d3557;stroke-width:4;stroke-dasharray:none}
+  @keyframes glow{from{opacity:.35}to{opacity:1}}
+  .result{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.900rem;background:#fffdf9;border:1px solid var(--line);border-radius:.9rem;font:800 2.100rem/1 var(--num);color:var(--navy-deep);white-space:nowrap}
+  .result b{display:inline-grid;place-items:center;width:2.300rem;height:2.700rem;border:2px dashed #cda968;border-radius:.5rem;color:transparent;font-weight:800}
+  .result b.on{border-style:solid;border-color:var(--amb);background:var(--amb-pastel);color:var(--amb-deep)}
+  .controls{align-items:stretch}
+  .controls .main{min-height:3.900rem}
+  @media (max-aspect-ratio:1/1){h1{font-size:1.500rem}.set{display:grid;grid-template-columns:1fr 1fr}.set button{min-height:3.900rem}.result{flex:1 1 100%;min-height:4.400rem}.note{min-height:5.200rem}}
+
+/* 한국어 밖의 언어: 낱말 단위 줄바꿈을 풀고 태국어·크메르어는 글꼴과 줄 간격을 넉넉하게 */
+html:not(:lang(ko)) body { word-break: normal; }
+:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", Pretendard, sans-serif; --disp: var(--font); }
+:lang(km) { --font: "Noto Sans Khmer", "Khmer UI", "Leelawadee UI", Pretendard, sans-serif; --disp: var(--font); }
+  h1{font-size:calc(1.85rem*var(--k,1))} .note{font-size:calc(1.35rem*var(--k,1))}
+  button{font-size:calc(1.4rem*var(--k,1))} button.main{font-size:calc(1.5rem*var(--k,1))} header button{white-space:nowrap}
+  :is(:lang(th),:lang(km)) :is(h1,.note,button,.task h2,.task p){line-height:1.45}
+  .set button{font-size:1.6rem}
+  @media (max-aspect-ratio:1/1){h1{font-size:calc(1.5rem*var(--k,1))}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-pie" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico,#FEF3C7)"/><path d="M12 12V3M12 12l7.8 4.5M12 12l-7.8 4.5"/></symbol><symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5" fill="var(--ico,#FEF3C7)"/><path d="M9 4v16M15 4v16M3 12h18"/></symbol><symbol id="i-steps" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V15h5v-5h5V5h6v15z" fill="var(--ico,#FEF3C7)"/></symbol><symbol id="i-cut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6" fill="var(--ico,#FEF3C7)"/><circle cx="6" cy="18" r="2.6" fill="var(--ico,#FEF3C7)"/><path d="M8.2 7.5 20 17M8.2 16.5 20 7"/></symbol><symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.6h4.6"/></symbol><symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4M6 4h12l-3 4 3 4H6" fill="var(--ico,#FEF3C7)"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17c0-2-3-3.600-3-7a6 6 0 0 1 12 0c0 3.400-3 5-3 7z" fill="var(--ico,#FEF3C7)"/><path d="M9.500 20.500h5"/></symbol><symbol id="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico,#FEF3C7)"/><path d="m7.500 12.300 3 3 6-6.500"/></symbol><symbol id="i-no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico,#FEF3C7)"/><path d="m8.500 8.500 7 7m0-7-7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.700 5.700 6.300.800-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.800z" fill="var(--ico,#FEF3C7)"/></symbol><symbol id="i-blocks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="10" height="10" fill="var(--ico,#FEF3C7)"/><path d="M8 4v10M3 9h10M17 4v16M20.500 4v16M17 4h3.500M17 9h3.500M17 14.500h3.500M17 20h3.500M4 18h3v3H4zM10 18h3v3h-3z"/></symbol><symbol id="i-div" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5c3 3 3 9 0 14M8 5h13" /><circle cx="12" cy="15.500" r="1.200" fill="currentColor"/><path d="M15.500 11v7M19 11v7"/></symbol><symbol id="i-dice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 3.500V8h-4.500M20 15a8 8 0 0 1-14 3l-2-2M4 20.500V16h4.500"/></symbol></defs></svg>
+<main class="lab">
+  <header><h1><svg class="ico " aria-hidden="true"><use href="#i-blocks"/></svg><span data-t="title"></span></h1><button type="button" id="reset"><svg class="ico " aria-hidden="true"><use href="#i-reset"/></svg><span data-t="reset"></span></button></header>
+  <div class="set" id="set" role="group" data-a="pick"></div>
+  <div class="stage"><svg id="scene" role="group" data-a="scene"></svg></div>
+  <section class="controls"><div class="result" id="result" role="img"></div><button type="button" class="main" id="go"></button></section>
+  <p class="note" id="note" aria-live="polite"></p>
+</main>
+<script>
+  const I18N = {
+    "ko": {
+      "title": "자릿값 수 모형 받아내림 등분 실험실",
+      "reset": "초기화",
+      "pick": "문제 고르기",
+      "scene": "수 모형과 바구니",
+      "col": "{v} 모형",
+      "basket": "바구니 {i}",
+      "share": "{v} 모형 나누기",
+      "split": "남은 모형을 눌러 쪼개기",
+      "finish": "완성!",
+      "again": "다른 문제 풀기",
+      "hit": "남은 {v} 모형 쪼개기",
+      "s_share": "{v} 모형이 {c}개 있어요. 바구니 {n}개에 똑같이 나누어 보세요.",
+      "s_split": "{v} 모형 {r}개가 남았어요. 남은 모형을 누르면 {w} 모형 10개로 바뀌어요!",
+      "s_after": "{v} 모형 1개가 {w} 모형 10개가 되었어요. {w} 모형은 모두 {c}개! 이제 나누어 보세요.",
+      "s_done": "바구니 하나에 {q}만큼 담겼어요. {d} ÷ {n} = {q}"
+    },
+    "ko-easy": {
+      "title": "수 모형 똑같이 나누기",
+      "reset": "처음으로",
+      "pick": "문제 고르기",
+      "scene": "수 모형과 바구니",
+      "col": "{v} 모형",
+      "basket": "바구니 {i}",
+      "share": "{v} 모형 나누기",
+      "split": "남은 모형을 누르세요",
+      "finish": "다 했어요!",
+      "again": "다른 문제 풀기",
+      "hit": "남은 {v} 모형 쪼개기",
+      "s_share": "{v} 모형이 {c}개예요. 바구니 {n}개에 똑같이 나눠요.",
+      "s_split": "{v} 모형이 {r}개 남았어요. 눌러 보세요. {w} 모형 10개가 돼요!",
+      "s_after": "{w} 모형이 모두 {c}개예요. 이제 똑같이 나눠요.",
+      "s_done": "바구니 하나에 {q:이에요/예요}. {d} ÷ {n} = {q}"
+    },
+    "en": {
+      "title": "Place-Value Blocks: Trade and Share",
+      "reset": "Reset",
+      "pick": "Choose a problem",
+      "scene": "Blocks and baskets",
+      "col": "{v} blocks",
+      "basket": "Basket {i}",
+      "share": "Share the {v} blocks",
+      "split": "Tap the block left over",
+      "finish": "Done!",
+      "again": "Try another",
+      "hit": "Break the {v} block left over",
+      "s_share": "There are {c} blocks of {v}. Share them equally among {n} baskets.",
+      "s_split": "{r} block of {v} is left over. Tap it to trade it for 10 blocks of {w}!",
+      "s_after": "The {v} block became 10 blocks of {w}. Now there are {c} blocks of {w}. Share them!",
+      "s_done": "Each basket holds {q}. So {d} ÷ {n} = {q}."
+    },
+    "zh": {
+      "title": "数位小方块：换一换，平均分",
+      "reset": "重置",
+      "pick": "选择题目",
+      "scene": "小方块和篮子",
+      "col": "{v} 方块",
+      "basket": "篮子 {i}",
+      "share": "平均分 {v} 方块",
+      "split": "点剩下的方块，把它拆开",
+      "finish": "完成！",
+      "again": "换一题",
+      "hit": "拆开剩下的 {v} 方块",
+      "s_share": "有 {c} 个 {v} 方块。平均分到 {n} 个篮子里吧。",
+      "s_split": "剩下 {r} 个 {v} 方块。点一下，它就变成 10 个 {w} 方块！",
+      "s_after": "1 个 {v} 方块变成了 10 个 {w} 方块。现在共有 {c} 个 {w} 方块！继续平均分吧。",
+      "s_done": "每个篮子里有 {q}。{d} ÷ {n} = {q}"
+    },
+    "vi": {
+      "title": "Khối giá trị hàng: đổi và chia đều",
+      "reset": "Đặt lại",
+      "pick": "Chọn bài",
+      "scene": "Các khối và giỏ",
+      "col": "Khối {v}",
+      "basket": "Giỏ {i}",
+      "share": "Chia các khối {v}",
+      "split": "Chạm vào khối còn dư để tách",
+      "finish": "Xong!",
+      "again": "Làm bài khác",
+      "hit": "Tách khối {v} còn dư",
+      "s_share": "Có {c} khối {v}. Hãy chia đều vào {n} giỏ.",
+      "s_split": "Còn dư {r} khối {v}. Chạm vào để đổi thành 10 khối {w}!",
+      "s_after": "1 khối {v} đã thành 10 khối {w}. Bây giờ có {c} khối {w}. Hãy chia đều!",
+      "s_done": "Mỗi giỏ có {q}. Vậy {d} ÷ {n} = {q}."
+    },
+    "ja": {
+      "title": "位のブロック：くずして等しく分けよう",
+      "reset": "リセット",
+      "pick": "問題を選ぶ",
+      "scene": "ブロックとかご",
+      "col": "{v} のブロック",
+      "basket": "かご {i}",
+      "share": "{v} のブロックを分ける",
+      "split": "残ったブロックをおしてくずそう",
+      "finish": "完成！",
+      "again": "ほかの問題",
+      "hit": "残った {v} のブロックをくずす",
+      "s_share": "{v} のブロックが {c} 個あります。{n} 個のかごに等しく分けましょう。",
+      "s_split": "{v} のブロックが {r} 個残りました。おすと {w} のブロック 10 個に変わります！",
+      "s_after": "{v} のブロック 1 個が {w} のブロック 10 個になりました。{w} は全部で {c} 個。分けましょう！",
+      "s_done": "かご 1 つに {q} ずつ入りました。{d} ÷ {n} = {q}"
+    },
+    "ru": {
+      "title": "Блоки разрядов: разменяй и раздели",
+      "reset": "Сброс",
+      "pick": "Выбери пример",
+      "scene": "Блоки и корзины",
+      "col": "Блоки {v}",
+      "basket": "Корзина {i}",
+      "share": "Раздать блоки {v}",
+      "split": "Нажми на оставшийся блок",
+      "finish": "Готово!",
+      "again": "Другой пример",
+      "hit": "Разбить оставшийся блок {v}",
+      "s_share": "Блоков {v}: {c}. Раздай их поровну в {n} корзины.",
+      "s_split": "Осталось блоков {v}: {r}. Нажми на блок — получится 10 блоков {w}!",
+      "s_after": "Блок {v} превратился в 10 блоков {w}. Теперь блоков {w}: {c}. Раздай их!",
+      "s_done": "В каждой корзине {q}. Значит, {d} ÷ {n} = {q}."
+    },
+    "th": {
+      "title": "บล็อกค่าประจำหลัก: แลกแล้วแบ่งเท่า ๆ กัน",
+      "reset": "เริ่มใหม่",
+      "pick": "เลือกโจทย์",
+      "scene": "บล็อกและตะกร้า",
+      "col": "บล็อก {v}",
+      "basket": "ตะกร้า {i}",
+      "share": "แบ่งบล็อก {v}",
+      "split": "แตะบล็อกที่เหลือเพื่อแยก",
+      "finish": "เสร็จแล้ว!",
+      "again": "ลองข้ออื่น",
+      "hit": "แยกบล็อก {v} ที่เหลือ",
+      "s_share": "มีบล็อก {v} อยู่ {c} อัน แบ่งใส่ตะกร้า {n} ใบให้เท่ากัน",
+      "s_split": "เหลือบล็อก {v} อยู่ {r} อัน แตะเพื่อแลกเป็นบล็อก {w} 10 อัน!",
+      "s_after": "บล็อก {v} 1 อัน กลายเป็นบล็อก {w} 10 อัน ตอนนี้มีบล็อก {w} ทั้งหมด {c} อัน แบ่งได้เลย",
+      "s_done": "แต่ละตะกร้ามี {q} ดังนั้น {d} ÷ {n} = {q}"
+    },
+    "tl": {
+      "title": "Mga Bloke ng Halaga: Palitan at Hatiin",
+      "reset": "I-reset",
+      "pick": "Pumili ng tanong",
+      "scene": "Mga bloke at basket",
+      "col": "Bloke ng {v}",
+      "basket": "Basket {i}",
+      "share": "Hatiin ang mga bloke ng {v}",
+      "split": "Pindutin ang natirang bloke",
+      "finish": "Tapos na!",
+      "again": "Iba pang tanong",
+      "hit": "Hatiin ang natirang bloke ng {v}",
+      "s_share": "May {c} bloke ng {v}. Hatiin nang pantay sa {n} basket.",
+      "s_split": "May natirang {r} bloke ng {v}. Pindutin para maging 10 bloke ng {w}!",
+      "s_after": "Naging 10 bloke ng {w} ang 1 bloke ng {v}. May {c} bloke na ng {w}. Hatiin na!",
+      "s_done": "May {q} ang bawat basket. Kaya {d} ÷ {n} = {q}."
+    },
+    "km": {
+      "title": "ប្លុកតម្លៃខ្ទង់៖ ប្តូរ ហើយចែកស្មើគ្នា",
+      "reset": "កំណត់ឡើងវិញ",
+      "pick": "ជ្រើសលំហាត់",
+      "scene": "ប្លុក និងកន្ត្រក",
+      "col": "ប្លុក {v}",
+      "basket": "កន្ត្រក {i}",
+      "share": "ចែកប្លុក {v}",
+      "split": "ចុចប្លុកដែលសល់ដើម្បីបំបែក",
+      "finish": "រួចរាល់!",
+      "again": "លំហាត់ផ្សេង",
+      "hit": "បំបែកប្លុក {v} ដែលសល់",
+      "s_share": "មានប្លុក {v} ចំនួន {c}។ ចែកស្មើគ្នាក្នុងកន្ត្រក {n}។",
+      "s_split": "សល់ប្លុក {v} ចំនួន {r}។ ចុចវា ដើម្បីប្តូរជាប្លុក {w} ចំនួន 10!",
+      "s_after": "ប្លុក {v} មួយបានក្លាយជាប្លុក {w} ចំនួន 10។ ឥឡូវមានប្លុក {w} ចំនួន {c}។ ចែកទៀត!",
+      "s_done": "កន្ត្រកនីមួយៗមាន {q}។ ដូច្នេះ {d} ÷ {n} = {q}។"
+    },
+    "mn": {
+      "title": "Орны утгын шоо: задалж тэнцүү хуваа",
+      "reset": "Дахин эхлэх",
+      "pick": "Бодлого сонгох",
+      "scene": "Шоо ба сагс",
+      "col": "{v}-ийн шоо",
+      "basket": "{i}-р сагс",
+      "share": "{v}-ийн шоог хуваах",
+      "split": "Үлдсэн шоог дарж задла",
+      "finish": "Боллоо!",
+      "again": "Өөр бодлого",
+      "hit": "Үлдсэн {v}-ийн шоог задлах",
+      "s_share": "{v}-ийн шоо {c} ширхэг байна. {n} сагсанд тэнцүү хуваагаарай.",
+      "s_split": "{v}-ийн шоо {r} үлдлээ. Дарвал {w}-ийн 10 шоо болно!",
+      "s_after": "{v}-ийн 1 шоо {w}-ийн 10 шоо боллоо. Одоо {w}-ийн шоо {c} байна. Хуваагаарай!",
+      "s_done": "Нэг сагсанд {q} байна. Тэгэхээр {d} ÷ {n} = {q}."
+    },
+    "uz": {
+      "title": "Xona bloklari: almashtir va teng bo'l",
+      "reset": "Qaytarish",
+      "pick": "Masala tanlash",
+      "scene": "Bloklar va savatlar",
+      "col": "{v} bloklar",
+      "basket": "{i}-savat",
+      "share": "{v} bloklarni bo'lish",
+      "split": "Qolgan blokni bosib maydalang",
+      "finish": "Tayyor!",
+      "again": "Boshqa masala",
+      "hit": "Qolgan {v} blokni maydalash",
+      "s_share": "{c} ta {v} blok bor. Ularni {n} ta savatga teng bo'ling.",
+      "s_split": "{r} ta {v} blok qoldi. Uni bossangiz, 10 ta {w} blokka aylanadi!",
+      "s_after": "1 ta {v} blok 10 ta {w} blok bo'ldi. Endi {c} ta {w} blok bor. Bo'ling!",
+      "s_done": "Har bir savatda {q} bor. Demak, {d} ÷ {n} = {q}."
+    }
+  };
+
+  const $ = id => document.getElementById(id);
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const fr = (a, b) => '<span class="fr" role="img" aria-label="' + a + '/' + b + '"><span>' + a + '</span><span>' + b + '</span></span>';
+  const mx = (w, a, b) => '<span class="mx"><b>' + w + '</b>' + fr(a, b) + '</span>';
+  let lang = 'ko';
+  // 문장 속 {이름}은 값으로, [a/b]와 [w a/b]는 세로 분수로 바꾼다
+  function t(key, v = {}) {
+    const s = (I18N[lang][key] ?? I18N.en[key])
+      .replace(/\{(\w+):(\S+?)\/(\S+?)\}/g, (_, k, end, open) => v[k] + ((end === '으로' ? '036' : '013678').includes(String(v[k]).at(-1)) ? end : open))   // {n:은/는} 받침 있는 수 / 없는 수
+      .replace(/\{(\w+)\}/g, (_, k) => v[k])
+      .replace(/([÷×]) /g, '$1&nbsp;');
+    return s.replace(/\[(?:(\d+) )?(\d+)\/(\d+)\]/g, (_, w, a, b) => w ? mx(w, a, b) : fr(a, b));
+  }
+  function applyLang(next) {
+    lang = Object.hasOwn(I18N, next) ? next : 'en'   // 없는 언어는 모든 교구·영상에서 영어로;
+    document.documentElement.lang = lang === 'ko-easy' ? 'ko' : lang;
+    document.title = t('title');
+    document.querySelectorAll('[data-t]').forEach(el => { el.innerHTML = t(el.dataset.t); });
+    document.querySelectorAll('[data-a]').forEach(el => el.setAttribute('aria-label', t(el.dataset.a)));
+    render();
+  }
+  const FIT = [['h1', (el, r) => el.offsetHeight > 4.6 * r || tooWide(el)], ['#go', (el, r) => tooWide(el) || el.offsetHeight > 4.5 * r], ['.note', (el, r) => el.offsetHeight > 5.3 * r]];
+  /* 글이 칸을 넘으면 그 칸의 글자만 80%까지 줄인다 */
+  const tooWide = e => e.scrollWidth > e.clientWidth + 1, tooTall = e => e.scrollHeight > e.clientHeight + 1;
+  function fit() { const rem = parseFloat(getComputedStyle(document.documentElement).fontSize); for (const [sel, full] of FIT) document.querySelectorAll(sel).forEach(e => { for (let k = 1; ; k -= .04) { e.style.setProperty('--k', k); if (k <= .8 || !full(e, rem)) break; } }); }
+  addEventListener('resize', () => fit()); document.fonts?.ready.then(() => fit());
+document.fonts?.addEventListener('loadingdone', () => fit());
+  window.addEventListener('message', e => {
+    if (e.data?.type === 'set-lang') applyLang(e.data.lang);
+    if (e.data?.type === 'set-cvd') document.body.classList.toggle('cvd-mode', !!e.data.enabled);
+  });
+
+  const SET = [['3.6', 3], ['4.2', 3], ['5.2', 4], ['2.76', 2]], VAL = ['1', '0.1', '0.01'], COL = ['var(--p1)', 'var(--p01)', 'var(--p001)'];
+  const U = 50, V = 5;                       // 1은 50×50, 0.1은 5×50, 0.01은 5×5 (정확히 1/10씩)
+  let at = 0, place, phase, units, quo, run = 0, traded = false, tall = false, serial = 0;
+  const later = ms => new Promise(r => setTimeout(r, still.matches ? 0 : ms));
+  const pool = p => units.filter(x => x.p === p && x.b < 0);
+  const nOf = () => SET[at][1], dOf = () => SET[at][0];
+  // 배치: 넓은 화면은 가로 540, 긴 화면은 340
+  const geo = () => tall ? { w: 340, h: 400, cw: 113, top: 26, bw: 160, bh: 84, by: 210, cols: 2 } : { w: 540, h: 226, cw: 180, top: 26, bw: 128, bh: 80, by: 142, cols: 4 };
+  function basketAt(i) {
+    const G = geo(), n = nOf(), row = tall ? i >> 1 : 0, inRow = tall ? Math.min(2, n - row * 2) : n, col = tall ? i % 2 : i, gap = 6;
+    return [G.w / 2 + (col - (inRow - 1) / 2) * (G.bw + gap) - G.bw / 2, G.by + row * (G.bh + 12)];
+  }
+  function poolAt(p, i, total) {
+    const G = geo(), x0 = p * G.cw;
+    if (p === 0) { const per = tall ? 2 : 3; const w = Math.min(per, total) * 55 - 5; return [x0 + (G.cw - w) / 2 + i % per * 55, G.top + (total > per ? 0 : 18) + (i / per | 0) * 52]; }
+    if (p === 1) { const w = total * 8.5 - 3.5; return [x0 + (G.cw - w) / 2 + i * 8.5, G.top + 14]; }
+    const per = 5, rows = Math.ceil(total / per); return [x0 + (G.cw - per * 13 + 8) / 2 + i % per * 13, G.top + 14 + (i / per | 0) * 13];
+  }
+  function inBasket(x) {
+    const [bx, by] = basketAt(x.b), y = by + 22, ones = units.filter(k => k.p === 0 && k.b === x.b).length, tens = units.filter(k => k.p === 1 && k.b === x.b).length;
+    const X = bx + 10;
+    if (x.p === 0) return [X + x.s * 54, y];
+    if (x.p === 1) return [X + ones * 54 + x.s * 8, y];
+    return [X + ones * 54 + tens * 8 + 2 + (x.s / 5 | 0) * 9, y + x.s % 5 * 9];
+  }
+  function shape(p) {
+    const w = p === 0 ? U : V, h = p === 2 ? V : U; let d = '';
+    if (p === 0) for (let i = 1; i < 10; i++) d += 'M' + i * V + ' 0V50';
+    if (p < 2) for (let i = 1; i < 10; i++) d += 'M0 ' + i * V + 'H' + w;
+    return '<rect width="' + w + '" height="' + h + '" fill="' + COL[p] + '"/><path d="' + d + '" stroke="#fff" stroke-width=".7" opacity=".8"/><rect width="' + w + '" height="' + h + '" fill="none" stroke="#3b2a12" stroke-opacity=".6" stroke-width=".9"/>';
+  }
+  function spots() {
+    const m = new Map();
+    [0, 1, 2].forEach(p => { const list = pool(p); list.forEach((x, i) => m.set(x, poolAt(p, i, list.length))); });
+    units.filter(x => x.b >= 0).forEach(x => m.set(x, inBasket(x)));
+    return m;
+  }
+  function build() {
+    const G = geo();
+    $('scene').setAttribute('viewBox', '0 0 ' + G.w + ' ' + G.h);
+    let s = '';
+    VAL.forEach((v, p) => {
+      s += '<rect x="' + (p * G.cw + 4) + '" y="4" width="' + (G.cw - 8) + '" height="' + (G.by - 14) + '" rx="8" fill="#fffaf0" fill-opacity="' + (p === place && phase !== 'done' ? .95 : .55) + '" stroke="' + (p === place && phase !== 'done' ? 'var(--amb)' : '#c99a5a') + '" stroke-width="' + (p === place && phase !== 'done' ? 2.5 : 1) + '"/>' +
+        '<text x="' + (p + .5) * G.cw + '" y="19" text-anchor="middle" font-size="13" font-weight="800" fill="#4a2a10">' + t('col', { v }) + '</text>';
+    });
+    for (let i = 0; i < nOf(); i++) {
+      const [x, y] = basketAt(i);
+      s += '<path d="M' + x + ' ' + y + 'h' + G.bw + 'l-5 ' + (G.bh - 5) + 'q-1 5-6 5h' + (22 - G.bw) + 'q-5 0-6-5z" fill="#d9a35c" stroke="#8a5a24" stroke-width="1.500"/><path d="M' + (x + 5) + ' ' + (y + 5) + 'h' + (G.bw - 10) + 'l-4 ' + (G.bh - 14) + 'h' + (18 - G.bw) + 'z" fill="#fff3da"/>' +
+        '<text x="' + (x + G.bw / 2) + '" y="' + (y + (lang === 'km' ? 14 : 17)) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#6b431a">' + t('basket', { i: i + 1 }) + '</text>';
+    }
+    const m = spots(), left = phase === 'split' ? pool(place) : [];
+    s += units.map(x => {
+      const [px, py] = m.get(x), hot = left.includes(x), w = x.p === 0 ? U : V;
+      return '<g class="u' + (hot ? ' left' : '') + '" data-id="' + x.id + '"' + (hot ? ' tabindex="0" role="button" aria-label="' + t('hit', { v: VAL[place] }) + '"' : '') + ' style="transform:translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px)">' +
+        (hot ? '<rect x="-22" y="-10" width="' + (w + 44) + '" height="70" fill="transparent"/><rect class="halo" x="-6" y="-6" width="' + (w + 12) + '" height="62" rx="5" fill="none" stroke="#E11D48" stroke-width="3" stroke-dasharray="6 4"/>' : '') + shape(x.p) + '</g>';
+    }).join('');
+    $('scene').innerHTML = s;
+  }
+  // 다시 그린 뒤 예전 자리에서 새 자리로 미끄러지게 한다
+  function move(change, from) {
+    const old = from || spots();
+    change();
+    build();
+    const now = spots(), els = [];
+    document.querySelectorAll('.u').forEach(el => {
+      const x = units.find(k => k.id === +el.dataset.id), a = old.get(x) || old.get(x.from), b = now.get(x);
+      if (!a || (a[0] === b[0] && a[1] === b[1])) return;
+      const fx = a[0] + (x.off?.[0] || 0), fy = a[1] + (x.off?.[1] || 0);
+      el.style.transition = 'none'; el.style.transform = 'translate(' + fx + 'px,' + fy + 'px)'; els.push([el, b, x]);
+    });
+    $('scene').getBoundingClientRect();
+    els.forEach(([el, b, x], i) => { el.style.transition = ''; el.style.transitionDelay = (x.wait || 0) + 'ms'; el.style.transform = 'translate(' + b[0] + 'px,' + b[1] + 'px)'; });
+    units.forEach(x => { x.off = null; x.wait = 0; x.from = null; });
+    render(true);
+  }
+  function render(skip) {
+    if (!skip) build();
+    const [d, n] = SET[at], v = { v: VAL[place], w: VAL[place + 1], c: pool(place).length, r: pool(place).length, n, d, q: quoText() };
+    $('set').innerHTML = SET.map(([a, b], i) => '<button type="button" data-i="' + i + '" aria-pressed="' + (i === at) + '">' + a + ' ÷ ' + b + '</button>').join('');
+    const cells = d.split('.')[1].length + 1;
+    let r = d + ' ÷ ' + n + ' =';
+    for (let i = 0; i < cells; i++) r += (i === 1 ? '<span>.</span>' : '') + '<b class="' + (quo[i] === undefined ? '' : 'on') + '">' + (quo[i] ?? 0) + '</b>';
+    $('result').innerHTML = r;
+    $('result').setAttribute('aria-label', d + ' ÷ ' + n + ' = ' + (phase === 'done' ? v.q : '?'));
+    const label = phase === 'done' ? 'again' : phase === 'split' ? 'split' : 'share';
+    $('go').innerHTML = (label === 'again' ? '<svg class="ico" aria-hidden="true"><use href="#i-next"/></svg>' : '') + '<span>' + t(label, v) + '</span>';
+    $('go').disabled = phase === 'split' || phase === 'busy';
+    const key = phase === 'done' ? 's_done' : phase === 'split' ? 's_split' : traded ? 's_after' : 's_share';
+    if (phase !== 'busy') {
+      $('note').className = 'note' + (phase === 'done' ? ' win' : '');
+      const nv = key === 's_after' ? { ...v, v: VAL[place - 1], w: VAL[place] } : v;
+      $('note').innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-' + (phase === 'done' ? 'ok' : 'bulb') + '"/></svg><span>' + t(key, nv) + '</span>';
+    }
+    fit();
+  }
+  const quoText = () => quo.length ? quo[0] + (quo.length > 1 ? '.' + quo.slice(1).join('') : '') : '';
+  function setup(i = at) {
+    run++; at = i; place = 0; phase = 'share'; quo = []; traded = false;
+    const ds = SET[at][0].replace('.', '').split('');
+    units = ds.flatMap((c, p) => Array.from({ length: +c }, () => ({ id: serial++, p, b: -1 })));
+    render();
+  }
+  function settle() {
+    const last = SET[at][0].split('.')[1].length;
+    if (pool(place).length) phase = 'split';
+    else if (place < last) { place++; traded = false; phase = 'share'; }
+    else phase = 'done';
+    render();
+  }
+  async function share() {
+    const id = run, n = nOf(), list = pool(place), each = Math.floor(list.length / n);
+    phase = 'busy';
+    move(() => list.slice(0, each * n).forEach((x, i) => { x.b = i % n; x.s = i / n | 0; x.wait = i * 90; }));
+    await later(720 + each * n * 90); if (id !== run) return;
+    quo.push(each);
+    settle();
+  }
+  async function trade(uid) {
+    if (phase !== 'split') return;
+    const id = run, x = units.find(k => k.id === uid), old = spots(), p = x.p;
+    phase = 'busy';
+    move(() => {
+      units = units.filter(k => k !== x);
+      // 1은 세로로 10줄, 0.1은 위아래로 10칸: 원래 모양 그대로 갈라진다
+      for (let i = 0; i < 10; i++) units.push({ id: serial++, p: p + 1, b: -1, from: x, off: p === 0 ? [i * V, 0] : [0, i * V], wait: 250 + i * 45 });
+    }, old);
+    await later(1450); if (id !== run) return;
+    if (pool(p).length) phase = 'split';
+    else { place++; traded = true; phase = 'share'; }
+    render();
+    if (phase === 'share') $('go').focus({ preventScroll: true });
+  }
+  $('set').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setup(+b.dataset.i); $('set').children[at].focus({ preventScroll: true }); } });
+  $('scene').addEventListener('click', e => { const g = e.target.closest('.left'); if (g) trade(+g.dataset.id); });
+  $('scene').addEventListener('keydown', e => { const g = e.target.closest('.left'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); trade(+g.dataset.id); } });
+  $('go').onclick = () => phase === 'done' ? setup((at + 1) % SET.length) : share();
+  $('reset').onclick = () => setup(at);   // 지금 고른 문제를 처음 상태로
+  new ResizeObserver(() => { const now = innerWidth <= innerHeight; if (now !== tall) { tall = now; build(); } }).observe(document.body);
+  tall = innerWidth <= innerHeight;
+  setup(1);
+
+  applyLang('ko');
+  if (parent !== window) parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>

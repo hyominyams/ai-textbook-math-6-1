@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D 각기둥·각뿔 탐지기</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Thai:wght@500;700;800&family=Noto+Sans+Khmer:wght@500;700;800&display=swap">
+<!-- 3D 엔진: 단독 실행, 단원 책, 통합 책(file:// 내장) 어디에서 열어도 찾는다 -->
+<script src="../../shared/three.min.js"></script>
+<script>for (const path of ['../shared/', 'shared/', 'dist-math/shared/']) document.write('<scr' + 'ipt>if (!window.THREE) document.write("<scr" + "ipt src='+ path +'three.min.js></scr" + "ipt>")</scr' + 'ipt>');</script>
+<style>
+:root { --in: #4F46E5; --in-deep: #3730A3; --in-pastel: #E0E7FF; --in-soft: #EEF2FF; --ink: #262445; --muted: #5a5878; --line: #c9cff5; --bad: #DC2626; --bad-bg: #FEF2F2;
+  --c-base: #F97316; --c-side: #0EA5E9; --c-edge: #E11D48; --c-vertex: #9333EA; --c-height: #059669; --glass: #a9b4fb; --edge: #312e81; --cut: #E1541B; --fold: #4F46E5; --paper: #dfe4ff; --lid: #ffe3c2; --inner: #f7f8ff;
+  --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; --disp: "NanumSquareRound", var(--font); --n: "Outfit", var(--font); }
+.cvd-mode { --c-base: #E69F00; --c-side: #56B4E9; --c-edge: #D55E00; --c-vertex: #CC79A7; --c-height: #009E73; --cut: #D55E00; --fold: #0072B2; --bad: #C24E00; --bad-bg: #fff0e2; }
+* { box-sizing: border-box; margin: 0; padding: 0; } [hidden] { display: none !important; }
+html { font-size: min(calc(100vw / 56), calc(100vh / 41), 24px); height: 100%; }
+body { height: 100%; overflow: hidden; font: 500 1.35rem/1.35 var(--font); color: var(--ink); word-break: keep-all; background: var(--in-soft); -webkit-tap-highlight-color: transparent; user-select: none; }
+button { font: 700 calc(1.35rem * var(--k, 1))/1.15 var(--font); color: var(--in-deep); background: #fff; border: .1rem solid var(--line); border-radius: .8rem; cursor: pointer; min-height: 3.2rem; padding: .2rem .9rem; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; }
+button:hover { background: var(--in-pastel); } :focus-visible { outline: .25rem solid #818cf8; outline-offset: .15rem; }
+.i { width: 1.25em; height: 1.25em; flex: none; }
+.lab { height: 100%; padding: .8rem; display: grid; gap: .7rem; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 19.4rem; }
+.top { grid-column: 1 / -1; display: flex; align-items: center; gap: .7rem; }
+h1 { flex: 1; min-width: 0; font: 800 calc(1.65rem * var(--k, 1))/1.15 var(--disp); color: var(--in-deep); letter-spacing: -.02em; text-wrap: balance; }
+.seg { display: inline-flex; background: #fff; border: .1rem solid var(--line); border-radius: .9rem; padding: .2rem; gap: .2rem; }
+.seg button { border: 0; min-height: 2.8rem; border-radius: .65rem; white-space: nowrap; background: none; }
+.seg button[aria-pressed=true] { background: var(--in); color: #fff; }
+.stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; border-radius: 1.2rem; border: .1rem solid var(--line); background: radial-gradient(ellipse 60% 14% at 50% 90%, #c8cdf0aa, transparent), linear-gradient(#ffffff, #f4f6ff 62%, #e6eafd); }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; } .stage canvas.held { cursor: grabbing; }
+.stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+.name { position: absolute; left: 1.1rem; top: .8rem; font: 800 calc(2.1rem * var(--k, 1))/1.2 var(--disp); color: var(--in-deep); pointer-events: none; }
+.hint { position: absolute; left: 1.1rem; bottom: .8rem; font-size: calc(1.2rem * var(--k, 1)); font-weight: 600; color: var(--muted); pointer-events: none; transition: opacity .4s; } .hint.gone { opacity: 0; }
+.home { position: absolute; right: .7rem; top: .7rem; min-height: 2.8rem; font-size: calc(1.2rem * var(--k, 1)); }
+.side { display: grid; gap: .5rem; min-height: 0; }
+.msg { grid-column: 1 / -1; min-height: 4.4rem; padding: .4rem 1.2rem; border-radius: .9rem; background: #fff; border: .1rem solid var(--line); display: flex; align-items: center; justify-content: center; text-align: center; font-size: calc(1.45rem * var(--k, 1)); font-weight: 700; text-wrap: balance; }
+.msg.bad { background: var(--bad-bg); border-color: var(--bad); color: #8f1d1d; } .cvd-mode .msg.bad { color: #7a3100; }
+.nogl { display: none; position: absolute; inset: 0; place-items: center; text-align: center; padding: 2rem; font-weight: 700; } .no-gl .nogl { display: grid; }
+@media (max-aspect-ratio: 1/1) {
+  html { font-size: min(calc(100vw / 38), calc(100vh / 62), 22px); }
+  .lab { grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); } .top { flex-wrap: wrap; justify-content: center; } h1 { flex: 1 0 100%; text-align: center; }
+}
+.top .seg button { padding-inline: .75rem; }
+.side { grid-auto-rows: minmax(0, 1fr); }
+.part { justify-content: flex-start; padding: .2rem .8rem; text-align: left; gap: .7rem; }
+.part i { width: 1.5rem; height: 1.5rem; border-radius: .4rem; background: var(--c); flex: none; } .part[data-part=vertex] i { border-radius: 50%; } .part[data-part=edge] i { height: .5rem; } .part[data-part=height] i { width: .5rem; margin-inline: .5rem; }
+.part span { flex: 1; min-width: 0; font-size: calc(1.3rem * var(--k, 1)); } .part small { display: block; font: 700 1.15rem/1.2 var(--n); color: var(--muted); } .part small:empty { display: none; }
+.part b { font: 800 1.75rem/1 var(--n); color: var(--in-deep); white-space: nowrap; }
+.part[aria-pressed=true] { background: var(--in-pastel); border-color: var(--in); box-shadow: inset 0 0 0 .12rem var(--in); }
+.sum { display: flex; align-items: center; justify-content: center; gap: .6rem; background: var(--in-deep); color: #fff; border-radius: .8rem; font-weight: 700; font-size: calc(1.35rem * var(--k, 1)); padding-inline: .5rem; line-height: 1.2; } .sum b { font: 800 1.75rem/1 var(--n); } .sum span + span { font-family: var(--n); }
+@media (max-aspect-ratio: 1/1) { .part small { font-size: 1.25rem; } .side { grid-template-columns: 1fr 1fr; grid-auto-rows: 4.2rem; } }
+/* 한국어 밖의 언어: 낱말 단위 줄바꿈을 풀고 태국어·크메르어는 글꼴과 줄 간격을 넉넉하게 */
+html:not(:lang(ko)) body { word-break: normal; }
+:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", Pretendard, sans-serif; --disp: var(--font); }
+:lang(km) { --font: "Noto Sans Khmer", "Khmer UI", "Leelawadee UI", Pretendard, sans-serif; --disp: var(--font); }
+:is(:lang(th), :lang(km)) :is(h1, button, .name, .msg) { line-height: 1.4; }
+:lang(th) .name { line-height: 1.55; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.200v13.600a1 1 0 0 0 1.500.9l11-6.800a1 1 0 0 0 0-1.800l-11-6.800A1 1 0 0 0 8 5.200Z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.500" width="4.500" height="15" rx="1.500" fill="currentColor"/><rect x="13.500" y="4.500" width="4.500" height="15" rx="1.500" fill="currentColor"/></symbol>
+  <symbol id="i-again" viewBox="0 0 24 24"><path d="M5 12a7.500 7.500 0 1 0 2.400-5.500M7 2.800v4.200h4.200" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<main class="lab">
+  <div class="top"><h1 id="title"></h1><div class="seg"><button type="button" data-kind="0"></button><button type="button" data-kind="1"></button></div><div class="seg"><button type="button" data-n="3"></button><button type="button" data-n="4"></button><button type="button" data-n="5"></button><button type="button" data-n="6"></button></div></div>
+  <div class="stage"><canvas id="view" tabindex="0" role="img"></canvas><svg id="over" aria-hidden="true"></svg><div class="nogl" id="nogl"></div><div class="name" id="name"></div><div class="hint" id="hint"></div><button type="button" class="home" id="home"><svg class="i" aria-hidden="true"><use href="#i-again"></use></svg><span id="homeT"></span></button></div>
+  <div class="side"><button type="button" class="part" data-part="base" style="--c:var(--c-base)"><i></i><span>-<small></small></span><b></b></button><button type="button" class="part" data-part="side" style="--c:var(--c-side)"><i></i><span>-<small></small></span><b></b></button><button type="button" class="part" data-part="edge" style="--c:var(--c-edge)"><i></i><span>-<small></small></span><b></b></button><button type="button" class="part" data-part="vertex" style="--c:var(--c-vertex)"><i></i><span>-<small></small></span><b></b></button><button type="button" class="part" data-part="height" style="--c:var(--c-height)"><i></i><span>-<small></small></span><b></b></button><div class="sum"><span id="faceT"></span><span id="faceF"></span><b id="faceN"></b></div></div>
+  <div class="msg" id="msg" role="status"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id), V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
+const clamp = x => Math.min(1, Math.max(0, x)), mix = (a, b, k) => a + (b - a) * k, f = x => +x.toFixed(2);
+const p = (s, a, b) => { const k = clamp((s - a) / (b - a)); return k * k * (3 - 2 * k); };
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* 3D 무대: 필요할 때만 다시 그린다 */
+const world = (() => {
+  const canvas = $('view'), over = $('over'), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, .1, 200), root = new THREE.Group(), user = new THREE.Quaternion();
+  let gl, w = 0, h = 0, queued = false, onDraw = () => {}, unit = .01; const tubes = [], beads = [];
+  try { gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { document.documentElement.classList.add('no-gl'); }
+  scene.add(root, new THREE.HemisphereLight('#ffffff', '#dfe2fb', 2.5)); const sun = new THREE.DirectionalLight('#ffffff', 1.25); sun.position.set(-1.5, 6, 8); scene.add(sun);
+  const rod = new THREE.CylinderGeometry(1, 1, 1, 10), ball = new THREE.SphereGeometry(1, 20, 14), UP = V(0, 1);
+  const paint = () => { queued = false; if (!w || !h) return; onDraw(); if (gl) { gl.render(scene, cam); } };
+  const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
+  const size = () => { const r = canvas.parentElement.getBoundingClientRect(); w = Math.round(r.width); h = Math.round(r.height); if (!w || !h) return; gl?.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); gl?.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); paint(); };
+  const tube = (parent, a, b, px, mat, dash) => {
+    const len = a.distanceTo(b), dir = b.clone().sub(a).normalize(), g = new THREE.Group(), n = dash ? Math.max(3, Math.round(len / dash)) : 1, part = len / (dash ? n - .4 : 1);
+    for (let i = 0; i < n; i++) { const m = new THREE.Mesh(rod, mat), L = dash ? part * .6 : len; m.position.copy(a).addScaledVector(dir, dash ? i * part + L / 2 : len / 2); m.quaternion.setFromUnitVectors(UP, dir); m.scale.y = L; m.userData.px = px; tubes.push(m); g.add(m); }
+    g.userData = { a, b }; parent.add(g); return g;
+  };
+  const bead = (parent, at, px, mat) => { const m = new THREE.Mesh(ball, mat); m.position.copy(at); m.userData.px = px; beads.push(m); parent.add(m); return m; };
+  /* 선 굵기와 구슬 크기를 화면 픽셀로 맞춘다 */
+  const place = (dist, look = V(0, 0)) => {
+    cam.position.set(look.x, look.y, look.z + dist); cam.lookAt(look); cam.updateMatrixWorld(); root.updateMatrixWorld(true);
+    unit = 2 * Math.tan(cam.fov * Math.PI / 360) * dist / h * Math.max(1, Math.min(w, h) / 330);
+    for (const t of tubes) { t.scale.x = t.scale.z = t.userData.px * unit / 2; } for (const b of beads) b.scale.setScalar(b.userData.px * unit * (b.userData.k ?? 1));
+  };
+  /* 모든 점이 화면(여백 m)에 들어오는 거리 */
+  const fit = (pts, m = .84) => {
+    const box = new THREE.Box3().setFromPoints(pts), c = box.getCenter(V(0, 0)), t = Math.tan(cam.fov * Math.PI / 360) * m;
+    return [Math.max(...pts.map(q => Math.max(Math.abs(q.x - c.x) / (t * cam.aspect), Math.abs(q.y - c.y) / t) + q.z - c.z)), c];
+  };
+  const px = v => { const q = v.clone().project(cam); return [(q.x + 1) / 2 * w, (1 - q.y) / 2 * h]; };
+  const clear = () => { tubes.length = beads.length = 0; root.clear(); };
+  /* 끌어서 돌리기: 마우스, 터치, 방향키 */
+  const spin = (dx, dy) => { user.premultiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(dy, dx, 0))).normalize(); redraw(); };
+  const drag = () => {
+    let last = null, id = null;
+    canvas.addEventListener('pointerdown', e => { if (id !== null) return; id = e.pointerId; last = [e.clientX, e.clientY]; try { canvas.setPointerCapture(id); } catch {} canvas.classList.add('held'); $('hint')?.classList.add('gone'); });
+    canvas.addEventListener('pointermove', e => { if (e.pointerId !== id) return; const k = 4.2 / Math.min(w, h); spin((e.clientX - last[0]) * k, (e.clientY - last[1]) * k); last = [e.clientX, e.clientY]; });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => canvas.addEventListener(n, e => { if (e.pointerId === id) { id = null; canvas.classList.remove('held'); } }));
+    canvas.addEventListener('keydown', e => { const d = { ArrowLeft: [-.16, 0], ArrowRight: [.16, 0], ArrowUp: [0, -.16], ArrowDown: [0, .16] }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); spin(...d); } });
+  };
+  canvas.addEventListener('webglcontextrestored', redraw);
+  return { canvas, over, root, cam, user, redraw, size, tube, bead, place, fit, px, clear, drag, tubes, start: fn => { onDraw = fn; new ResizeObserver(size).observe(canvas.parentElement); size(); }, now: paint, get w() { return w; }, get h() { return h; } };
+})();
+const view34 = (pitch, yaw) => new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, 0));
+
+/* 시간에 따라 움직이기 */
+let motion = 0;
+function animate(ms, step, done) {
+  const me = ++motion, t0 = performance.now();
+  if (calm) { step(1); world.redraw(); done?.(); return; }
+  (function go(now) { if (me !== motion) return; const k = clamp((now - t0) / ms); step(k); world.redraw(); k < 1 ? requestAnimationFrame(go) : done?.(); })(t0);
+}
+/* 책과 연결 */
+function connect(setLang, setCvd) {
+  addEventListener('message', e => {
+    const m = e.data; if (!m || typeof m !== 'object') return;
+    if (m.type === 'set-lang') setLang(Object.hasOwn(T, m.lang) ? m.lang : 'en')   /* 없는 언어는 모든 교구·영상에서 영어로 */;
+    if (m.type === 'set-cvd') { document.documentElement.classList.toggle('cvd-mode', !!m.enabled); setCvd(); }
+  });
+  if (parent !== window) parent.postMessage({ type: 'module-ready' }, '*');
+}
+
+const T = {
+  ko: { title: '3D 각기둥·각뿔 360° 회전 탐지기', kind: ['각기둥', '각뿔'], n: { 3: '삼각', 4: '사각', 5: '오각', 6: '육각' }, name: (n, k) => T.ko.n[n] + (k ? '뿔' : '기둥'), hint: '끌어서 돌려 보세요', home: '처음 방향', nogl: '이 기기에서는 3D 화면을 열 수 없어요.', view: '3D 도형. 방향키로 돌릴 수 있어요.',
+    part: { base: '밑면 강조', side: '옆면 강조', edge: '모서리 강조', vertex: '꼭짓점 구슬 강조', height: '높이 수선 표시' }, unit: '개', face: '면의 수', apex: '각뿔의 꼭짓점', h: '높이',
+    start: ['밑면이 2개인 기둥 모양이에요. 버튼을 눌러 구성 요소를 찾아보세요.', '밑면이 1개이고 옆면이 한 점에서 만나는 뿔 모양이에요.'],
+    say: { base: [c => `밑면은 ${c}개예요. 서로 평행하고 합동이에요.`, c => `밑면은 ${c}개예요. 도형을 돌려도 밑면은 바뀌지 않아요.`], side: [c => `옆면은 ${c}개이고 모두 직사각형이에요. 밑면의 변의 수와 같아요.`, c => `옆면은 ${c}개이고 모두 삼각형이에요. 밑면의 변의 수와 같아요.`],
+      edge: [(c, n) => `모서리는 면과 면이 만나는 선분이에요. ${n} × 3 = ${c}개예요.`, (c, n) => `모서리는 면과 면이 만나는 선분이에요. ${n} × 2 = ${c}개예요.`], vertex: [(c, n) => `꼭짓점은 모서리와 모서리가 만나는 점이에요. ${n} × 2 = ${c}개예요.`, (c, n) => `꼭짓점은 ${n} + 1 = ${c}개예요. 옆면이 모두 만나는 점이 각뿔의 꼭짓점이에요.`],
+      height: [() => '높이는 두 밑면 사이의 거리예요. 밑면에 수직인 선분으로 재요.', () => '높이는 각뿔의 꼭짓점에서 밑면에 수직으로 내린 선분의 길이예요.'] } },
+  en: { title: '3D Prisms & Pyramids', kind: ['Prism', 'Pyramid'], n: { 3: 'Triangle', 4: 'Square', 5: 'Pentagon', 6: 'Hexagon' }, name: (n, k) => ({ 3: 'Triangular', 4: 'Square', 5: 'Pentagonal', 6: 'Hexagonal' })[n] + (k ? ' pyramid' : ' prism'), hint: 'Drag to rotate', home: 'Reset view', nogl: 'This device cannot show 3D graphics.', view: '3D solid. Use the arrow keys to rotate it.',
+    part: { base: 'Show bases', side: 'Show side faces', edge: 'Show edges', vertex: 'Show vertices', height: 'Show height' }, unit: '', face: 'Faces', apex: 'apex', h: 'height',
+    start: ['A prism has 2 bases. Press a button to find its parts.', 'A pyramid has 1 base, and its side faces meet at one point.'],
+    say: { base: [c => `There are ${c} bases. They are parallel and congruent.`, c => `A pyramid has ${c} base. It stays the base however you turn the solid.`], side: [c => `There are ${c} side faces, all rectangles: one for each side of the base.`, c => `There are ${c} side faces, all triangles: one for each side of the base.`],
+      edge: [(c, n) => `An edge is where two faces meet. ${n} × 3 = ${c} edges.`, (c, n) => `An edge is where two faces meet. ${n} × 2 = ${c} edges.`], vertex: [(c, n) => `A vertex is where edges meet. ${n} × 2 = ${c} vertices.`, (c, n) => `There are ${n} + 1 = ${c} vertices. All side faces meet at the apex.`],
+      height: [() => 'The height is the distance between the two bases, measured at a right angle.', () => 'The height goes from the apex straight to the base at a right angle.'] } }
+};
+T['ko-easy'] = { ...T.ko, title: '3D 도형 돌려 보기', name: T.ko.name, hint: '손가락으로 끌어서 돌려요', part: { base: '밑면 보기', side: '옆면 보기', edge: '모서리 보기', vertex: '꼭짓점 보기', height: '높이 보기' },
+  start: ['기둥 모양이에요. 밑면이 2개 있어요. 버튼을 눌러 봐요.', '뿔 모양이에요. 밑면이 1개 있어요. 한쪽 끝이 뾰족해요.'],
+  say: { base: [c => `밑면은 ${c}개예요. 두 면은 나란하고 모양과 크기가 똑같아요.`, c => `밑면은 ${c}개예요. 도형을 돌려도 밑면은 바뀌지 않아요.`], side: [c => `옆면은 ${c}개예요. 옆면은 모두 직사각형이에요.`, c => `옆면은 ${c}개예요. 옆면은 모두 삼각형이에요.`],
+    edge: [(c, n) => `두 면이 만나는 선이 모서리예요. ${n} × 3 = ${c}개예요.`, (c, n) => `두 면이 만나는 선이 모서리예요. ${n} × 2 = ${c}개예요.`], vertex: [(c, n) => `모서리가 만나는 점이 꼭짓점이에요. ${n} × 2 = ${c}개예요.`, (c, n) => `꼭짓점은 ${n} + 1 = ${c}개예요. 옆면이 모두 만나는 뾰족한 점이 각뿔의 꼭짓점이에요.`],
+    height: [() => '높이는 두 밑면 사이의 길이예요. 똑바로 재요.', () => '각뿔의 꼭짓점에서 밑면까지 똑바로 잰 길이가 높이예요.'] } };
+/* {n} 같은 자리에 수를 넣는다 */
+const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]).replace(/ ([×+=]) /g, '\u00a0$1\u00a0');
+const COMMON = {
+  zh: { hint: "拖动来旋转", home: "初始方向", nogl: "此设备无法显示3D画面。"},
+  vi: { hint: "Kéo để xoay", home: "Hướng ban đầu", nogl: "Thiết bị này không hiển thị được hình 3D."},
+  ja: { hint: "ドラッグして回そう", home: "最初の向き", nogl: "この端末では3D画面を表示できません。"},
+  ru: { hint: "Тяни, чтобы повернуть", home: "Сброс", nogl: "Это устройство не показывает 3D."},
+  th: { hint: "ลากเพื่อหมุน", home: "มุมเริ่มต้น", nogl: "อุปกรณ์นี้แสดงภาพ 3 มิติไม่ได้"},
+  tl: { hint: "I-drag para paikutin", home: "Ibalik ang ayos", nogl: "Hindi maipakita ang 3D sa device na ito."},
+  km: { hint: "អូសដើម្បីបង្វិល", home: "ទិសដើម", nogl: "ឧបករណ៍នេះមិនអាចបង្ហាញរូប 3D បានទេ។"},
+  mn: { hint: "Чирж эргүүлээрэй", home: "Анхны", nogl: "Энэ төхөөрөмж 3D дүрс харуулж чадахгүй."},
+  uz: { hint: "Aylantirish uchun suring", home: "Dastlabki holat", nogl: "Bu qurilma 3D tasvirni ko'rsata olmaydi."}
+};
+const MORE = {
+  zh: { title: "3D 棱柱和棱锥探测器", k0: "棱柱", k1: "棱锥", n3: "三(3)", n4: "四(4)", n5: "五(5)", n6: "六(6)", p3: "三棱柱", p4: "四棱柱", p5: "五棱柱", p6: "六棱柱", y3: "三棱锥", y4: "四棱锥", y5: "五棱锥", y6: "六棱锥", view: "3D 图形。可以用方向键旋转。", base: "突出底面", side: "突出侧面", edge: "突出棱", vertex: "突出顶点", height: "显示高", unit: "个", face: "面的个数", apex: "棱锥的顶点", h: "高", s0: "棱柱有2个底面。点按钮找一找各部分。", s1: "棱锥有1个底面，侧面相交于一点。", b0: "底面有{c}个。它们互相平行，而且完全相同。", b1: "底面有{c}个。无论怎样转动图形，底面都不会变。", d0: "侧面有{c}个，都是长方形。个数和底面的边数相同。", d1: "侧面有{c}个，都是三角形。个数和底面的边数相同。", e0: "棱是两个面相交的线段。{n} × 3 = {c}个。", e1: "棱是两个面相交的线段。{n} × 2 = {c}个。", v0: "顶点是棱与棱相交的点。{n} × 2 = {c}个。", v1: "顶点有{n} + 1 = {c}个。所有侧面相交的点是棱锥的顶点。", h0: "高是两个底面之间的距离，要用与底面垂直的线段来量。", h1: "高是从棱锥的顶点到底面的垂直线段的长度。"},
+  vi: { title: "Khám phá lăng trụ và hình chóp 3D", k0: "Lăng trụ", k1: "Hình chóp", n3: "Tam giác", n4: "Tứ giác", n5: "Ngũ giác", n6: "Lục giác", p3: "Lăng trụ tam giác", p4: "Lăng trụ tứ giác", p5: "Lăng trụ ngũ giác", p6: "Lăng trụ lục giác", y3: "Hình chóp tam giác", y4: "Hình chóp tứ giác", y5: "Hình chóp ngũ giác", y6: "Hình chóp lục giác", view: "Hình 3D. Dùng phím mũi tên để xoay.", base: "Mặt đáy", side: "Mặt bên", edge: "Cạnh", vertex: "Đỉnh", height: "Chiều cao", unit: "", face: "Số mặt", apex: "đỉnh hình chóp", h: "chiều cao", s0: "Lăng trụ có 2 mặt đáy. Bấm nút để tìm các thành phần.", s1: "Hình chóp có 1 mặt đáy, các mặt bên gặp nhau tại một điểm.", b0: "Có {c} mặt đáy. Chúng song song và bằng nhau.", b1: "Có {c} mặt đáy. Dù xoay hình thế nào, mặt đáy vẫn không đổi.", d0: "Có {c} mặt bên, đều là hình chữ nhật. Số mặt bên bằng số cạnh của đáy.", d1: "Có {c} mặt bên, đều là hình tam giác. Số mặt bên bằng số cạnh của đáy.", e0: "Cạnh là đoạn thẳng nơi hai mặt gặp nhau. Có {n} × 3 = {c} cạnh.", e1: "Cạnh là đoạn thẳng nơi hai mặt gặp nhau. Có {n} × 2 = {c} cạnh.", v0: "Đỉnh là điểm các cạnh gặp nhau. Có {n} × 2 = {c} đỉnh.", v1: "Có {n} + 1 = {c} đỉnh. Điểm mọi mặt bên gặp nhau là đỉnh hình chóp.", h0: "Chiều cao là khoảng cách giữa hai mặt đáy, đo vuông góc với đáy.", h1: "Chiều cao là độ dài đoạn vuông góc từ đỉnh hình chóp đến mặt đáy."},
+  ja: { title: "3D 角柱・角すい たんけん", k0: "角柱", k1: "角すい", n3: "三角(3)", n4: "四角(4)", n5: "五角(5)", n6: "六角(6)", p3: "三角柱", p4: "四角柱", p5: "五角柱", p6: "六角柱", y3: "三角すい", y4: "四角すい", y5: "五角すい", y6: "六角すい", view: "3Dの立体。矢印キーで回せます。", base: "底面を見る", side: "側面を見る", edge: "辺を見る", vertex: "頂点を見る", height: "高さを見る", unit: "個", face: "面の数", apex: "角すいの頂点", h: "高さ", s0: "角柱には底面が2個あります。ボタンをおして調べましょう。", s1: "角すいの底面は1個で、側面は1つの点に集まります。", b0: "底面は{c}個です。平行で、形も大きさも同じです。", b1: "底面は{c}個です。立体を回しても、底面は変わりません。", d0: "側面は{c}個で、すべて長方形です。底面の辺の数と同じです。", d1: "側面は{c}個で、すべて三角形です。底面の辺の数と同じです。", e0: "辺は面と面が交わる線です。{n} × 3 = {c}本です。", e1: "辺は面と面が交わる線です。{n} × 2 = {c}本です。", v0: "頂点は辺と辺が交わる点です。{n} × 2 = {c}個です。", v1: "頂点は {n} + 1 = {c}個です。側面が集まる点が角すいの頂点です。", h0: "高さは2つの底面の間の長さです。底面に垂直にはかります。", h1: "高さは、角すいの頂点から底面に垂直にひいた直線の長さです。"},
+  ru: { title: "3D: призмы и пирамиды", k0: "Призма", k1: "Пирамида", n3: "3 угла", n4: "4 угла", n5: "5 углов", n6: "6 углов", p3: "Треугольная призма", p4: "Четырёхугольная призма", p5: "Пятиугольная призма", p6: "Шестиугольная призма", y3: "Треугольная пирамида", y4: "Четырёхугольная пирамида", y5: "Пятиугольная пирамида", y6: "Шестиугольная пирамида", view: "Объёмная фигура. Поворачивай стрелками.", base: "Основания", side: "Боковые грани", edge: "Рёбра", vertex: "Вершины", height: "Высота", unit: "", face: "Всего граней", apex: "вершина", h: "высота", s0: "У призмы 2 основания. Нажимай кнопки и ищи её части.", s1: "У пирамиды 1 основание, а боковые грани сходятся в одной точке.", b0: "Оснований: {c}. Они параллельны и одинаковы.", b1: "Оснований: {c}. Как ни поверни фигуру, основание остаётся тем же.", d0: "Боковых граней: {c}, все — прямоугольники. Их столько же, сколько сторон у основания.", d1: "Боковых граней: {c}, все — треугольники. Их столько же, сколько сторон у основания.", e0: "Ребро — отрезок, где встречаются две грани. {n} × 3 = {c}.", e1: "Ребро — отрезок, где встречаются две грани. {n} × 2 = {c}.", v0: "Вершина — точка, где сходятся рёбра. {n} × 2 = {c}.", v1: "Вершин: {n} + 1 = {c}. Все боковые грани сходятся в вершине пирамиды.", h0: "Высота — это расстояние между основаниями. Её измеряют под прямым углом.", h1: "Высота — отрезок от вершины пирамиды до основания под прямым углом."},
+  th: { title: "สำรวจปริซึมและพีระมิด 3 มิติ", k0: "ปริซึม", k1: "พีระมิด", n3: "3 เหลี่ยม", n4: "4 เหลี่ยม", n5: "5 เหลี่ยม", n6: "6 เหลี่ยม", p3: "ปริซึมสามเหลี่ยม", p4: "ปริซึมสี่เหลี่ยม", p5: "ปริซึมห้าเหลี่ยม", p6: "ปริซึมหกเหลี่ยม", y3: "พีระมิดสามเหลี่ยม", y4: "พีระมิดสี่เหลี่ยม", y5: "พีระมิดห้าเหลี่ยม", y6: "พีระมิดหกเหลี่ยม", view: "รูป 3 มิติ ใช้ปุ่มลูกศรเพื่อหมุน", base: "ดูฐาน", side: "ดูด้านข้าง", edge: "ดูขอบ", vertex: "ดูจุดยอด", height: "ดูความสูง", unit: "", face: "จำนวนหน้า", apex: "ยอดพีระมิด", h: "ความสูง", s0: "ปริซึมมีฐาน 2 ฐาน กดปุ่มเพื่อหาส่วนประกอบ", s1: "พีระมิดมีฐาน 1 ฐาน และด้านข้างมาพบกันที่จุดเดียว", b0: "มีฐาน {c} ฐาน ขนานกันและเท่ากันทุกประการ", b1: "มีฐาน {c} ฐาน ไม่ว่าจะหมุนรูปอย่างไร ฐานก็ยังเป็นหน้าเดิม", d0: "มีด้านข้าง {c} ด้าน เป็นรูปสี่เหลี่ยมผืนผ้าทั้งหมด เท่ากับจำนวนด้านของฐาน", d1: "มีด้านข้าง {c} ด้าน เป็นรูปสามเหลี่ยมทั้งหมด เท่ากับจำนวนด้านของฐาน", e0: "ขอบคือส่วนของเส้นตรงที่หน้าสองหน้ามาพบกัน {n} × 3 = {c} ขอบ", e1: "ขอบคือส่วนของเส้นตรงที่หน้าสองหน้ามาพบกัน {n} × 2 = {c} ขอบ", v0: "จุดยอดคือจุดที่ขอบมาพบกัน {n} × 2 = {c} จุด", v1: "จุดยอดมี {n} + 1 = {c} จุด จุดที่ด้านข้างทุกด้านมาพบกันคือยอดพีระมิด", h0: "ความสูงคือระยะระหว่างฐานทั้งสอง วัดให้ตั้งฉากกับฐาน", h1: "ความสูงคือความยาวของเส้นตั้งฉากจากยอดพีระมิดถึงฐาน"},
+  tl: { title: "3D na Prisma at Piramide", k0: "Prisma", k1: "Piramide", n3: "3 gilid", n4: "4 na gilid", n5: "5 gilid", n6: "6 na gilid", p3: "Tatsulok na prisma", p4: "Parisukat na prisma", p5: "Pentagonal na prisma", p6: "Heksagonal na prisma", y3: "Tatsulok na piramide", y4: "Parisukat na piramide", y5: "Pentagonal na piramide", y6: "Heksagonal na piramide", view: "3D na hugis. Gamitin ang mga arrow key para paikutin.", base: "Mga base", side: "Gilid na mukha", edge: "Mga gilid", vertex: "Mga tuktok", height: "Taas", unit: "", face: "Bilang ng mukha", apex: "tuktok ng piramide", h: "taas", s0: "May 2 base ang prisma. Pindutin ang mga button para hanapin ang mga bahagi.", s1: "May 1 base ang piramide at nagtatagpo sa isang punto ang mga gilid na mukha.", b0: "May {c} base. Magkaparalelo at magkapareho ang mga ito.", b1: "May {c} base. Paikutin man ang hugis, hindi nagbabago ang base.", d0: "May {c} gilid na mukha at parihaba ang lahat. Kasindami ito ng mga gilid ng base.", d1: "May {c} gilid na mukha at tatsulok ang lahat. Kasindami ito ng mga gilid ng base.", e0: "Ang gilid ay kung saan nagtatagpo ang dalawang mukha. {n} × 3 = {c}.", e1: "Ang gilid ay kung saan nagtatagpo ang dalawang mukha. {n} × 2 = {c}.", v0: "Ang tuktok ay punto kung saan nagtatagpo ang mga gilid. {n} × 2 = {c}.", v1: "May {n} + 1 = {c} tuktok. Nagtatagpo ang lahat ng gilid na mukha sa tuktok ng piramide.", h0: "Ang taas ay ang distansya ng dalawang base, sinusukat nang patayo sa base.", h1: "Ang taas ay ang haba ng patayong linya mula sa tuktok ng piramide hanggang sa base."},
+  km: { title: "ស្វែងយល់ព្រីស និងពីរ៉ាមីត 3D", k0: "ព្រីស", k1: "ពីរ៉ាមីត", n3: "ជ្រុង 3", n4: "ជ្រុង 4", n5: "ជ្រុង 5", n6: "ជ្រុង 6", p3: "ព្រីសត្រីកោណ", p4: "ព្រីសចតុកោណ", p5: "ព្រីសបញ្ចកោណ", p6: "ព្រីសឆកោណ", y3: "ពីរ៉ាមីតត្រីកោណ", y4: "ពីរ៉ាមីតចតុកោណ", y5: "ពីរ៉ាមីតបញ្ចកោណ", y6: "ពីរ៉ាមីតឆកោណ", view: "រូប 3D។ ប្រើគ្រាប់ចុចព្រួញដើម្បីបង្វិល។", base: "បាត", side: "មុខចំហៀង", edge: "គែម", vertex: "កំពូល", height: "កម្ពស់", unit: "", face: "ចំនួនមុខ", apex: "កំពូលពីរ៉ាមីត", h: "កម្ពស់", s0: "ព្រីសមានបាត 2។ ចុចប៊ូតុងដើម្បីស្វែងរកផ្នែកនីមួយៗ។", s1: "ពីរ៉ាមីតមានបាត 1 ហើយមុខចំហៀងជួបគ្នានៅចំណុចមួយ។", b0: "មានបាត {c}។ បាតទាំងនេះស្របគ្នា និងប៉ុនគ្នា។", b1: "មានបាត {c}។ ទោះបង្វិលរូបយ៉ាងណា បាតក៏មិនប្តូរដែរ។", d0: "មានមុខចំហៀង {c} ជាចតុកោណកែងទាំងអស់។ ស្មើនឹងចំនួនជ្រុងនៃបាត។", d1: "មានមុខចំហៀង {c} ជាត្រីកោណទាំងអស់។ ស្មើនឹងចំនួនជ្រុងនៃបាត។", e0: "គែមគឺជាអង្កត់ដែលមុខពីរជួបគ្នា។ {n} × 3 = {c}។", e1: "គែមគឺជាអង្កត់ដែលមុខពីរជួបគ្នា។ {n} × 2 = {c}។", v0: "កំពូលគឺជាចំណុចដែលគែមជួបគ្នា។ {n} × 2 = {c}។", v1: "មានកំពូល {n} + 1 = {c}។ មុខចំហៀងទាំងអស់ជួបគ្នានៅកំពូលពីរ៉ាមីត។", h0: "កម្ពស់គឺជាចម្ងាយរវាងបាតទាំងពីរ វាស់កែងនឹងបាត។", h1: "កម្ពស់គឺជាប្រវែងអង្កត់កែងពីកំពូលពីរ៉ាមីតទៅបាត។"},
+  mn: { title: "3D призм ба пирамид судлаач", k0: "Призм", k1: "Пирамид", n3: "3 өнцөгт", n4: "4 өнцөгт", n5: "5 өнцөгт", n6: "6 өнцөгт", p3: "Гурвалжин призм", p4: "Дөрвөлжин призм", p5: "Таван өнцөгт призм", p6: "Зургаан өнцөгт призм", y3: "Гурвалжин пирамид", y4: "Дөрвөлжин пирамид", y5: "Таван өнцөгт пирамид", y6: "Зургаан өнцөгт пирамид", view: "3D дүрс. Сумтай товчоор эргүүлнэ.", base: "Суурь", side: "Хажуу тал", edge: "Ирмэг", vertex: "Орой", height: "Өндөр", unit: "", face: "Талсын тоо", apex: "пирамидын орой", h: "өндөр", s0: "Призм 2 суурьтай. Товч дарж хэсгүүдийг нь олоорой.", s1: "Пирамид 1 суурьтай, хажуу талууд нь нэг цэгт нийлнэ.", b0: "Суурь {c} байна. Тэд параллель бөгөөд яг ижил.", b1: "Суурь {c} байна. Дүрсийг яаж ч эргүүлсэн суурь нь өөрчлөгдөхгүй.", d0: "Хажуу тал {c}, бүгд тэгш өнцөгт. Суурийн талын тоотой тэнцүү.", d1: "Хажуу тал {c}, бүгд гурвалжин. Суурийн талын тоотой тэнцүү.", e0: "Ирмэг бол хоёр талс уулзах хэрчим. {n} × 3 = {c}.", e1: "Ирмэг бол хоёр талс уулзах хэрчим. {n} × 2 = {c}.", v0: "Орой бол ирмэгүүд уулзах цэг. {n} × 2 = {c}.", v1: "Орой {n} + 1 = {c}. Бүх хажуу тал уулзах цэг нь пирамидын орой.", h0: "Өндөр бол хоёр суурийн хоорондох зай. Сууриндаа перпендикуляр хэмжинэ.", h1: "Өндөр бол пирамидын оройгоос суурь хүртэлх перпендикуляр хэрчмийн урт."},
+  uz: { title: "3D prizma, piramida", k0: "Prizma", k1: "Piramida", n3: "3 burchak", n4: "4 burchak", n5: "5 burchak", n6: "6 burchak", p3: "Uchburchakli prizma", p4: "To'rtburchakli prizma", p5: "Beshburchakli prizma", p6: "Oltiburchakli prizma", y3: "Uchburchakli piramida", y4: "To'rtburchakli piramida", y5: "Beshburchakli piramida", y6: "Oltiburchakli piramida", view: "3D shakl. Strelka tugmalari bilan aylantiring.", base: "Asoslar", side: "Yon yoqlar", edge: "Qirralar", vertex: "Uchlar", height: "Balandlik", unit: "", face: "Yoqlar soni", apex: "piramida uchi", h: "balandlik", s0: "Prizmaning 2 ta asosi bor. Tugmani bosib qismlarini toping.", s1: "Piramidaning 1 ta asosi bor, yon yoqlari bir nuqtada uchrashadi.", b0: "Asoslar {c} ta. Ular parallel va bir xil.", b1: "Asos {c} ta. Shaklni qanday aylantirmang, asos o'zgarmaydi.", d0: "Yon yoqlar {c} ta, hammasi to'g'ri to'rtburchak. Ular soni asos tomonlari soniga teng.", d1: "Yon yoqlar {c} ta, hammasi uchburchak. Ular soni asos tomonlari soniga teng.", e0: "Qirra — ikki yoq uchrashadigan kesma. {n} × 3 = {c} ta.", e1: "Qirra — ikki yoq uchrashadigan kesma. {n} × 2 = {c} ta.", v0: "Uch — qirralar uchrashadigan nuqta. {n} × 2 = {c} ta.", v1: "Uchlar {n} + 1 = {c} ta. Barcha yon yoqlar piramida uchida uchrashadi.", h0: "Balandlik — ikki asos orasidagi masofa. U asosga perpendikulyar o'lchanadi.", h1: "Balandlik — piramida uchidan asosgacha perpendikulyar kesma uzunligi."}
+};
+for (const [l, m] of Object.entries(MORE)) {
+  const two = k => [0, 1].map(i => (c, n) => fill(m[k + i], { c, n }));
+  T[l] = { ...COMMON[l], ...m, kind: [m.k0, m.k1], n: { 3: m.n3, 4: m.n4, 5: m.n5, 6: m.n6 }, name: (n, k) => m[(k ? 'y' : 'p') + n], part: { base: m.base, side: m.side, edge: m.edge, vertex: m.vertex, height: m.height }, start: [m.s0, m.s1], say: { base: two('b'), side: two('d'), edge: two('e'), vertex: two('v'), height: two('h') } };
+}
+/* 글이 칸을 넘으면 그 칸의 글자만 80%까지 줄인다 */
+const tooWide = e => e.scrollWidth > e.clientWidth + 1, tooTall = e => e.scrollHeight > e.clientHeight + 1;
+const FIT = [['h1', (e, r) => tooWide(e) || e.offsetHeight > (innerWidth > innerHeight ? 4.6 : 4.2) * r], ['.top .seg button', tooWide], ['.part span', e => tooWide(e) || e.offsetHeight > e.parentElement.clientHeight - 2], ['.sum', tooWide], ['.name', e => tooWide(e) || e.offsetWidth + $('home').offsetWidth + 24 > e.parentElement.clientWidth], ['.msg', (e, r) => tooTall(e) || e.offsetHeight > 4.7 * r]];
+function fit() { const rem = parseFloat(getComputedStyle(document.documentElement).fontSize); for (const [sel, full] of FIT) document.querySelectorAll(sel).forEach(e => { for (let k = 1; ; k -= .04) { e.style.setProperty('--k', k); if (k <= .8 || !full(e, rem)) break; } }); }
+addEventListener('resize', () => fit()); document.fonts?.ready.then(() => fit());
+document.fonts?.addEventListener('loadingdone', () => fit());
+const PARTS = ['base', 'side', 'edge', 'vertex', 'height'], R = 1.2, H = 2.1, START = view34(.36, -.42);
+let lang = 'ko', n = 3, kind = 0, on = null, lit = 0, solid;
+world.user.copy(START);
+
+function build() {
+  world.clear(); const ring = y => Array.from({ length: n }, (_, i) => { const a = Math.PI * 2 * i / n + Math.PI / 2 + (n % 2 ? 0 : Math.PI / n); return V(R * Math.cos(a), y, -R * Math.sin(a)); });
+  const low = ring(-H / 2), up = kind ? [V(0, H / 2)] : ring(H / 2), verts = [...low, ...up], next = i => (i + 1) % n;
+  const faces = [{ part: 'base', pts: [...low].reverse() }, ...(kind ? [] : [{ part: 'base', pts: up }]), ...low.map((v, i) => ({ part: 'side', pts: kind ? [v, low[next(i)], up[0]] : [v, low[next(i)], up[next(i)], up[i]] }))];
+  const all = [];
+  for (const q of faces) {
+    const g = new THREE.BufferGeometry(), v = []; for (let i = 1; i < q.pts.length - 1; i++) v.push(...q.pts[0].toArray(), ...q.pts[i].toArray(), ...q.pts[i + 1].toArray()); all.push(...v);
+    g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals();
+    q.mid = q.pts.reduce((a, b) => a.add(b), V(0, 0)).divideScalar(q.pts.length); q.normal = q.pts[1].clone().sub(q.pts[0]).cross(q.pts[2].clone().sub(q.pts[0])).normalize(); if (q.normal.dot(q.mid) < 0) q.normal.negate();
+    q.mat = new THREE.MeshPhongMaterial({ transparent: true, opacity: .3, side: THREE.DoubleSide, depthWrite: false, shininess: 90, specular: '#8c93c8' }); world.root.add(new THREE.Mesh(g, q.mat));
+  }
+  /* 모서리는 EdgesGeometry에서 얻고, 뒤쪽 모서리는 점선으로 바꿔 보여 준다 */
+  const whole = new THREE.BufferGeometry(); whole.setAttribute('position', new THREE.Float32BufferAttribute(all, 3)); whole.computeVertexNormals();
+  const e = new THREE.EdgesGeometry(whole, 1).attributes.position, edges = [];
+  for (let i = 0; i < e.count; i += 2) {
+    const a = V(0, 0).fromBufferAttribute(e, i), b = V(0, 0).fromBufferAttribute(e, i + 1), mat = new THREE.MeshBasicMaterial();
+    edges.push({ a, b, mat, sides: faces.filter(q => [a, b].every(v => Math.abs(v.clone().sub(q.mid).dot(q.normal)) < 1e-3)), solid: world.tube(world.root, a, b, 3.4, mat), dash: world.tube(world.root, a, b, 2.6, mat, .17) });
+  }
+  const beads = [...verts].map(v => { const mat = new THREE.MeshPhongMaterial({ shininess: 80 }); return { at: v, mat, mesh: world.bead(world.root, v, 9.5, mat) }; });
+  const hm = new THREE.MeshBasicMaterial(), height = new THREE.Group(), foot = V(0, -H / 2), top = V(0, H / 2), s = .2; world.root.add(height);
+  world.tube(height, foot, top, 4, hm); const toward = low[0].clone().setY(0).normalize(), c1 = foot.clone().addScaledVector(toward, s); world.tube(height, foot, foot.clone().addScaledVector(toward, R * (n % 2 ? 1 : 1)), 1.8, hm, .1); world.tube(height, c1, c1.clone().setY(-H / 2 + s), 2.2, hm); world.tube(height, c1.clone().setY(-H / 2 + s), V(0, -H / 2 + s), 2.2, hm); world.bead(height, foot, 5, hm); world.bead(height, top, 5, hm);
+  solid = { faces, edges, beads, height, hm, apex: kind ? up[0] : null };
+}
+/* 글자 폭 재기 */
+const pen = document.createElement('canvas').getContext('2d'), known = new Map();
+const textW = (c, s, w = 700) => { const key = lang + w + c; if (!known.has(key)) { pen.font = w + ' 100px ' + getComputedStyle(document.body).fontFamily; known.set(key, pen.measureText(c).width / 100); } return known.get(key) * s; };
+document.fonts?.ready.then(() => { known.clear(); world.redraw(); });
+document.fonts?.addEventListener('loadingdone', () => { known.clear(); world.redraw(); });
+const counts = () => ({ base: kind ? 1 : 2, side: n, edge: kind ? 2 * n : 3 * n, vertex: kind ? n + 1 : 2 * n });
+const aim = () => world.place(8.5 * Math.max(1, 1.02 / world.cam.aspect), V(0, .1));
+function draw() {
+  const c = Object.fromEntries(['--glass', '--edge', ...PARTS.map(q => '--c-' + q)].map(k => [k, css(k)])), seen = {}; let mark = '';
+  world.root.quaternion.copy(world.user); aim();
+  const tag = (v, text, color, dim, small, away) => { let [x, y] = world.px(world.root.localToWorld(v.clone())), z = Math.max(12, Math.min(world.w, world.h) * (small ? .042 : .055)); if (away) { const [cx, cy] = world.px(V(0, 0)), l = Math.hypot(x - cx, y - cy) || 1, wide = String(text).length > 3, r = z * (wide ? 1.9 : 1.5); x += (x - cx) / l * r * (wide ? 0 : 1); y += wide ? (y > cy ? r : -r) : (y - cy) / l * r; if (wide) { const half = textW(text, z, 800) / 2 + 6; x = Math.max(half, Math.min(world.w - half, x)); y = Math.max(z, Math.min(world.h - z, y)); } } mark += `<text x="${f(x)}" y="${f(y + z * .36)}" text-anchor="middle" font-size="${f(z)}" font-weight="800" fill="${dim ? color : color}" stroke="#fff" stroke-width="${f(z * .28)}" stroke-linejoin="round" paint-order="stroke" opacity="${dim ? .62 : 1}" style="font-family:var(--n)">${text}</text>`; };
+  const eye = q => world.cam.position.clone().sub(world.root.localToWorld(q.mid.clone())).dot(q.normal.clone().applyQuaternion(world.user)) > 0;
+  const step = part => { seen[part] = (seen[part] || 0) + 1; return on === part && seen[part] <= lit; };
+  for (const q of solid.faces) { const hot = step(q.part), front = eye(q); q.front = front; q.mat.color.set(hot ? c['--c-' + q.part] : c['--glass']); q.mat.emissive.set(hot ? c['--c-' + q.part] : '#000').multiplyScalar(hot ? .25 : 1); q.mat.opacity = hot ? .66 : on && on !== 'edge' ? .17 : .3; if (hot) tag(kind && q.part === 'side' && !front ? q.mid.clone().lerp(solid.apex, .32) : q.mid, seen[q.part], '#1f1b4b', !front); }
+  for (const q of solid.edges) { const hot = step('edge'), show = q.sides.some(s => s.front); q.solid.visible = show; q.dash.visible = !show; q.mat.color.set(hot ? c['--c-edge'] : c['--edge']); for (const g of [q.solid, q.dash]) for (const m of g.children) m.userData.px = (g === q.solid ? 3.2 : 2.4) * (hot ? 1.9 : 1); }
+  for (const q of solid.beads) { const hot = step('vertex'); q.mesh.visible = hot; q.mat.color.set(c['--c-vertex']); q.mat.emissive.set(c['--c-vertex']).multiplyScalar(.3); if (hot) { q.mesh.userData.k = q.at === solid.apex ? 1.35 : 1; tag(q.at, q.at === solid.apex ? seen.vertex + ' ' + T[lang].apex : seen.vertex, '#4c1d75', false, true, 1); } }
+  solid.height.visible = on === 'height'; solid.hm.color.set(c['--c-height']);
+  if (on === 'height') tag(V(0, .12).add(V(.34, 0).applyQuaternion(world.user.clone().invert())), T[lang].h, '#065f46');
+  aim(); world.over.innerHTML = mark;
+}
+function text() {
+  const u = T[lang], c = counts(), form = { edge: `${n} × ${kind ? 2 : 3}`, vertex: kind ? `${n} + 1` : `${n} × 2` };
+  document.documentElement.lang = lang === 'ko-easy' ? 'ko' : lang; document.title = $('title').textContent = u.title; $('name').textContent = u.name(n, kind); $('hint').textContent = u.hint; $('homeT').textContent = u.home; $('nogl').textContent = u.nogl; world.canvas.setAttribute('aria-label', u.name(n, kind) + '. ' + u.view);
+  document.querySelectorAll('[data-kind]').forEach((b, i) => { b.textContent = u.kind[i]; b.setAttribute('aria-pressed', i === kind); });
+  document.querySelectorAll('[data-n]').forEach(b => { b.textContent = lang.startsWith('ko') ? `${u.n[b.dataset.n]}(${b.dataset.n})` : u.n[b.dataset.n]; b.setAttribute('aria-pressed', +b.dataset.n === n); });
+  document.querySelectorAll('[data-part]').forEach(b => { const q = b.dataset.part; b.setAttribute('aria-pressed', q === on); b.children[1].firstChild.textContent = u.part[q]; b.children[1].lastChild.textContent = form[q] || ''; b.children[2].textContent = q === 'height' ? '' : c[q] + u.unit; });
+  $('faceT').textContent = u.face; $('faceF').textContent = `${n} + ${kind ? 1 : 2} =`; $('faceN').textContent = n + (kind ? 1 : 2) + u.unit;
+  $('msg').textContent = on ? u.say[on][kind](c[on], n) : u.start[kind];
+  fit();
+}
+function light(part) {
+  on = on === part ? null : part; const c = counts()[on] || 0; lit = 0; text();
+  if (!on || on === 'height') { motion++; world.redraw(); return; }
+  animate(Math.min(1300, 160 + c * 90), k => { lit = Math.ceil(k * c); });
+}
+function change() { motion++; lit = counts()[on] || 0; build(); text(); world.redraw(); }
+document.querySelectorAll('[data-kind]').forEach((b, i) => b.onclick = () => { kind = i; change(); });
+document.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { n = +b.dataset.n; change(); });
+document.querySelectorAll('[data-part]').forEach(b => b.onclick = () => light(b.dataset.part));
+$('home').onclick = () => { const q = world.user.clone(), l = lit; animate(450, k => { world.user.slerpQuaternions(q, START, p(k, 0, 1)); lit = counts()[on] || l; }); };
+build(); text(); world.drag(); world.start(draw); connect(l => { lang = l; text(); world.redraw(); }, () => world.redraw());
+</script>
+</body>
+</html>

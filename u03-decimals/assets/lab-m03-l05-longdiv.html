@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>단계별 세로셈·소수점 어림 검증기</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&family=Noto+Sans+Thai:wght@500;700;800&family=Noto+Sans+Khmer:wght@500;700;800&display=swap">
+<style>
+  :root{--amb:#B45309;--amb-deep:#92400E;--amb-mid:#FBBF24;--amb-pastel:#FEF3C7;--amb-soft:#FFFBEB;--navy:#2B4C7E;--navy-deep:#1d3557;--ink:#25304a;--muted:#5b6478;--line:#ecd9ae;--good:#0f7a55;--good-bg:#e8f8f0;--bad:#dc2626;--bad-bg:#fff0f0;
+    --font:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;--disp:"NanumSquareRound",var(--font);--num:"Outfit",var(--font)}
+  body.cvd-mode{--amb:#0072B2;--amb-deep:#004a75;--amb-mid:#8cc6e8;--amb-pastel:#d6ebf7;--amb-soft:#eef7fc;--line:#9cc7e0;--good:#0072B2;--good-bg:#e0f1fb;--bad:#C24E00;--bad-bg:#fff0e2}
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html{font-size:min(calc(100vw / 56),calc(100vh / 41),24px);height:100%}
+  body{height:100%;overflow:hidden;font-family:var(--font);font-size:1.35rem;line-height:1.4;color:var(--ink);word-break:keep-all;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent;
+    background:radial-gradient(circle at 20% 0,#fffdf9,#fff3ea 60%,#fbe6da)}
+  .ico{width:1.3em;height:1.3em;flex:none;--ico:var(--amb-pastel)}
+  .lab{height:100%;padding:.8rem 1rem;display:flex;flex-direction:column;gap:.7rem}
+  header{display:flex;align-items:center;gap:.8rem;flex:none;min-height:3.4rem}
+  h1{font:800 1.85rem/1.2 var(--disp);color:var(--navy-deep);display:flex;align-items:center;gap:.6rem;flex:1;min-width:0;letter-spacing:-.02em}
+  h1 .ico{color:var(--amb)}
+  .rule{font-size:1.4rem;color:var(--amb-deep);white-space:nowrap;display:inline-flex;align-items:center;gap:.3em}
+  button{font:700 1.4rem/1.2 var(--font);color:var(--navy);background:#fff;border:1px solid #b9c6d8;border-radius:.9rem;cursor:pointer;min-height:3.4rem;padding:.3rem 1.1rem;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;touch-action:manipulation}
+  button:hover:not(:disabled){background:#f3f7fc}
+  button:disabled{opacity:.38;cursor:default}
+  button.main{background:var(--amb);border-color:var(--amb);color:#fff;font-size:1.5rem}
+  button.main .ico{--ico:rgba(255,255,255,.28)}
+  button.main:hover:not(:disabled){background:var(--amb-deep)}
+  :focus-visible{outline:.25rem solid #f59e0b;outline-offset:.1rem}
+  .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 17.500rem;gap:.8rem}
+  .stage{position:relative;min-height:0;border-radius:1.1rem;overflow:hidden;border:1px solid #cf9f6e;
+    background:linear-gradient(115deg,rgba(255,255,255,.34),transparent 45%,rgba(110,60,20,.14)),
+      repeating-linear-gradient(178deg,rgba(140,84,36,.09) 0 1px,transparent 1px 7px),
+      repeating-linear-gradient(0deg,rgba(120,70,30,.24) 0 1px,transparent 1px 5.200rem),
+      linear-gradient(#f1d2a8,#e6bd8a)}
+  .stage>svg{position:absolute;inset:0;width:100%;height:100%}
+  .panel{min-height:0;background:#fffdf9;border:1px solid var(--line);border-radius:1.1rem;padding:.9rem 1rem;display:flex;flex-direction:column;justify-content:safe center;gap:.6rem;text-align:center}
+  .panel small{font-size:1.25rem;font-weight:700;color:var(--muted)}
+  .controls{flex:none;display:flex;align-items:flex-end;gap:1rem}
+  .controls .main{flex:1;min-height:3.8rem}
+  .stepper{display:flex;flex-direction:column;gap:.2rem;font-size:1.25rem;font-weight:700;color:var(--navy-deep);text-align:center}
+  .stepper div{display:flex;align-items:center;background:#fff;border:1px solid #b9c6d8;border-radius:.9rem;overflow:hidden}
+  .stepper button{border:0;border-radius:0;width:3.600rem;min-height:3.600rem;padding:0;font:800 2.2rem/1 var(--num);color:var(--amb-deep);background:var(--amb-soft)}
+  .stepper button:focus-visible{outline-offset:-.3rem}
+  .stepper output{width:3.200rem;font:800 2rem/1 var(--num);color:var(--navy-deep)}
+  .note{flex:none;display:flex;align-items:center;gap:.7rem;min-height:3.8rem;padding:.5rem 1rem;border-radius:.9rem;background:#fff;border:1px dashed var(--amb-mid);font-size:1.35rem;font-weight:600;line-height:1.35}
+  .note .ico{color:var(--amb);width:1.9rem;height:1.9rem}
+  .note.win{background:var(--good-bg);border:1px solid var(--good);color:var(--good)}
+  .note.win .ico{color:var(--good);--ico:#fff}
+  .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-family:var(--num);font-weight:800;line-height:1.12;text-align:center}
+  .fr>span{padding:0 .22em}
+  .fr>span:first-child{border-bottom:.09em solid currentColor;min-width:1.1em}
+  .mx{display:inline-flex;align-items:center;gap:.14em;vertical-align:middle;font-family:var(--num);font-weight:800}
+  .mx>b{font-size:1.35em;line-height:1;font-weight:800}
+  .ex{display:flex;align-items:center;justify-content:center;gap:.4em;font-family:var(--num);font-weight:800;color:var(--navy-deep);font-size:2rem}
+  .note .fr,.t .fr{font-size:.95em}
+  .hot{color:var(--amb-deep)}
+  @media (max-aspect-ratio:1/1){
+    html{font-size:min(calc(100vw / 36),calc(100vh / 62),22px)}
+    .body{grid-template-columns:none;grid-template-rows:minmax(0,1fr) auto}
+    h1{font-size:1.7rem}
+    .rule{font-size:1.25rem}
+    .controls{flex-wrap:wrap;justify-content:space-between}
+    .controls .main{flex:1 1 100%;min-height:4.400rem}
+    .stepper button{min-height:4rem;width:3.700rem}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+  .count{font:800 1.450rem/1.2 var(--disp);color:var(--amb-deep);white-space:nowrap}
+  .count b{font:800 1.900rem/1 var(--num)}
+  #new{background:var(--amb-pastel);border-color:var(--amb);color:var(--amb-deep)}
+  .body{grid-template-columns:minmax(0,1fr) 21rem}
+  .paper{position:relative;min-height:0;border:1px solid #d8c49a;border-radius:1.1rem;display:flex;align-items:flex-start;justify-content:center;padding:.9rem .6rem;overflow:hidden;
+    background:linear-gradient(#fffdf6,#fffaf0);background-image:linear-gradient(#f3e7cd 1px,transparent 1px),linear-gradient(90deg,#f3e7cd 1px,transparent 1px);background-size:1.450rem 1.450rem;background-color:#fffdf6}
+  .ld{display:grid;grid-auto-rows:2.750rem;align-items:center;justify-items:center;font:800 2.100rem/1 var(--num);color:var(--navy-deep)}
+  .ld>.q{height:3.200rem;align-self:end}
+  .ld input{width:3.200rem;height:3.200rem;border:2px solid #8fa3c0;border-radius:.6rem;background:#fff;text-align:center;font:800 2rem/1 var(--num);color:var(--amb-deep)}
+  .ld input:focus{outline:.25rem solid #f59e0b;outline-offset:0}
+  .ld input:disabled{background:#f1efe8;border-color:#cfc7b4;opacity:1}
+  .ld input.good{border-color:var(--good);background:var(--good-bg);color:var(--good);-webkit-text-fill-color:var(--good)}
+  .ld input.bad{border:2.500px dashed var(--bad);background:var(--bad-bg);color:var(--bad)}
+  .over{align-self:stretch;justify-self:stretch;border-top:2px solid var(--navy-deep)}
+  .ghost{color:var(--amb)}
+  .par{width:1.500rem;height:2.900rem;justify-self:end;overflow:visible}
+  .sub{align-self:end;justify-self:stretch;border-bottom:2px solid var(--navy-deep);height:100%}
+  .w{animation:fade .35s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(-.6rem)}}
+  .gap{align-self:end;min-height:0;width:2.400rem;height:3.200rem;padding:0;border:0;background:none;position:relative;border-radius:.5rem}
+  .gap::before{content:"";width:1.300rem;height:1.300rem;border-radius:50%;border:2px dashed var(--amb);background:#fff;align-self:flex-end;margin-bottom:.1rem}
+  .gap:hover:not(:disabled){background:var(--amb-pastel)}
+  .gap.sel::before{border:0;background:var(--amb-deep);width:.9rem;height:.9rem;margin-bottom:.2rem}
+  .gap.sel.bad::before{background:var(--bad);outline:2px dashed var(--bad);outline-offset:.2rem}
+  .gap.sel.good::before{background:var(--good)}
+  .gap:disabled{opacity:1}
+  .gap:disabled:not(.sel){visibility:hidden}
+  .tasks{display:grid;grid-template-rows:auto auto auto;align-content:space-evenly;gap:.6rem;min-height:0}
+  .task{border:1px solid var(--line);border-radius:1rem;background:#fffdf9;padding:.7rem .9rem;display:grid;gap:.5rem}
+  .task.now{border:2px solid var(--amb);background:#fff}
+  .task.done{border-color:var(--good);background:var(--good-bg)}
+  .task.wait{opacity:.6}
+  .task h2{font:800 1.400rem/1.3 var(--disp);color:var(--amb-deep);display:flex;align-items:center;gap:.5rem}
+  .task.done h2{color:var(--good)}
+  .task.done .ico{--ico:#fff}
+  .task p{font-size:1.300rem;font-weight:600;line-height:1.35}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+  .pair button{padding:.2rem .3rem;font-size:1.300rem}
+  .task .main{font-size:1.400rem;min-height:3.200rem}
+  .note.err{background:var(--bad-bg);border:1.500px solid var(--bad);color:var(--bad)}
+  .note.err .ico{color:var(--bad);--ico:#fff}
+  .note{min-height:4.600rem}
+  @media (max-aspect-ratio:1/1){
+    html{font-size:min(calc(100vw / 36),calc(100vh / 66),22px)}
+    h1{font-size:1.450rem} header{gap:.5rem} .count{font-size:1.300rem} header button{padding:.3rem .7rem;font-size:1.300rem}
+    .body{grid-template-columns:none;grid-template-rows:minmax(0,1fr) auto}
+    .task{padding:.6rem .9rem}.task.wait p,.task.done p{display:none}.pair button{min-height:3.800rem}.task .main{min-height:3.800rem}.note{min-height:5.400rem}
+  }
+
+/* 한국어 밖의 언어: 낱말 단위 줄바꿈을 풀고 태국어·크메르어는 글꼴과 줄 간격을 넉넉하게 */
+html:not(:lang(ko)) body { word-break: normal; }
+:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", Pretendard, sans-serif; --disp: var(--font); }
+:lang(km) { --font: "Noto Sans Khmer", "Khmer UI", "Leelawadee UI", Pretendard, sans-serif; --disp: var(--font); }
+  h1{font-size:calc(1.85rem*var(--k,1))} .note{font-size:calc(1.35rem*var(--k,1))}
+  button{font-size:calc(1.4rem*var(--k,1))} button.main{font-size:calc(1.5rem*var(--k,1))} header button{white-space:nowrap}
+  :is(:lang(th),:lang(km)) :is(h1,.note,button,.task h2,.task p){line-height:1.45}
+  .count{font-size:calc(1.45rem*var(--k,1))} .task h2{font-size:calc(1.4rem*var(--k,1))} .task p{font-size:calc(1.3rem*var(--k,1))} .pair button{font-size:calc(1.3rem*var(--k,1))} .task .main{font-size:calc(1.4rem*var(--k,1))} .gap{font-size:1rem}
+  @media (max-aspect-ratio:1/1){h1{font-size:calc(1.45rem*var(--k,1))}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-pie" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico,#FEF3C7)"/><path d="M12 12V3M12 12l7.8 4.5M12 12l-7.8 4.5"/></symbol><symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5" fill="var(--ico,#FEF3C7)"/><path d="M9 4v16M15 4v16M3 12h18"/></symbol><symbol id="i-steps" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V15h5v-5h5V5h6v15z" fill="var(--ico,#FEF3C7)"/></symbol><symbol id="i-cut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6" fill="var(--ico,#FEF3C7)"/><circle cx="6" cy="18" r="2.6" fill="var(--ico,#FEF3C7)"/><path d="M8.2 7.5 20 17M8.2 16.5 20 7"/></symbol><symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.6h4.6"/></symbol><symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4M6 4h12l-3 4 3 4H6" fill="var(--ico,#FEF3C7)"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17c0-2-3-3.600-3-7a6 6 0 0 1 12 0c0 3.400-3 5-3 7z" fill="var(--ico,#FEF3C7)"/><path d="M9.500 20.500h5"/></symbol><symbol id="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico,#FEF3C7)"/><path d="m7.500 12.300 3 3 6-6.500"/></symbol><symbol id="i-no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico,#FEF3C7)"/><path d="m8.500 8.500 7 7m0-7-7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.700 5.700 6.300.800-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.800z" fill="var(--ico,#FEF3C7)"/></symbol><symbol id="i-blocks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="10" height="10" fill="var(--ico,#FEF3C7)"/><path d="M8 4v10M3 9h10M17 4v16M20.500 4v16M17 4h3.500M17 9h3.500M17 14.500h3.500M17 20h3.500M4 18h3v3H4zM10 18h3v3h-3z"/></symbol><symbol id="i-div" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5c3 3 3 9 0 14M8 5h13" /><circle cx="12" cy="15.500" r="1.200" fill="currentColor"/><path d="M15.500 11v7M19 11v7"/></symbol><symbol id="i-dice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 3.500V8h-4.500M20 15a8 8 0 0 1-14 3l-2-2M4 20.500V16h4.500"/></symbol></defs></svg>
+<main class="lab">
+  <header><h1><svg class="ico " aria-hidden="true"><use href="#i-div"/></svg><span data-t="title"></span></h1><span class="count" id="count"></span><button type="button" id="new"><svg class="ico " aria-hidden="true"><use href="#i-dice"/></svg><span data-t="change"></span></button></header>
+  <section class="body">
+    <div class="paper"><div class="ld" id="ld" role="group" data-a="paper"></div></div>
+    <div class="tasks">
+      <section class="task" id="t1"><h2></h2><p id="ask1"></p><div class="pair" id="pair"><button type="button" data-big="1" data-t="big"></button><button type="button" data-big="0" data-t="small"></button></div></section>
+      <section class="task" id="t2"><h2></h2><p data-t="ask2"></p><button type="button" class="main" id="check"><span data-t="check"></span></button></section>
+      <section class="task" id="t3"><h2></h2><p data-t="ask3"></p></section>
+    </div>
+  </section>
+  <p class="note" id="note" aria-live="polite"></p>
+</main>
+<script>
+  const I18N = {
+    "ko": {
+      "title": "단계별 세로셈·소수점 어림 검증기",
+      "change": "문제 바꾸기",
+      "count": "맞힌 문제 <b>{k}</b>",
+      "paper": "세로셈 종이",
+      "h1": "1단계 어림하기",
+      "h2": "2단계 몫의 숫자 쓰기",
+      "h3": "3단계 소수점 찍기",
+      "ask1": "{d} ÷ {n}의 몫은 1보다 클까요, 작을까요?",
+      "big": "1보다 커요",
+      "small": "1보다 작아요",
+      "ask2": "소수점은 잠시 잊고 칸에 숫자만 써요.",
+      "check": "숫자 확인",
+      "ask3": "몫에서 소수점이 들어갈 곳을 눌러요.",
+      "digit": "몫의 {i}번째 숫자",
+      "gap": "소수점 자리 {i}",
+      "n1": "나누어지는 수 {d:와/과} 나누는 수 {n}의 크기를 견주어 보세요.",
+      "e1big": "다시 견주어 보세요. {d:은/는} {n}보다 커요. 그러면 몫은 1보다 커요!",
+      "e1small": "다시 견주어 보세요. {d:은/는} {n}보다 작아요. 1씩 나누어 줄 수 없어요!",
+      "n2big": "맞아요! {r} ÷ {n} = {k:이니까/니까} 몫은 {k}쯤이에요. 이제 몫의 숫자를 써 보세요.",
+      "n2small": "맞아요! {d:은/는} {n}보다 작으니 일의 자리에 0을 써요. 이제 몫의 숫자를 써 보세요.",
+      "e2empty": "빈칸을 모두 채워 주세요. 나눌 수 없는 자리에는 0을 써요.",
+      "e2": "몫의 {i}번째 숫자를 다시 보세요. {c} 안에 {n:이/가} 몇 번 들어갈까요?",
+      "e2zero": "몫의 {i}번째 숫자를 다시 보세요. {c:은/는} {n}보다 작아서 나눌 수 없어요. 이럴 때 쓰는 숫자는?",
+      "n3": "숫자를 모두 맞혔어요! 나누어지는 수의 소수점 위치와 어림한 값을 보고 소수점을 찍어요.",
+      "right": "소수점이 {s} 칸 오른쪽으로 밀렸어요! 이대로면 몫이 {x:이/가} 돼요. 어림한 값과 견주어 보세요.",
+      "left": "소수점이 {s} 칸 왼쪽으로 밀렸어요! 이대로면 몫이 {x:이/가} 돼요. 어림한 값과 견주어 보세요.",
+      "steps": "한,두,세,네",
+      "win": "정답! {d} ÷ {n} = {q}. 확인해 볼까요? {q} × {n} = {d}. [문제 바꾸기]로 더 풀어 보세요!"
+    },
+    "ko-easy": {
+      "title": "세로셈과 소수점 찍기",
+      "change": "문제 바꾸기",
+      "count": "맞힌 문제 <b>{k}</b>",
+      "paper": "세로셈 종이",
+      "h1": "1단계 어림하기",
+      "h2": "2단계 숫자 쓰기",
+      "h3": "3단계 점(.) 찍기",
+      "ask1": "{d} ÷ {n}의 답은 1보다 클까요?",
+      "big": "1보다 커요",
+      "small": "1보다 작아요",
+      "ask2": "점은 빼고 숫자만 써요.",
+      "check": "숫자 확인",
+      "ask3": "소수점이 들어갈 곳을 눌러요.",
+      "digit": "몫의 {i}번째 숫자",
+      "gap": "소수점 자리 {i}",
+      "n1": "{d:와/과} {n} 중에서 어느 수가 더 큰지 보세요.",
+      "e1big": "다시 보세요. {d:이/가} {n}보다 커요. 답은 1보다 커요!",
+      "e1small": "다시 보세요. {d:이/가} {n}보다 작아요. 답은 1보다 작아요!",
+      "n2big": "맞아요! 답은 {k}쯤이에요. 이제 숫자를 써 보세요.",
+      "n2small": "맞아요! 맨 앞에는 0을 써요. 이제 숫자를 써 보세요.",
+      "e2empty": "빈칸을 다 채우세요. 나눌 수 없으면 0을 써요.",
+      "e2": "{i}번째 숫자가 틀렸어요. {c} 안에 {n:이/가} 몇 번 들어가요?",
+      "e2zero": "{i}번째 숫자가 틀렸어요. {c:은/는} {n}보다 작아요. 0을 써요.",
+      "n3": "숫자가 다 맞아요! 아래 수의 점을 보고 소수점을 찍어요.",
+      "right": "소수점이 {s} 칸 오른쪽에 있어요! 이러면 답이 {x:이/가} 돼요. 너무 커요.",
+      "left": "소수점이 {s} 칸 왼쪽에 있어요! 이러면 답이 {x:이/가} 돼요. 너무 작아요.",
+      "steps": "한,두,세,네",
+      "win": "맞았어요! {d} ÷ {n} = {q}. [문제 바꾸기]를 눌러 더 풀어 보세요!"
+    },
+    "en": {
+      "title": "Long Division & Decimal Point Checker",
+      "change": "New problem",
+      "count": "Solved <b>{k}</b>",
+      "paper": "Long division",
+      "h1": "Step 1 Estimate",
+      "h2": "Step 2 Write the digits",
+      "h3": "Step 3 Place the point",
+      "ask1": "Is {d} ÷ {n} more or less than 1?",
+      "big": "More than 1",
+      "small": "Less than 1",
+      "ask2": "Forget the point for now. Just write digits.",
+      "check": "Check digits",
+      "ask3": "Tap where the decimal point goes.",
+      "digit": "Quotient digit {i}",
+      "gap": "Decimal point position {i}",
+      "n1": "Compare {d} with the divisor {n}.",
+      "e1big": "Compare again. {d} is more than {n}, so the quotient is more than 1!",
+      "e1small": "Compare again. {d} is less than {n}, so there is not enough for 1 each!",
+      "n2big": "Right! {r} ÷ {n} = {k}, so the quotient is about {k}. Now write its digits.",
+      "n2small": "Right! {d} is less than {n}, so write 0 in the ones place. Now write the digits.",
+      "e2empty": "Fill in every box. Write 0 where you cannot divide.",
+      "e2": "Look at digit {i} again. How many times does {n} go into {c}?",
+      "e2zero": "Look at digit {i} again. {c} is less than {n}, so you cannot divide. What do you write?",
+      "n3": "All digits are right! Use the point in the dividend and your estimate to place the point.",
+      "right": "The point is {s} too far right! That would make {x}. Compare it with your estimate.",
+      "left": "The point is {s} too far left! That would make {x}. Compare it with your estimate.",
+      "steps": "1 place,2 places,3 places,4 places",
+      "win": "Correct! {d} ÷ {n} = {q}. Check: {q} × {n} = {d}. Try a [New problem]!"
+    },
+    "zh": {
+      "title": "分步竖式与小数点检查器",
+      "change": "换一题",
+      "count": "答对 <b>{k}</b> 题",
+      "paper": "竖式",
+      "h1": "第1步 估一估",
+      "h2": "第2步 写商的数字",
+      "h3": "第3步 点小数点",
+      "ask1": "{d} ÷ {n} 的商比 1 大还是小？",
+      "big": "比 1 大",
+      "small": "比 1 小",
+      "ask2": "先不管小数点，只在格子里写数字。",
+      "check": "检查数字",
+      "ask3": "点一下商里该放小数点的地方。",
+      "digit": "商的第 {i} 个数字",
+      "gap": "小数点位置 {i}",
+      "n1": "比一比被除数 {d} 和除数 {n} 的大小。",
+      "e1big": "再比一比。{d} 比 {n} 大，所以商比 1 大！",
+      "e1small": "再比一比。{d} 比 {n} 小，不够每份分 1！",
+      "n2big": "对！{r} ÷ {n} = {k}，商大约是 {k}。现在写出商的数字。",
+      "n2small": "对！{d} 比 {n} 小，个位写 0。现在写出商的数字。",
+      "e2empty": "请把空格都填上。不够分的数位写 0。",
+      "e2": "再看看商的第 {i} 个数字。{c} 里面有几个 {n}？",
+      "e2zero": "再看看商的第 {i} 个数字。{c} 比 {n} 小，不够分。这时该写哪个数字？",
+      "n3": "数字全对了！看被除数的小数点和估的值，点上小数点。",
+      "right": "小数点向右偏了 {s}！这样商就成了 {x}。和估的值比一比。",
+      "left": "小数点向左偏了 {s}！这样商就成了 {x}。和估的值比一比。",
+      "steps": "1 位,2 位,3 位,4 位",
+      "win": "正确！{d} ÷ {n} = {q}。验算：{q} × {n} = {d}。点[换一题]继续练习！"
+    },
+    "vi": {
+      "title": "Chia đặt tính và kiểm tra dấu thập phân",
+      "change": "Đổi bài",
+      "count": "Đúng <b>{k}</b> bài",
+      "paper": "Phép chia đặt tính",
+      "h1": "Bước 1 Ước lượng",
+      "h2": "Bước 2 Viết chữ số",
+      "h3": "Bước 3 Đặt dấu thập phân",
+      "ask1": "Thương của {d} ÷ {n} lớn hơn hay nhỏ hơn 1?",
+      "big": "Lớn hơn 1",
+      "small": "Nhỏ hơn 1",
+      "ask2": "Tạm quên dấu thập phân, chỉ viết chữ số.",
+      "check": "Kiểm tra",
+      "ask3": "Chạm vào chỗ đặt dấu thập phân.",
+      "digit": "Chữ số thứ {i} của thương",
+      "gap": "Vị trí dấu thập phân {i}",
+      "n1": "Hãy so sánh số bị chia {d} với số chia {n}.",
+      "e1big": "So sánh lại nhé. {d} lớn hơn {n} nên thương lớn hơn 1!",
+      "e1small": "So sánh lại nhé. {d} nhỏ hơn {n} nên không đủ chia mỗi phần 1!",
+      "n2big": "Đúng! {r} ÷ {n} = {k} nên thương khoảng {k}. Giờ hãy viết các chữ số.",
+      "n2small": "Đúng! {d} nhỏ hơn {n} nên viết 0 ở hàng đơn vị. Giờ hãy viết các chữ số.",
+      "e2empty": "Hãy điền hết các ô. Chỗ không chia được thì viết 0.",
+      "e2": "Xem lại chữ số thứ {i}. Trong {c} có mấy lần {n}?",
+      "e2zero": "Xem lại chữ số thứ {i}. {c} nhỏ hơn {n} nên không chia được. Khi đó viết số nào?",
+      "n3": "Đúng hết chữ số! Nhìn dấu thập phân của số bị chia và số ước lượng để đặt dấu.",
+      "right": "Dấu thập phân lệch sang phải {s}! Như vậy thương là {x}. Hãy so với số ước lượng.",
+      "left": "Dấu thập phân lệch sang trái {s}! Như vậy thương là {x}. Hãy so với số ước lượng.",
+      "steps": "1 chỗ,2 chỗ,3 chỗ,4 chỗ",
+      "win": "Chính xác! {d} ÷ {n} = {q}. Thử lại: {q} × {n} = {d}. Bấm [Đổi bài] để làm tiếp!"
+    },
+    "ja": {
+      "title": "筆算と小数点チェッカー",
+      "change": "問題をかえる",
+      "count": "正解 <b>{k}</b> 問",
+      "paper": "筆算",
+      "h1": "ステップ1 見当をつける",
+      "h2": "ステップ2 商の数字を書く",
+      "h3": "ステップ3 小数点を打つ",
+      "ask1": "{d} ÷ {n} の商は 1 より大きい？小さい？",
+      "big": "1より大きい",
+      "small": "1より小さい",
+      "ask2": "小数点は後で。数字だけ書きましょう。",
+      "check": "数字を確認",
+      "ask3": "商の小数点が入る所をおしましょう。",
+      "digit": "商の {i} 番目の数字",
+      "gap": "小数点の位置 {i}",
+      "n1": "わられる数 {d} とわる数 {n} の大きさを比べましょう。",
+      "e1big": "もう一度比べよう。{d} は {n} より大きいので、商は 1 より大きいです！",
+      "e1small": "もう一度比べよう。{d} は {n} より小さいので、1 ずつ分けられません！",
+      "n2big": "正解！ {r} ÷ {n} = {k} なので、商は約 {k} です。商の数字を書きましょう。",
+      "n2small": "正解！ {d} は {n} より小さいので一の位に 0 を書きます。商の数字を書きましょう。",
+      "e2empty": "空いたますを全部うめましょう。われない位には 0 を書きます。",
+      "e2": "商の {i} 番目の数字を見直そう。{c} の中に {n} は何回入りますか。",
+      "e2zero": "商の {i} 番目の数字を見直そう。{c} は {n} より小さくてわれません。何を書きますか。",
+      "n3": "数字は全部正解！わられる数の小数点と見当をもとに、小数点を打ちましょう。",
+      "right": "小数点が {s}右にずれています！このままだと商は {x} です。見当と比べましょう。",
+      "left": "小数点が {s}左にずれています！このままだと商は {x} です。見当と比べましょう。",
+      "steps": "1つ,2つ,3つ,4つ",
+      "win": "正解！ {d} ÷ {n} = {q}。確かめ：{q} × {n} = {d}。[問題をかえる]で続けよう！"
+    },
+    "ru": {
+      "title": "Деление столбиком: где поставить точку?",
+      "change": "Новый пример",
+      "count": "Решено <b>{k}</b>",
+      "paper": "Деление столбиком",
+      "h1": "Шаг 1. Прикинь",
+      "h2": "Шаг 2. Запиши цифры",
+      "h3": "Шаг 3. Поставь точку",
+      "ask1": "Частное {d} ÷ {n} больше или меньше 1?",
+      "big": "Больше 1",
+      "small": "Меньше 1",
+      "ask2": "Пока забудь о точке, пиши только цифры.",
+      "check": "Проверить",
+      "ask3": "Нажми туда, где должна стоять точка.",
+      "digit": "Цифра частного {i}",
+      "gap": "Место точки {i}",
+      "n1": "Сравни делимое {d} и делитель {n}.",
+      "e1big": "Сравни ещё раз. {d} больше {n}, значит, частное больше 1!",
+      "e1small": "Сравни ещё раз. {d} меньше {n}, по целой единице не хватит!",
+      "n2big": "Верно! {r} ÷ {n} = {k}, значит, частное около {k}. Запиши его цифры.",
+      "n2small": "Верно! {d} меньше {n}, поэтому в единицах пишем 0. Запиши цифры частного.",
+      "e2empty": "Заполни все клетки. Где разделить нельзя, пиши 0.",
+      "e2": "Проверь цифру {i}. Сколько раз {n} помещается в {c}?",
+      "e2zero": "Проверь цифру {i}. {c} меньше {n}, разделить нельзя. Какую цифру пишем?",
+      "n3": "Все цифры верны! Посмотри на точку в делимом и на прикидку и поставь точку.",
+      "right": "Точка сдвинута вправо на {s}! Тогда частное было бы {x}. Сравни с прикидкой.",
+      "left": "Точка сдвинута влево на {s}! Тогда частное было бы {x}. Сравни с прикидкой.",
+      "steps": "1 место,2 места,3 места,4 места",
+      "win": "Верно! {d} ÷ {n} = {q}. Проверка: {q} × {n} = {d}. Нажми [Новый пример]!"
+    },
+    "th": {
+      "title": "หารยาวทีละขั้นและตรวจจุดทศนิยม",
+      "change": "เปลี่ยนโจทย์",
+      "count": "ถูก <b>{k}</b> ข้อ",
+      "paper": "การหารยาว",
+      "h1": "ขั้นที่ 1 ประมาณค่า",
+      "h2": "ขั้นที่ 2 เขียนตัวเลข",
+      "h3": "ขั้นที่ 3 ใส่จุดทศนิยม",
+      "ask1": "ผลหารของ {d} ÷ {n} มากกว่าหรือน้อยกว่า 1?",
+      "big": "มากกว่า 1",
+      "small": "น้อยกว่า 1",
+      "ask2": "ยังไม่ต้องสนใจจุด เขียนแค่ตัวเลข",
+      "check": "ตรวจตัวเลข",
+      "ask3": "แตะตำแหน่งที่ต้องใส่จุดทศนิยม",
+      "digit": "ตัวเลขที่ {i} ของผลหาร",
+      "gap": "ตำแหน่งจุดทศนิยม {i}",
+      "n1": "เปรียบเทียบตัวตั้ง {d} กับตัวหาร {n}",
+      "e1big": "ลองเทียบใหม่ {d} มากกว่า {n} ผลหารจึงมากกว่า 1!",
+      "e1small": "ลองเทียบใหม่ {d} น้อยกว่า {n} จึงแบ่งให้ส่วนละ 1 ไม่ได้!",
+      "n2big": "ถูกต้อง! {r} ÷ {n} = {k} ผลหารจึงประมาณ {k} เขียนตัวเลขของผลหารได้เลย",
+      "n2small": "ถูกต้อง! {d} น้อยกว่า {n} จึงเขียน 0 ในหลักหน่วย เขียนตัวเลขของผลหารได้เลย",
+      "e2empty": "เติมให้ครบทุกช่อง หลักที่หารไม่ได้ให้เขียน 0",
+      "e2": "ดูตัวเลขที่ {i} อีกครั้ง ใน {c} มี {n} กี่ครั้ง?",
+      "e2zero": "ดูตัวเลขที่ {i} อีกครั้ง {c} น้อยกว่า {n} จึงหารไม่ได้ ต้องเขียนเลขอะไร?",
+      "n3": "ตัวเลขถูกหมดแล้ว! ดูจุดของตัวตั้งกับค่าประมาณ แล้วใส่จุดทศนิยม",
+      "right": "จุดเลื่อนไปทางขวา {s}! ผลหารจะเป็น {x} ลองเทียบกับค่าประมาณ",
+      "left": "จุดเลื่อนไปทางซ้าย {s}! ผลหารจะเป็น {x} ลองเทียบกับค่าประมาณ",
+      "steps": "1 ตำแหน่ง,2 ตำแหน่ง,3 ตำแหน่ง,4 ตำแหน่ง",
+      "win": "ถูกต้อง! {d} ÷ {n} = {q} ตรวจคำตอบ: {q} × {n} = {d} กด [เปลี่ยนโจทย์] เพื่อทำต่อ!"
+    },
+    "tl": {
+      "title": "Long Division at Decimal Point Checker",
+      "change": "Bagong tanong",
+      "count": "Tama: <b>{k}</b>",
+      "paper": "Long division",
+      "h1": "Hakbang 1 Tantiyahin",
+      "h2": "Hakbang 2 Isulat ang mga digit",
+      "h3": "Hakbang 3 Ilagay ang point",
+      "ask1": "Mas malaki o mas maliit ba sa 1 ang {d} ÷ {n}?",
+      "big": "Mas malaki sa 1",
+      "small": "Mas maliit sa 1",
+      "ask2": "Kalimutan muna ang point. Mga digit lang.",
+      "check": "Suriin ang mga digit",
+      "ask3": "Pindutin kung saan ilalagay ang decimal point.",
+      "digit": "Digit {i} ng quotient",
+      "gap": "Puwesto ng decimal point {i}",
+      "n1": "Ihambing ang dividend na {d} sa divisor na {n}.",
+      "e1big": "Ihambing muli. Mas malaki ang {d} sa {n}, kaya mas malaki sa 1 ang quotient!",
+      "e1small": "Ihambing muli. Mas maliit ang {d} sa {n}, kaya hindi kasya ang tig-1!",
+      "n2big": "Tama! {r} ÷ {n} = {k}, kaya mga {k} ang quotient. Isulat na ang mga digit.",
+      "n2small": "Tama! Mas maliit ang {d} sa {n}, kaya 0 ang sa ones place. Isulat na ang mga digit.",
+      "e2empty": "Punan ang lahat ng kahon. Isulat ang 0 kung hindi mahahati.",
+      "e2": "Tingnan muli ang digit {i}. Ilang beses kasya ang {n} sa {c}?",
+      "e2zero": "Tingnan muli ang digit {i}. Mas maliit ang {c} sa {n}, kaya hindi mahahati. Ano ang isusulat?",
+      "n3": "Tama ang lahat ng digit! Gamitin ang point ng dividend at ang tantiya para ilagay ang point.",
+      "right": "Lampas sa kanan ang point nang {s}! Magiging {x} ang quotient. Ihambing sa tantiya.",
+      "left": "Lampas sa kaliwa ang point nang {s}! Magiging {x} ang quotient. Ihambing sa tantiya.",
+      "steps": "1 puwesto,2 puwesto,3 puwesto,4 puwesto",
+      "win": "Tama! {d} ÷ {n} = {q}. Suriin: {q} × {n} = {d}. Pindutin ang [Bagong tanong]!"
+    },
+    "km": {
+      "title": "ចែកបញ្ឈរ និងពិនិត្យក្បៀសទសភាគ",
+      "change": "ប្តូរលំហាត់",
+      "count": "ត្រូវ <b>{k}</b>",
+      "paper": "ចែកបញ្ឈរ",
+      "h1": "ជំហាន 1 ប៉ាន់ស្មាន",
+      "h2": "ជំហាន 2 សរសេរលេខ",
+      "h3": "ជំហាន 3 ដាក់ក្បៀស",
+      "ask1": "តើផលចែក {d} ÷ {n} ធំជាង ឬតូចជាង 1?",
+      "big": "ធំជាង 1",
+      "small": "តូចជាង 1",
+      "ask2": "កុំទាន់គិតពីក្បៀស សរសេរតែលេខ។",
+      "check": "ពិនិត្យលេខ",
+      "ask3": "ចុចកន្លែងដែលត្រូវដាក់ក្បៀស។",
+      "digit": "លេខទី {i} នៃផលចែក",
+      "gap": "ទីតាំងក្បៀស {i}",
+      "n1": "ប្រៀបធៀបតួត្រូវចែក {d} និងតួចែក {n}។",
+      "e1big": "ប្រៀបធៀបម្តងទៀត។ {d} ធំជាង {n} ដូច្នេះផលចែកធំជាង 1!",
+      "e1small": "ប្រៀបធៀបម្តងទៀត។ {d} តូចជាង {n} ចែកម្នាក់ 1 មិនគ្រប់ទេ!",
+      "n2big": "ត្រូវហើយ! {r} ÷ {n} = {k} ដូច្នេះផលចែកប្រហែល {k}។ ឥឡូវសរសេរលេខ។",
+      "n2small": "ត្រូវហើយ! {d} តូចជាង {n} ដូច្នេះសរសេរ 0 នៅខ្ទង់រាយ។ ឥឡូវសរសេរលេខ។",
+      "e2empty": "បំពេញប្រអប់ទាំងអស់។ កន្លែងចែកមិនបាន សរសេរ 0។",
+      "e2": "មើលលេខទី {i} ម្តងទៀត។ ក្នុង {c} មាន {n} ប៉ុន្មានដង?",
+      "e2zero": "មើលលេខទី {i} ម្តងទៀត។ {c} តូចជាង {n} ចែកមិនបាន។ តើត្រូវសរសេរលេខអ្វី?",
+      "n3": "លេខត្រូវទាំងអស់! មើលក្បៀសនៃតួត្រូវចែក និងតម្លៃប៉ាន់ស្មាន រួចដាក់ក្បៀស។",
+      "right": "ក្បៀសលើសទៅស្តាំ {s}! ផលចែកនឹងទៅជា {x}។ ប្រៀបធៀបនឹងតម្លៃប៉ាន់ស្មាន។",
+      "left": "ក្បៀសលើសទៅឆ្វេង {s}! ផលចែកនឹងទៅជា {x}។ ប្រៀបធៀបនឹងតម្លៃប៉ាន់ស្មាន។",
+      "steps": "1 ខ្ទង់,2 ខ្ទង់,3 ខ្ទង់,4 ខ្ទង់",
+      "win": "ត្រឹមត្រូវ! {d} ÷ {n} = {q}។ ផ្ទៀងផ្ទាត់៖ {q} × {n} = {d}។ ចុច [ប្តូរលំហាត់]!"
+    },
+    "mn": {
+      "title": "Баганаар хуваах, аравтын цэг шалгах",
+      "change": "Бодлого солих",
+      "count": "Зөв: <b>{k}</b>",
+      "paper": "Баганаар хуваах",
+      "h1": "1-р алхам: баримжаалах",
+      "h2": "2-р алхам: цифр бичих",
+      "h3": "3-р алхам: цэг тавих",
+      "ask1": "{d} ÷ {n}-ийн ногдвор 1-ээс их үү, бага уу?",
+      "big": "1-ээс их",
+      "small": "1-ээс бага",
+      "ask2": "Цэгийг түр мартаад зөвхөн цифр бич.",
+      "check": "Цифр шалгах",
+      "ask3": "Аравтын цэг тавих газрыг дар.",
+      "digit": "Ногдворын {i}-р цифр",
+      "gap": "Цэгийн байрлал {i}",
+      "n1": "Хуваагдагч {d} ба хуваагч {n}-г харьцуул.",
+      "e1big": "Дахин харьцуул. {d} нь {n}-ээс их тул ногдвор 1-ээс их!",
+      "e1small": "Дахин харьцуул. {d} нь {n}-ээс бага тул 1, 1-ээр хуваарилж хүрэхгүй!",
+      "n2big": "Зөв! {r} ÷ {n} = {k} тул ногдвор ойролцоогоор {k}. Одоо цифрүүдийг бич.",
+      "n2small": "Зөв! {d} нь {n}-ээс бага тул нэгжийн оронд 0 бичнэ. Одоо цифрүүдийг бич.",
+      "e2empty": "Бүх нүдийг бөглө. Хуваагдахгүй оронд 0 бичнэ.",
+      "e2": "{i}-р цифрийг дахин хар. {c} дотор {n} хэдэн удаа багтах вэ?",
+      "e2zero": "{i}-р цифрийг дахин хар. {c} нь {n}-ээс бага тул хуваагдахгүй. Ямар цифр бичих вэ?",
+      "n3": "Бүх цифр зөв! Хуваагдагчийн цэг ба баримжаагаа харж цэгээ тавь.",
+      "right": "Цэг баруун тийш {s} илүү шилжжээ! Тэгвэл ногдвор {x} болно. Баримжаатайгаа харьцуул.",
+      "left": "Цэг зүүн тийш {s} илүү шилжжээ! Тэгвэл ногдвор {x} болно. Баримжаатайгаа харьцуул.",
+      "steps": "1 орон,2 орон,3 орон,4 орон",
+      "win": "Зөв! {d} ÷ {n} = {q}. Шалгая: {q} × {n} = {d}. [Бодлого солих]-ыг дар!"
+    },
+    "uz": {
+      "title": "Ustun usulida bo'lish va o'nli nuqta",
+      "change": "Yangi masala",
+      "count": "To'g'ri: <b>{k}</b>",
+      "paper": "Ustun usuli",
+      "h1": "1-qadam Chamalash",
+      "h2": "2-qadam Raqamlarni yozish",
+      "h3": "3-qadam Nuqtani qo'yish",
+      "ask1": "{d} ÷ {n} bo'linmasi 1 dan kattami yoki kichikmi?",
+      "big": "1 dan katta",
+      "small": "1 dan kichik",
+      "ask2": "Hozircha nuqtani unuting, faqat raqam yozing.",
+      "check": "Tekshirish",
+      "ask3": "O'nli nuqta qo'yiladigan joyni bosing.",
+      "digit": "Bo'linmaning {i}-raqami",
+      "gap": "Nuqta o'rni {i}",
+      "n1": "Bo'linuvchi {d} bilan bo'luvchi {n} ni taqqoslang.",
+      "e1big": "Yana taqqoslang. {d} soni {n} dan katta, demak bo'linma 1 dan katta!",
+      "e1small": "Yana taqqoslang. {d} soni {n} dan kichik, 1 tadan yetmaydi!",
+      "n2big": "To'g'ri! {r} ÷ {n} = {k}, demak bo'linma taxminan {k}. Endi raqamlarini yozing.",
+      "n2small": "To'g'ri! {d} soni {n} dan kichik, birlar xonasiga 0 yozamiz. Endi raqamlarini yozing.",
+      "e2empty": "Hamma katakni to'ldiring. Bo'linmaydigan xonaga 0 yozing.",
+      "e2": "{i}-raqamni yana ko'ring. {c} ichida {n} necha marta bor?",
+      "e2zero": "{i}-raqamni yana ko'ring. {c} soni {n} dan kichik, bo'linmaydi. Qaysi raqam yoziladi?",
+      "n3": "Hamma raqam to'g'ri! Bo'linuvchining nuqtasi va chamangizga qarab nuqtani qo'ying.",
+      "right": "Nuqta o'ngga {s} surilib ketgan! Unda bo'linma {x} bo'ladi. Chamangiz bilan taqqoslang.",
+      "left": "Nuqta chapga {s} surilib ketgan! Unda bo'linma {x} bo'ladi. Chamangiz bilan taqqoslang.",
+      "steps": "1 xona,2 xona,3 xona,4 xona",
+      "win": "To'g'ri! {d} ÷ {n} = {q}. Tekshiramiz: {q} × {n} = {d}. [Yangi masala] tugmasini bosing!"
+    }
+  };
+
+  const $ = id => document.getElementById(id);
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const fr = (a, b) => '<span class="fr" role="img" aria-label="' + a + '/' + b + '"><span>' + a + '</span><span>' + b + '</span></span>';
+  const mx = (w, a, b) => '<span class="mx"><b>' + w + '</b>' + fr(a, b) + '</span>';
+  let lang = 'ko';
+  // 문장 속 {이름}은 값으로, [a/b]와 [w a/b]는 세로 분수로 바꾼다
+  function t(key, v = {}) {
+    const s = (I18N[lang][key] ?? I18N.en[key])
+      .replace(/\{(\w+):(\S+?)\/(\S+?)\}/g, (_, k, end, open) => v[k] + ((end === '으로' ? '036' : '013678').includes(String(v[k]).at(-1)) ? end : open))   // {n:은/는} 받침 있는 수 / 없는 수
+      .replace(/\{(\w+)\}/g, (_, k) => v[k])
+      .replace(/([÷×]) /g, '$1&nbsp;');
+    return s.replace(/\[(?:(\d+) )?(\d+)\/(\d+)\]/g, (_, w, a, b) => w ? mx(w, a, b) : fr(a, b));
+  }
+  function applyLang(next) {
+    lang = Object.hasOwn(I18N, next) ? next : 'en'   // 없는 언어는 모든 교구·영상에서 영어로;
+    document.documentElement.lang = lang === 'ko-easy' ? 'ko' : lang;
+    document.title = t('title');
+    document.querySelectorAll('[data-t]').forEach(el => { el.innerHTML = t(el.dataset.t); });
+    document.querySelectorAll('[data-a]').forEach(el => el.setAttribute('aria-label', t(el.dataset.a)));
+    render();
+  }
+  const FIT = [['h1', (el, r) => el.offsetHeight > 4.6 * r || tooWide(el)], ['.tasks', el => tooTall(el) || tooWide(el) || [...el.querySelectorAll('button')].some(tooWide)], ['.note', (el, r) => el.offsetHeight > (innerWidth > innerHeight ? 5.3 : 5.6) * r]];
+  /* 글이 칸을 넘으면 그 칸의 글자만 80%까지 줄인다 */
+  const tooWide = e => e.scrollWidth > e.clientWidth + 1, tooTall = e => e.scrollHeight > e.clientHeight + 1;
+  function fit() { const rem = parseFloat(getComputedStyle(document.documentElement).fontSize); for (const [sel, full] of FIT) document.querySelectorAll(sel).forEach(e => { for (let k = 1; ; k -= .04) { e.style.setProperty('--k', k); if (k <= .8 || !full(e, rem)) break; } }); }
+  addEventListener('resize', () => fit()); document.fonts?.ready.then(() => fit());
+document.fonts?.addEventListener('loadingdone', () => fit());
+  window.addEventListener('message', e => {
+    if (e.data?.type === 'set-lang') applyLang(e.data.lang);
+    if (e.data?.type === 'set-cvd') document.body.classList.toggle('cvd-mode', !!e.data.enabled);
+  });
+
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  let P, stage, note, score = 0, kind = 0, last = '', turn = 0, zeroAt = rnd(0, 4);
+  const plain = x => String(+x.toFixed(4));
+  /* 나누는 수는 2~9의 자연수. 몫은 소수 둘째 자리 안에서 나누어떨어진다.
+     kind 0: (소수) ÷ (자연수), kind 1: (자연수) ÷ (자연수) */
+  /* 다섯 문제마다 한 번은 몫 중간에 0이 있는 문제(예: 6.24 ÷ 3 = 2.08)를 낸다. 순서는 묶음마다 바뀐다 */
+  function create() {
+    const zero = turn % 5 === zeroAt;
+    if (++turn % 5 === 0) zeroAt = rnd(0, 4);
+    for (;;) {
+      const n = rnd(2, 9), dec = rnd(1, 2), unit = 10 ** dec, below = !zero && Math.random() < .4;
+      const S = below ? rnd(2, unit - 1) : rnd(unit + 1, dec === 1 ? 199 : 999);   // 몫 × 10^dec
+      const D = S * n;
+      if (S % 10 === 0 || D > 99 * unit || (D % unit === 0) !== (kind === 1 && !zero) || /[1-9]0+[1-9]/.test(S) !== zero) continue;
+      const d = plain(D / unit), key = d + '/' + n;
+      if (key === last) continue;
+      last = key;
+      return describe(d, n, S, dec, D);
+    }
+  }
+  function describe(d, n, S, dec, D) {
+    const unit = 10 ** dec, shown = d.includes('.') ? d.split('.')[1].length : 0;
+    const digits = String(D).padStart(dec + 1, '0').split('').map(Number), m = digits.length, ones = m - dec - 1;
+    const all = String(S).padStart(m, '0').split('').map(Number), first = Math.min(ones, all.findIndex(x => x));
+    // 세로셈 과정: 줄마다 { text, end(끝 칸), sub(뺄 수) }, 자리마다 그때 나누는 수 cur
+    const rows = [], curs = [];
+    let cur = 0, open = false;
+    digits.forEach((g, c) => {
+      cur = cur * 10 + g;
+      if (open) rows[rows.length - 1] = { text: String(cur), end: c };
+      if (c < first) return;
+      curs[c] = cur;
+      if (!all[c]) return;
+      rows.push({ text: String(all[c] * n), end: c, sub: true });
+      cur -= all[c] * n;
+      rows.push({ text: String(cur), end: c });
+      open = true;
+    });
+    return { d, n, q: plain(S / unit), S, dec, digits, m, ones, first, all, rows, curs, ghost: ones + shown, big: S > unit, sel: null, vals: {}, bad: [] };
+  }
+  const colD = c => 3 + c * 2;                 // 1열: 나누는 수, 짝수 열: 숫자 사이, 홀수 열: 숫자
+  const colG = c => 2 + c * 2;                 // c번째 숫자 바로 앞 틈
+  function draw() {
+    const box = $('ld'), focus = document.activeElement?.id, put = (r, c, html, span = 1) => '<PH style="grid-row:' + r + ';grid-column:' + c + (span > 1 ? ' / span ' + span : '') + '"' + html;
+    const tag = (name, r, c, attrs, inner = '', span) => put(r, c, attrs + '>' + inner + '</' + name + '>', span).replace('<PH', '<' + name);
+    box.style.gridTemplateColumns = '2.600rem 2.400rem repeat(' + P.m + ',3.200rem 2.400rem)';
+    box.style.gridTemplateRows = '3.600rem';
+    let s = '';
+    for (let c = P.first; c < P.m; c++) {
+      const i = c - P.first + 1, good = stage > 2, bad = P.bad.includes(c);
+      s += tag('input', 1, colD(c), ' class="q' + (good ? ' good' : bad ? ' bad' : '') + '" id="q' + c + '" data-c="' + c + '" type="text" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="' + t('digit', { i }) + '" value="' + (P.vals[c] ?? '') + '"' + (stage === 2 ? '' : ' disabled')).replace('></input>', '>');
+    }
+    if (stage > 2) for (let c = P.first; c <= P.m; c++) {
+      const sel = P.sel === c;
+      s += tag('button', 1, colG(c), ' type="button" id="g' + c + '" class="gap' + (sel ? ' sel ' + (stage === 4 ? 'good' : 'bad') : '') + '" data-g="' + c + '" aria-label="' + t('gap', { i: c - P.first }) + '"' + (stage === 4 ? ' disabled' : ''));
+    }
+    s += tag('span', 2, 1, '', P.n) + '<svg class="par" style="grid-row:2;grid-column:2" viewBox="0 0 15 29" preserveAspectRatio="none" aria-hidden="true"><path d="M1 28Q11 15 3 1H15" fill="none" stroke="#1d3557" stroke-width="2"/></svg>' + tag('i', 2, 3, ' class="over"', '', P.m * 2 - 1);
+    P.digits.forEach((g, c) => { if (c <= P.ghost || stage > 1) s += tag('span', 2, colD(c), c > P.ghost ? ' class="ghost"' : '', g); });
+    if (P.ghost > P.ones || stage > 1) s += tag('span', 2, colG(P.ones + 1), P.ghost > P.ones ? '' : ' class="ghost"', '.');
+    if (stage > 2) P.rows.forEach((w, i) => {
+      const from = w.end - w.text.length + 1, delay = fresh ? ' style-delay' : '';
+      w.text.split('').forEach((ch, k) => { s += tag('span', 3 + i, colD(from + k), ' class="' + (fresh ? 'w' : '') + '"', ch).replace('style="', 'style="animation-delay:' + i * .22 + 's;'); });
+      if (w.sub) s += tag('i', 3 + i, colD(from), ' class="sub' + (fresh ? ' w' : '') + '"', '', w.text.length * 2 - 1).replace('style="', 'style="animation-delay:' + i * .22 + 's;');
+    });
+    fresh = false;
+    box.innerHTML = s;
+    if (focus && /^[qg]\d$/.test(focus)) $(focus)?.focus({ preventScroll: true });
+  }
+  let fresh = false;
+  const base = () => { const k = Math.max(1, Math.round(+P.d / P.n)); return { d: P.d, n: P.n, q: P.q, k, r: k * P.n }; };
+  function render() {
+    draw();
+    const v = base();
+    $('count').innerHTML = t('count', { k: score });
+    $('ask1').innerHTML = t('ask1', v);
+    [1, 2, 3].forEach(i => {
+      const done = stage > i, el = $('t' + i);
+      el.className = 'task ' + (done ? 'done' : stage === i ? 'now' : 'wait');
+      el.querySelector('h2').innerHTML = (done ? '<svg class="ico" aria-hidden="true"><use href="#i-ok"/></svg>' : '') + '<span>' + t('h' + i) + '</span>';
+    });
+    $('pair').hidden = stage !== 1;
+    $('check').hidden = stage !== 2;
+    const err = note.key[0] === 'e' || note.key === 'right' || note.key === 'left', win = note.key === 'win';
+    const extra = note.gap ? { s: t('steps').split(',')[note.gap - 1] } : {};
+    $('note').className = 'note' + (win ? ' win' : err ? ' err' : '');
+    $('note').innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-' + (win ? 'ok' : err ? 'no' : 'bulb') + '"/></svg><span>' + t(note.key, { ...v, ...note, ...extra }) + '</span>';
+    fit();
+  }
+  function start(p) { P = p; stage = 1; note = { key: 'n1' }; render(); }
+  $('new').onclick = () => { kind = 1 - kind; start(create()); };
+  $('pair').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if ((b.dataset.big === '1') === P.big) { stage = 2; note = { key: P.big ? 'n2big' : 'n2small' }; render(); $('q' + P.first).focus({ preventScroll: true }); }
+    else { note = { key: P.big ? 'e1big' : 'e1small' }; render(); }
+  });
+  function check() {
+    const cols = Array.from({ length: P.m - P.first }, (_, i) => P.first + i), blank = cols.filter(c => !P.vals[c]);
+    if (blank.length) { P.bad = blank; note = { key: 'e2empty' }; }
+    else {
+      P.bad = cols.filter(c => +P.vals[c] !== P.all[c]);
+      if (P.bad.length) { const c = P.bad[0]; note = { key: P.all[c] ? 'e2' : 'e2zero', i: c - P.first + 1, c: P.curs[c] }; }
+      else { stage = 3; fresh = true; note = { key: 'n3' }; }
+    }
+    render();
+    if (stage === 2) $('q' + P.bad[0]).focus({ preventScroll: true });
+  }
+  $('check').onclick = check;
+  $('ld').addEventListener('input', e => {
+    const c = +e.target.dataset.c, v = e.target.value.normalize('NFKC').replace(/\D/g, '').slice(-1);
+    e.target.value = v; P.vals[c] = v; P.bad = P.bad.filter(x => x !== c); e.target.classList.remove('bad');
+    if (v) $('q' + (c + 1))?.focus({ preventScroll: true });
+  });
+  $('ld').addEventListener('focusin', e => { if (e.target.select) e.target.select(); });
+  $('ld').addEventListener('keydown', e => {
+    if (e.target.tagName !== 'INPUT') return;
+    const c = +e.target.dataset.c, go = d => { e.preventDefault(); $('q' + (c + d))?.focus({ preventScroll: true }); };
+    if (e.key.startsWith('Arrow')) e.stopPropagation();   // 책장이 넘어가지 않게
+    if (e.key === 'ArrowLeft') go(-1);
+    if (e.key === 'ArrowRight') go(1);
+    if (e.key === 'Backspace' && !e.target.value) go(-1);
+    if (e.key === 'Enter') { e.preventDefault(); check(); }
+  });
+  $('ld').addEventListener('click', e => {
+    const b = e.target.closest('.gap'); if (!b || stage !== 3) return;
+    const c = +b.dataset.g, off = c - (P.ones + 1);
+    P.sel = c;
+    if (!off) { stage = 4; score++; note = { key: 'win' }; }
+    else note = { key: off > 0 ? 'right' : 'left', gap: Math.abs(off), x: plain(P.S / 10 ** P.dec * 10 ** off) };
+    render();
+    if (stage === 4) $('new').focus({ preventScroll: true });
+  });
+  P = describe('25.2', 4, 63, 1, 252); stage = 1; note = { key: 'n1' };
+
+  applyLang('ko');
+  if (parent !== window) parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>

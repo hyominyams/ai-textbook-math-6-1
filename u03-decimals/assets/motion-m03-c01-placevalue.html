@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>소수의 나눗셈</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Thai:wght@500;700;800&family=Noto+Sans+Khmer:wght@500;700;800&display=swap">
+<style>
+:root { --amb: #B45309; --amb-deep: #92400E; --amb-pastel: #FEF3C7; --amb-soft: #FFFBEB; --navy: #2B4C7E; --ink: #2a2230; --line: #f3ddb0;
+  --num: #B45309; --p10: #2B4C7E; --p1: #D97706; --p01: #0F8A7E; --p001: #7C4DDB; --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; --disp: "NanumSquareRound", var(--font); --n: "Outfit", "NanumSquareRound", "Segoe UI", sans-serif; }
+/* 색약 모드: Okabe-Ito */
+.cvd-mode { --num: #C44B00; --p10: #0072B2; --p1: #E69F00; --p01: #007A59; --p001: #B8558F; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: clamp(10px, min(2.96vw, 4.21vh), 27px); }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+body { font-family: var(--font); color: var(--ink); background: #FFFDF9; word-break: keep-all; user-select: none; display: flex; flex-direction: column; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: .18rem solid var(--navy); outline-offset: .1rem; }
+.i { width: 1.15em; height: 1.15em; flex: none; }
+.bar { flex: none; padding: .42rem .6rem .1rem; background: var(--amb-soft); border-bottom: 1px solid var(--line); }
+.row { display: flex; gap: .35rem; align-items: center; }
+.row button { height: 1.95rem; padding: 0 .62rem; border-radius: .55rem; border: 1px solid #e6c07a; background: #fff; color: var(--amb-deep); font-size: calc(.84rem * var(--k, 1)); font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; }
+.row button:hover { background: var(--amb-pastel); }
+.row #play { background: var(--amb); border-color: var(--amb); color: #fff; min-width: 9.2rem; }
+.row #play:hover { background: #92400E; }
+.tabs { display: flex; gap: .3rem; margin-inline: auto; }
+.tabs button[aria-current=step] { background: var(--amb-deep); border-color: var(--amb-deep); color: #fff; }
+.track { position: relative; height: 1.15rem; display: flex; align-items: center; }
+.track input { -webkit-appearance: none; appearance: none; width: 100%; height: .42rem; border-radius: 1rem; cursor: pointer; background: linear-gradient(90deg, var(--amb) var(--v, 0%), #f5dfae var(--v, 0%)); }
+.track input::-webkit-slider-thumb { -webkit-appearance: none; width: .95rem; height: .95rem; border-radius: 50%; background: #fff; border: .2rem solid var(--amb); }
+.track input::-moz-range-thumb { width: .6rem; height: .6rem; border-radius: 50%; background: #fff; border: .2rem solid var(--amb); }
+.track i { position: absolute; width: .16rem; height: .42rem; background: #fff; pointer-events: none; }
+.stage { position: relative; flex: 1; min-height: 0; background-color: #FFFDF9; background-image: linear-gradient(#f7ece0 1px, transparent 1px), linear-gradient(90deg, #f7ece0 1px, transparent 1px); background-size: 1.5rem 1.5rem; background-position: center; }
+.stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+svg text { font-family: var(--font); }
+.cap { flex: none; height: 3.7rem; padding: 0 .9rem; background: #fff; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: center; text-align: center; font-size: calc(1.04rem * var(--k, 1)); font-weight: 700; line-height: 1.5; text-wrap: balance; }
+.fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font: 700 .86em/1.12 var(--n); margin: 0 .12em; color: var(--amb-deep); }
+.fr b { font-weight: 700; padding: 0 .2em; } .fr b + b { border-top: .11em solid; }
+.eq { font-family: var(--n); color: var(--amb-deep); white-space: nowrap; }
+.poster { position: absolute; inset: 0; width: 100%; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7rem; background: none; color: var(--amb-deep); }
+/* 재생 전에는 장면을 숨겨 질문과 겹치지 않게 한다 */
+.stage:has(> .poster:not([hidden])) > :is(svg, canvas) { visibility: hidden; }
+.poster[hidden] { display: none; }
+.poster strong { font: 800 1.55rem/1.7 var(--disp); padding: 0 1rem; }
+.poster .go { width: 3.7rem; height: 3.7rem; border-radius: 50%; background: var(--amb); color: #fff; display: grid; place-items: center; box-shadow: 0 .4rem 1.2rem rgba(146, 64, 14, .3); }
+.poster .go svg { width: 1.7rem; height: 1.7rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-aspect-ratio: 11/10) { html { font-size: clamp(9.5px, min(3.3vw, 3.3vh), 26px); } .cap { height: 4.6rem; } }
+@media (max-width: 430px) { .row { gap: .25rem; } .row button { padding: 0 .45rem; font-size: calc(.98rem * var(--k, 1)); } .row #play { min-width: 8.6rem; } #again span { display: none; } }
+/* 한국어 밖의 언어: 낱말 단위 줄바꿈을 풀고 태국어·크메르어는 글꼴과 줄 간격을 넉넉하게 */
+html:not(:lang(ko)) body { word-break: normal; }
+:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", Pretendard, sans-serif; --disp: var(--font); }
+:lang(km) { --font: "Noto Sans Khmer", "Khmer UI", "Leelawadee UI", Pretendard, sans-serif; --disp: var(--font); }
+:lang(th) .cap p { line-height: 1.55; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.200v13.600a1 1 0 0 0 1.500.9l11-6.800a1 1 0 0 0 0-1.800l-11-6.800A1 1 0 0 0 8 5.200Z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.500" width="4.500" height="15" rx="1.500" fill="currentColor"/><rect x="13.500" y="4.500" width="4.500" height="15" rx="1.500" fill="currentColor"/></symbol>
+  <symbol id="i-again" viewBox="0 0 24 24"><path d="M5 12a7.500 7.500 0 1 0 2.400-5.500M7 2.800v4.200h4.200" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<div class="bar">
+  <div class="row">
+    <button type="button" id="play"><svg class="i" aria-hidden="true"><use id="playI" href="#i-play"></use></svg><span id="playT"></span></button>
+    <div class="tabs"><button type="button"></button><button type="button"></button><button type="button"></button></div>
+    <button type="button" id="again"><svg class="i" aria-hidden="true"><use href="#i-again"></use></svg><span id="againT"></span></button>
+  </div>
+  <div class="track"><input type="range" id="seek" min="0" step="any" value="0"><i></i><i></i></div>
+</div>
+<div class="stage" id="stage">
+  <svg id="scene" role="img"></svg>
+  <button type="button" class="poster" id="poster"><strong id="ask"></strong><span class="go"><svg aria-hidden="true"><use href="#i-play"></use></svg></span></button>
+</div>
+<div class="cap" id="cap" aria-live="polite"><p></p></div>
+<script>
+const DUR = [9, 12.5, 14.5], CUE = [[0, 1, 5.2], [0, 3, 7.2], [0, 3, 7.2]];
+const UI = { play: '자동 설명 보기', pause: '일시정지', again: '다시 보기', seek: '재생 위치', step: ['1단계', '2단계', '3단계'] };
+const EN = { play: 'Play all', pause: 'Pause', again: 'Replay', seek: 'Playback position', step: ['Step 1', 'Step 2', 'Step 3'] };
+const T = {
+  ko: { ...UI, title: '왜 36 ÷ 3 = 12이면 3.6 ÷ 3 = 1.2일까?', ask: '왜 <36 ÷ 3 = 12>이면|<3.6 ÷ 3 = 1.2>일까요?', many: (v, n) => v + '이 ' + n + '개', times: ['', '배'],
+    cap: [['36은 10이 3개, 1이 6개인 수예요.', '똑같이 3묶음으로 나누어요. 큰 자리부터 하나씩!', '한 묶음에 10이 1개, 1이 2개. 그래서 <36 ÷ 3 = 12>예요.'],
+      ['수 모형을 모두 {1/10}로 줄여요. 소수점이 왼쪽으로 한 칸 옮겨져 3.6이 돼요.', '3.6은 1이 3개, 0.1이 6개. 나누는 방법은 똑같아요.', '한 묶음은 1.2예요. 나누어지는 수가 {1/10}배가 되면 몫도 {1/10}배가 돼요.'],
+      ['한 번 더 {1/10}로 줄여요. 소수점이 또 한 칸 옮겨져 0.36이 돼요.', '0.36은 0.1이 3개, 0.01이 6개. 이번에도 3묶음으로 나누어요.', '한 묶음은 0.12예요. 36의 {1/100}배를 나누면 몫도 12의 {1/100}배예요.']] },
+  'ko-easy': { ...UI, play: '설명 보기', pause: '잠깐 멈춤', title: '36 ÷ 3 = 12이면 왜 3.6 ÷ 3 = 1.2일까?', ask: '<36 ÷ 3 = 12>예요.|왜 <3.6 ÷ 3 = 1.2>일까요?', many: (v, n) => v + '이 ' + n + '개', times: ['', '배'],
+    cap: [['36은 10이 3개, 1이 6개예요.', '똑같이 3묶음으로 나눠요.', '한 묶음은 12예요. <36 ÷ 3 = 12>예요.'],
+      ['모두 {1/10}로 작게 해요. 36이 3.6이 돼요.', '3.6은 1이 3개, 0.1이 6개예요. 똑같이 나눠요.', '한 묶음은 1.2예요. 답도 {1/10}배가 되었어요.'],
+      ['한 번 더 작게 해요. 3.6이 0.36이 돼요.', '0.36은 0.1이 3개, 0.01이 6개예요. 똑같이 나눠요.', '한 묶음은 0.12예요. 12의 {1/100}배예요.']] },
+  en: { ...EN, title: 'If 36 ÷ 3 = 12, why is 3.6 ÷ 3 = 1.2?', ask: 'If <36 ÷ 3 = 12>,|why is <3.6 ÷ 3 = 1.2>?', many: (v, n) => n + ' × ' + v, times: ['×', ''],
+    cap: [['36 is 3 tens and 6 ones.', 'Share them equally into 3 groups, biggest blocks first.', 'Each group has 1 ten and 2 ones, so <36 ÷ 3 = 12>.'],
+      ['Shrink every block to {1/10}. The decimal point moves one place left: 3.6.', '3.6 is 3 ones and 6 tenths. Share them the same way.', 'Each group is 1.2. When the dividend is {1/10} as big, so is the quotient.'],
+      ['Shrink to {1/10} again. The point moves once more: 0.36.', '0.36 is 3 tenths and 6 hundredths. Share into 3 groups.', 'Each group is 0.12. Both numbers are {1/100} of 36 and 12.']] },
+  zh: { play: "自动讲解", pause: "暂停", again: "重看", seek: "播放位置", step: ["第1步","第2步","第3步"], title: "为什么 36 ÷ 3 = 12，3.6 ÷ 3 就等于 1.2？", ask: "如果 <36 ÷ 3 = 12>，|为什么 <3.6 ÷ 3 = 1.2>？", cap: [["36 由 3 个 10 和 6 个 1 组成。","平均分成 3 份。从大的数位开始，一个一个分！","每份有 1 个 10 和 2 个 1。所以 <36 ÷ 3 = 12>。"],["把所有方块都缩小到 {1/10}。小数点向左移一位，变成 3.6。","3.6 是 3 个 1 和 6 个 0.1。分的方法一样。","每份是 1.2。被除数变成 {1/10}，商也变成 {1/10}。"],["再缩小到 {1/10}。小数点又移一位，变成 0.36。","0.36 是 3 个 0.1 和 6 个 0.01。同样分成 3 份。","每份是 0.12。被除数是 36 的 {1/100}，商也是 12 的 {1/100}。"]], times: ['×', ''], many: (v, n) => n + ' 个 ' + v },
+  vi: { play: "Xem giải thích", pause: "Tạm dừng", again: "Xem lại", seek: "Vị trí phát", step: ["Bước 1","Bước 2","Bước 3"], title: "Vì sao 36 ÷ 3 = 12 thì 3.6 ÷ 3 = 1.2?", ask: "Nếu <36 ÷ 3 = 12>|thì vì sao <3.6 ÷ 3 = 1.2>?", cap: [["36 gồm 3 chục và 6 đơn vị.","Chia đều thành 3 nhóm, bắt đầu từ hàng lớn!","Mỗi nhóm có 1 chục và 2 đơn vị. Vậy <36 ÷ 3 = 12>."],["Thu mọi khối còn {1/10}. Dấu thập phân dời sang trái một chỗ: 3.6.","3.6 gồm 3 đơn vị và 6 phần 0.1. Cách chia vẫn như cũ.","Mỗi nhóm được 1.2. Số bị chia còn {1/10} thì thương cũng còn {1/10}."],["Thu nhỏ còn {1/10} lần nữa. Dấu thập phân dời thêm một chỗ: 0.36.","0.36 gồm 3 phần 0.1 và 6 phần 0.01. Lại chia thành 3 nhóm.","Mỗi nhóm được 0.12. Số bị chia bằng {1/100} của 36 nên thương bằng {1/100} của 12."]], times: ['×', ''], many: (v, n) => n + ' × ' + v },
+  ja: { play: "説明を見る", pause: "一時停止", again: "もう一度", seek: "再生位置", step: ["ステップ1","ステップ2","ステップ3"], title: "36 ÷ 3 = 12 なら、なぜ 3.6 ÷ 3 = 1.2？", ask: "<36 ÷ 3 = 12> なら、|なぜ <3.6 ÷ 3 = 1.2> かな？", cap: [["36は、10が3個と1が6個の数です。","3つに等しく分けます。大きい位から順番に！","1つ分は10が1個と1が2個。だから <36 ÷ 3 = 12> です。"],["ブロックを全部 {1/10} にします。小数点が左に1つ動いて 3.6 になります。","3.6は、1が3個と0.1が6個。分け方は同じです。","1つ分は1.2です。わられる数が {1/10} になると、商も {1/10} になります。"],["もう一度 {1/10} にします。小数点がまた1つ動いて 0.36 になります。","0.36は、0.1が3個と0.01が6個。同じように3つに分けます。","1つ分は0.12です。わられる数は36の {1/100}、商も12の {1/100} です。"]], times: ['×', ''], many: (v, n) => v + ' が ' + n + ' 個' },
+  ru: { play: "Смотреть", pause: "Пауза", again: "Ещё раз", seek: "Место в ролике", step: ["Шаг 1","Шаг 2","Шаг 3"], title: "Если 36 ÷ 3 = 12, почему 3.6 ÷ 3 = 1.2?", ask: "Если <36 ÷ 3 = 12>,|почему <3.6 ÷ 3 = 1.2>?", cap: [["36 — это 3 десятка и 6 единиц.","Делим поровну на 3 группы. Начинаем с больших блоков!","В группе 1 десяток и 2 единицы. Значит, <36 ÷ 3 = 12>."],["Уменьшим все блоки до {1/10}. Точка сдвинется на одно место влево: 3.6.","3.6 — это 3 единицы и 6 десятых. Делим так же.","В каждой группе 1.2. Делимое стало {1/10} прежнего — и частное тоже."],["Ещё раз уменьшим до {1/10}. Точка снова сдвинется: 0.36.","0.36 — это 3 десятых и 6 сотых. Снова делим на 3 группы.","В каждой группе 0.12. Делимое — {1/100} от 36, частное — {1/100} от 12."]], times: ['×', ''], many: (v, n) => n + ' × ' + v },
+  th: { play: "ดูคำอธิบาย", pause: "หยุดชั่วคราว", again: "ดูอีกครั้ง", seek: "ตำแหน่งการเล่น", step: ["ขั้นที่ 1","ขั้นที่ 2","ขั้นที่ 3"], title: "ถ้า 36 ÷ 3 = 12 ทำไม 3.6 ÷ 3 = 1.2?", ask: "ถ้า <36 ÷ 3 = 12>|ทำไม <3.6 ÷ 3 = 1.2>?", cap: [["36 คือ 10 จำนวน 3 อัน กับ 1 จำนวน 6 อัน","แบ่งเป็น 3 กลุ่มเท่า ๆ กัน เริ่มจากหลักใหญ่ก่อน!","แต่ละกลุ่มมี 10 หนึ่งอัน กับ 1 สองอัน ดังนั้น <36 ÷ 3 = 12>"],["ย่อบล็อกทั้งหมดเหลือ {1/10} จุดทศนิยมเลื่อนไปทางซ้ายหนึ่งตำแหน่ง ได้ 3.6","3.6 คือ 1 จำนวน 3 อัน กับ 0.1 จำนวน 6 อัน วิธีแบ่งเหมือนเดิม","แต่ละกลุ่มได้ 1.2 เมื่อตัวตั้งเหลือ {1/10} ผลหารก็เหลือ {1/10} ด้วย"],["ย่อเหลือ {1/10} อีกครั้ง จุดเลื่อนอีกหนึ่งตำแหน่ง ได้ 0.36","0.36 คือ 0.1 จำนวน 3 อัน กับ 0.01 จำนวน 6 อัน แบ่งเป็น 3 กลุ่มอีกครั้ง","แต่ละกลุ่มได้ 0.12 ตัวตั้งเป็น {1/100} ของ 36 ผลหารก็เป็น {1/100} ของ 12"]], times: ['×', ''], many: (v, n) => n + ' × ' + v },
+  tl: { play: "Panoorin", pause: "I-pause", again: "Ulitin", seek: "Posisyon ng video", step: ["Hakbang 1","Hakbang 2","Hakbang 3"], title: "Kung 36 ÷ 3 = 12, bakit 3.6 ÷ 3 = 1.2?", ask: "Kung <36 ÷ 3 = 12>,|bakit <3.6 ÷ 3 = 1.2>?", cap: [["Ang 36 ay 3 sampu at 6 na isa.","Hatiin nang pantay sa 3 grupo. Unahin ang malalaking bloke!","May 1 sampu at 2 isa ang bawat grupo, kaya <36 ÷ 3 = 12>."],["Paliitin ang lahat ng bloke sa {1/10}. Uusog ang decimal point nang isa pakaliwa: 3.6.","Ang 3.6 ay 3 isa at 6 na 0.1. Pareho ang paraan ng paghati.","1.2 ang bawat grupo. Kapag naging {1/10} ang dividend, nagiging {1/10} din ang quotient."],["Paliitin muli sa {1/10}. Uusog ulit ang point: 0.36.","Ang 0.36 ay 3 na 0.1 at 6 na 0.01. Hatiin ulit sa 3 grupo.","0.12 ang bawat grupo. {1/100} ng 36 ang dividend, kaya {1/100} ng 12 ang quotient."]], times: ['×', ''], many: (v, n) => n + ' × ' + v },
+  km: { play: "មើលការពន្យល់", pause: "ផ្អាក", again: "មើលម្តងទៀត", seek: "ទីតាំងចាក់", step: ["ជំហាន 1","ជំហាន 2","ជំហាន 3"], title: "បើ 36 ÷ 3 = 12 ហេតុអ្វី 3.6 ÷ 3 = 1.2?", ask: "បើ <36 ÷ 3 = 12>|ហេតុអ្វី <3.6 ÷ 3 = 1.2>?", cap: [["36 គឺ 10 ចំនួន 3 និង 1 ចំនួន 6។","ចែកស្មើគ្នាជា 3 ក្រុម។ ចាប់ផ្តើមពីខ្ទង់ធំ!","មួយក្រុមមាន 10 ចំនួន 1 និង 1 ចំនួន 2។ ដូច្នេះ <36 ÷ 3 = 12>។"],["បង្រួមប្លុកទាំងអស់មកត្រឹម {1/10}។ ក្បៀសរំកិលទៅឆ្វេងមួយខ្ទង់ បាន 3.6។","3.6 គឺ 1 ចំនួន 3 និង 0.1 ចំនួន 6។ របៀបចែកដូចគ្នា។","មួយក្រុមបាន 1.2។ ពេលតួត្រូវចែកនៅ {1/10} ផលចែកក៏នៅ {1/10} ដែរ។"],["បង្រួមមកត្រឹម {1/10} ម្តងទៀត។ ក្បៀសរំកិលមួយខ្ទង់ទៀត បាន 0.36។","0.36 គឺ 0.1 ចំនួន 3 និង 0.01 ចំនួន 6។ ចែកជា 3 ក្រុមដដែល។","មួយក្រុមបាន 0.12។ តួត្រូវចែកគឺ {1/100} នៃ 36 ផលចែកក៏ {1/100} នៃ 12 ដែរ។"]], times: ['×', ''], many: (v, n) => n + ' × ' + v },
+  mn: { play: "Тайлбар үзэх", pause: "Түр зогсоох", again: "Дахин үзэх", seek: "Тоглуулах байрлал", step: ["1-р алхам","2-р алхам","3-р алхам"], title: "36 ÷ 3 = 12 бол яагаад 3.6 ÷ 3 = 1.2 вэ?", ask: "<36 ÷ 3 = 12> бол|яагаад <3.6 ÷ 3 = 1.2> вэ?", cap: [["36 бол 3 аравт, 6 нэгж.","3 бүлэгт тэнцүү хуваана. Том орноос нь эхэлье!","Нэг бүлэгт 1 аравт, 2 нэгж. Тиймээс <36 ÷ 3 = 12>."],["Бүх шоог {1/10} болтол жижигрүүлнэ. Цэг зүүн тийш нэг орон шилжиж 3.6 болно.","3.6 бол 3 ширхэг 1, 6 ширхэг 0.1. Хуваах арга нь адилхан.","Нэг бүлэгт 1.2. Хуваагдагч {1/10} болбол ногдвор ч {1/10} болно."],["Дахин {1/10} болгоё. Цэг дахиад нэг орон шилжиж 0.36 болно.","0.36 бол 3 ширхэг 0.1, 6 ширхэг 0.01. Мөн л 3 бүлэгт хуваана.","Нэг бүлэгт 0.12. Хуваагдагч нь 36-ийн {1/100}, ногдвор нь 12-ын {1/100}."]], times: ['×', ''], many: (v, n) => n + ' × ' + v },
+  uz: { play: "Izohni ko'rish", pause: "To'xtatish", again: "Qayta ko'rish", seek: "Ijro joyi", step: ["1-qadam","2-qadam","3-qadam"], title: "36 ÷ 3 = 12 bo'lsa, nega 3.6 ÷ 3 = 1.2?", ask: "<36 ÷ 3 = 12> bo'lsa,|nega <3.6 ÷ 3 = 1.2>?", cap: [["36 — bu 3 ta o'nlik va 6 ta birlik.","3 ta guruhga teng bo'lamiz. Katta xonadan boshlaymiz!","Har guruhda 1 ta o'nlik va 2 ta birlik. Demak, <36 ÷ 3 = 12>."],["Hamma blokni {1/10} gacha kichraytiramiz. Nuqta bir xona chapga suriladi: 3.6.","3.6 — bu 3 ta 1 va 6 ta 0.1. Bo'lish usuli o'sha.","Har guruhda 1.2. Bo'linuvchi {1/10} bo'lsa, bo'linma ham {1/10} bo'ladi."],["Yana {1/10} gacha kichraytiramiz. Nuqta yana bir xona suriladi: 0.36.","0.36 — bu 3 ta 0.1 va 6 ta 0.01. Yana 3 ta guruhga bo'lamiz.","Har guruhda 0.12. Bo'linuvchi 36 ning {1/100} qismi, bo'linma 12 ning {1/100} qismi."]], times: ['×', ''], many: (v, n) => n + ' × ' + v }
+};
+const DEFS = '', VAL = ['10', '1', '0.1', '0.01'], COL = ['var(--p10)', 'var(--p1)', 'var(--p01)', 'var(--p001)'];
+const RW = 22, RH = 84, SEG = RH / 10;
+/* 막대 하나 = 조각 10개 */
+const seg = (y, c) => `<rect x="${-RW / 2}" y="${f(y)}" width="${RW}" height="${SEG}" fill="${c}" stroke="#fff" stroke-width="1"/>`;
+const rod = c => `<rect x="${-RW / 2 - 1.2}" y="${-RH / 2 - 1.2}" width="${RW + 2.4}" height="${RH + 2.4}" rx="2" fill="${c}"/>` + Array.from({ length: 10 }, (_, i) => seg(-RH / 2 + i * SEG, c)).join('');
+const tile = c => `<rect x="${-RW / 2 - 1.2}" y="${f(-SEG / 2 - 1.2)}" width="${RW + 2.4}" height="${f(SEG + 2.4)}" rx="2" fill="${c}"/>` + seg(-SEG / 2, c);
+const TX = [46, 135, 224];
+/* 두 자리 수와 소수점. k: 소수점이 옮겨진 칸 수. 글자의 실제 폭만큼만 띄워 한 수로 읽히게 한다 */
+const dec = (a, b, k, S, c) => {
+  const W = n => wide(n, S, 700, 'Outfit, sans-serif'), A = W(a), B = W(b), Z = W(0), dot = S * .27, z = clamp(k - 1), gap = dot * Math.max(0, 1 - Math.abs(k - 1)), L = -(A + B + gap) / 2;
+  const x = k < 1 ? mix(-L + dot / 2, L + A + gap / 2, k) : mix(L + A + gap / 2, L - dot / 2, z);
+  return g(L + A / 2, 0, num(a, S, c)) + g(-L - B / 2, 0, num(b, S, c)) + g(L - dot - Z / 2, 0, num(0, S, c), z) + (k ? `<circle cx="${f(x)}" cy="${f(S * .3)}" r="${f(S * .085)}" fill="var(--num)"/>` : '');
+};
+const tenth = (n, o, x, y) => { const u = T[lang].times, c = 'var(--ink)'; return g(x, y, g(-17, 0, label(u[0], 14, c), u[0] ? 1 : 0) + frac(1, n, 13, c, c, n > 10 ? 1.7 : 1.1) + g(n > 10 ? 22 : 18, 0, label(u[1], 13, c), u[1] ? 1 : 0), o); };
+const arrow = (x, y, h, o) => g(x, y, `<path d="M0 0V${h}M-4.500 ${h - 6}L0 ${h}L4.500 ${h - 6}" fill="none" stroke="var(--num)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`, o);
+const make = k => (s, b) => {
+  const u = T[lang], D = k ? 3 : 1, S = 27, ys = [38, 134, 230];
+  const [px, py] = b.wide ? [0, 0] : [35, 4], [qx, qy] = b.wide ? [282, 0] : [46, 262];
+  /* 줄어들었다가, 가까이 다가가 다시 크게 본다 */
+  const small = k ? p(s, .4, 1.3) * (1 - p(s, 1.7, 2.6)) : 0, now = k && s < 1.5 ? k - 1 : k, zoom = 1 - small * .72;
+  const A = COL[now], B = COL[now + 1];
+  let blocks = '';
+  for (let i = 0; i < 3; i++) { const m = p(s, D + i * .45, D + i * .45 + .8); blocks += g(mix(48 + i * 34, TX[i] - 15, m), mix(54, 184, m), rod(A)); }
+  for (let j = 0; j < 6; j++) { const m = p(s, D + 1.8 + j * .28, D + 2.5 + j * .28); blocks += g(mix(176 + j % 3 * 32, TX[j % 3] + 17, m), mix(40 + (j > 2 ? 26 : 0), 170 + (j > 2 ? 22 : 0), m), tile(B)); }
+  const trays = TX.map(x => `<rect x="${x - 41}" y="134" width="82" height="100" rx="10" fill="#fff8e6" stroke="#d9b36a" stroke-width="1.600"/>`).join('');
+  const names = o => g(82, 112, label(u.many(VAL[now], 3), 14, A, 'middle', 700, 120), o) + g(208, 92, label(u.many(VAL[now + 1], 6), 14, B, 'middle', 700, 116), o);
+  const row = i => {
+    const y = ys[i], cur = i === k, slide = cur && i ? i - 1 + p(s, .6, 1.8) : i, qs = cur ? i ? i - 1 + p(s, D + 4.4, D + 5.4) : 0 : i, show = cur ? p(s, D + 3.9, D + 4.3) : 1;
+    return g(0, 0, (cur && s > D + 5.4 ? `<rect x="8" y="${y - 22}" width="232" height="44" rx="10" fill="#FEF3C7" stroke="var(--num)" stroke-width="${f(1.4 + beat(s, D + 5.6, D + 7) * 2.500)}" opacity="${f(p(s, D + 5.4, D + 5.8))}"/>` : '') +
+      g(56, y, dec(3, 6, slide, S, 'var(--ink)')) + g(98, y, divide(S)) + g(124, y, num(3, S)) + g(149, y, equal(S)) + g(206, y, dec(1, 2, qs, S, 'var(--num)'), show), cur ? p(s, 0, .4) : 1);
+  };
+  let eq = '';
+  for (let i = 0; i <= k; i++) eq += row(i);
+  for (let i = 1; i <= k; i++) { const o = i < k ? 1 : p(s, .8, 1.4), r = i < k ? 1 : p(s, D + 5.2, D + 5.8), y = ys[i - 1] + 25; eq += arrow(56, y, 44, o) + tenth(10, o, 82, y + 22) + arrow(206, y, 44, r) + tenth(10, r, 230, y + 22); }
+  return g(px, py, trays + g(135, 62, g(-135, -62, names((1 - p(s, D + 3, D + 3.5)) * (1 - small)) + (small ? blocks : '')), small ? 1 : 1, small ? zoom : 1) + (small ? '' : blocks) +
+    TX.map(x => g(x, 252, dec(1, 2, k, 21, 'var(--num)'), 1, pop(s, D + 3.8))).join('')) + g(qx, qy, eq);
+};
+const SCENE = [make(0), make(1), make(2)];
+
+const $ = id => document.getElementById(id), svg = $('scene'), TOTAL = DUR.reduce((a, b) => a + b), START = DUR.map((_, i) => DUR.slice(0, i).reduce((a, b) => a + b, 0));
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lang = 'ko', t = 0, stopAt = 0, playing = false, last = 0, box, shownCap = '';
+
+/* 그리기 도구: 모든 장면은 시각 t 하나로 정해진다 */
+const clamp = x => Math.min(1, Math.max(0, x)), mix = (a, b, k) => a + (b - a) * k, f = x => +x.toFixed(2);
+const p = (s, a, b) => { const k = clamp((s - a) / (b - a)); return k * k * (3 - 2 * k); };
+const pop = (s, a) => { const k = clamp((s - a) / .5); return k <= 0 ? 0 : k >= 1 ? 1 : 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2; };
+const beat = (s, a, b) => s > a && s < b ? Math.sin((s - a) / (b - a) * Math.PI) : 0;
+const g = (x, y, inner, o = 1, k = 1, r = 0) => o <= .004 || k <= .004 ? '' : `<g transform="translate(${f(x)} ${f(y)})${r ? ` rotate(${f(r)})` : ''}${k === 1 ? '' : ` scale(${f(k)})`}"${o < 1 ? ` opacity="${f(o)}"` : ''}>${inner}</g>`;
+/* 숫자·기호: (0, 0)이 글자 한가운데 */
+const num = (c, s, color = 'var(--ink)') => `<text y="${f(s * .355)}" text-anchor="middle" style="font-family:var(--n)" font-weight="700" font-size="${s}" fill="${color}">${c}</text>`;
+/* 글자 폭을 재어 max보다 길면 줄인다 */
+const pen = document.createElement('canvas').getContext('2d'), known = new Map();
+const wide = (c, s, w, font = getComputedStyle(document.body).fontFamily) => { const key = lang + font + w + c; if (!known.has(key)) { pen.font = w + ' 100px ' + font; known.set(key, pen.measureText(c).width / 100); } return known.get(key) * s; };
+const label = (c, s, color = 'var(--ink)', anchor = 'middle', w = 700, max = 0) => { const long = max ? wide(c, s, w) : 0; if (long > max) s = f(s * max / long); return line(c, s, color, anchor, w); };
+const line = (c, s, color, anchor, w) => `<text y="${f(s * .35)}" text-anchor="${anchor}" font-weight="${w}" font-size="${s}" fill="${color}">${c}</text>`;
+const divide = (s, color = 'var(--ink)', dots = 1) => `<path d="M${f(-s * .27)} 0H${f(s * .27)}" stroke="${color}" stroke-width="${f(s * .1)}" stroke-linecap="round"/><g opacity="${f(dots)}" fill="${color}"><circle cy="${f(-s * .22)}" r="${f(s * .072)}"/><circle cy="${f(s * .22)}" r="${f(s * .072)}"/></g>`;
+const times = (s, color = 'var(--ink)') => `<path d="M${f(-s * .18)} ${f(-s * .18)}L${f(s * .18)} ${f(s * .18)}M${f(s * .18)} ${f(-s * .18)}L${f(-s * .18)} ${f(s * .18)}" stroke="${color}" stroke-width="${f(s * .1)}" stroke-linecap="round"/>`;
+const equal = (s, color = 'var(--ink)') => `<path d="M${f(-s * .23)} ${f(-s * .11)}H${f(s * .23)}M${f(-s * .23)} ${f(s * .11)}H${f(s * .23)}" stroke="${color}" stroke-width="${f(s * .095)}" stroke-linecap="round"/>`;
+const plus = (s, color = 'var(--ink)') => `<path d="M${f(-s * .23)} 0H${f(s * .23)}M0 ${f(-s * .23)}V${f(s * .23)}" stroke="${color}" stroke-width="${f(s * .095)}" stroke-linecap="round"/>`;
+const barW = (s, n) => s * (.5 + n * .42);
+const frac = (n, d, s, cn = 'var(--num)', cd = 'var(--den)', w = 1) => `<g>${g(0, -s * .58, num(n, s, cn))}<path d="M${f(-barW(s, w) / 2)} 0H${f(barW(s, w) / 2)}" stroke="var(--ink)" stroke-width="${f(s * .09)}" stroke-linecap="round"/>${g(0, s * .6, num(d, s, cd))}</g>`;
+
+/* 자막 속 {1/3} 은 세로 분수, <2 ÷ 3> 은 수식 */
+const readFr = (a, b) => lang.startsWith('ko') ? b + '분의 ' + a : lang === 'en' ? a + ' over ' + b : a + '/' + b;
+const rich = s => s.replace('|', '\u0003').replace(/<([^>]+)>/g, (_, e) => '\u0001' + e + '\u0002').replace(/\{(\w+)\/(\w+)\}/g, (_, a, b) => `<span class="fr" role="img" aria-label="${readFr(a, b)}"><b>${a}</b><b>${b}</b></span>`).replace(/\u0001/g, '<span class="eq">').replace(/\u0002/g, '</span>').replace('\u0003', '<br>');
+
+/* 긴 자막과 단추 글은 칸에 맞게 줄인다 */
+function shrink(el, full) { for (let k = 1; ; k -= .04) { el.style.setProperty('--k', k); if (k <= .76 || !full()) break; } }
+const fitCap = () => { const e = $('cap'), q = e.firstElementChild; shrink(e, () => q.offsetHeight > e.clientHeight - 4 || q.scrollWidth > e.clientWidth); };
+const fitRow = () => { for (const e of document.querySelectorAll('.row, .tabs')) shrink(e, () => e.scrollWidth > e.clientWidth || [...e.querySelectorAll('button')].some(b => b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().right > innerWidth)); };
+const stepAt = s => s >= START[2] ? 2 : s >= START[1] ? 1 : 0;
+function draw() {
+  const k = stepAt(t), s = calm ? DUR[k] - .01 : t - START[k];
+  svg.innerHTML = DEFS + SCENE[k](s, box);
+  let c = 0; CUE[k].forEach((at, i) => { if (t - START[k] >= at) c = i; });
+  const text = T[lang].cap[k][c];
+  if (text !== shownCap) { shownCap = text; $('cap').firstElementChild.innerHTML = rich(text); fitCap(); }
+  document.querySelectorAll('.tabs button').forEach((b, i) => i === k ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
+  $('seek').value = t; $('seek').style.setProperty('--v', t / TOTAL * 100 + '%');
+  $('seek').setAttribute('aria-valuetext', T[lang].step[k]);
+}
+function buttons() {
+  const u = T[lang]; $('playT').textContent = playing ? u.pause : u.play; $('playI').setAttribute('href', playing ? '#i-pause' : '#i-play'); fitRow();
+}
+function tick(now) {
+  if (!playing) return;
+  t += Math.min(.1, (now - last) / 1000); last = now;
+  if (t >= stopAt) { t = stopAt - .001; playing = false; buttons(); }
+  draw(); if (playing) requestAnimationFrame(tick);
+}
+function run(from, to) {
+  $('poster').hidden = true; t = from; stopAt = to; last = performance.now();
+  if (!playing) { playing = true; requestAnimationFrame(tick); }
+  buttons(); draw();
+}
+const pause = () => { playing = false; buttons(); };
+/* 자동 재생은 끝까지, 단계 버튼은 그 단계만 재생하고 멈춘다 */
+$('play').onclick = () => playing ? pause() : run(t >= TOTAL - .01 ? 0 : t, TOTAL);
+$('poster').onclick = () => { run(0, TOTAL); $('play').focus({ preventScroll: true }); };
+$('again').onclick = () => run(0, TOTAL);
+document.querySelectorAll('.tabs button').forEach((b, i) => b.onclick = () => run(START[i], START[i] + DUR[i]));
+$('seek').max = TOTAL - .001; $('seek').oninput = e => { pause(); $('poster').hidden = true; t = +e.target.value; draw(); };
+START.slice(1).forEach((s, i) => { document.querySelectorAll('.track i')[i].style.left = s / TOTAL * 100 + '%'; });
+
+/* 넓은 화면은 좌우, 긴 화면은 위아래로 배치 */
+function layout() {
+  const r = $('stage').getBoundingClientRect(); if (!r.width || !r.height) return;
+  const wide = Math.min(r.width / 540, r.height / 270) >= Math.min(r.width / 340, r.height / 530);
+  box = { wide, w: wide ? 540 : 340, h: wide ? 270 : 530 };
+  svg.setAttribute('viewBox', `0 0 ${box.w} ${box.h}`); draw(); fitCap(); fitRow();
+}
+function setLang(l) {
+  if (!Object.hasOwn(T, l)) l = 'en';   // 없는 언어는 모든 교구·영상에서 영어로
+  lang = l; const u = T[l]; document.documentElement.lang = l === 'ko-easy' ? 'ko' : l; document.title = u.title;
+  $('ask').innerHTML = rich(u.ask); $('againT').textContent = u.again; $('again').setAttribute('aria-label', u.again); $('again').title = u.again;
+  $('poster').setAttribute('aria-label', u.play); $('seek').setAttribute('aria-label', u.seek); svg.setAttribute('aria-label', u.title);
+  document.querySelectorAll('.tabs button').forEach((b, i) => b.textContent = u.step[i]);
+  shownCap = ''; buttons(); if (box) draw();
+}
+addEventListener('message', e => {
+  const m = e.data; if (!m || typeof m !== 'object') return;
+  if (m.type === 'set-lang') setLang(m.lang);
+  if (m.type === 'set-cvd') document.documentElement.classList.toggle('cvd-mode', !!m.enabled);
+});
+setLang('ko'); new ResizeObserver(layout).observe($('stage')); layout();
+document.fonts?.ready.then(() => { known.clear(); layout(); });
+document.fonts?.addEventListener('loadingdone', () => { known.clear(); layout(); });
+if (parent !== window) parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>

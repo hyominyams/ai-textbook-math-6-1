@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1 m³와 1 cm³의 관계</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@600;700;800&family=Noto+Sans+Thai:wght@600;700;800&display=swap">
+<style>
+:root { --sea: #0369A1; --sea-deep: #075985; --sea-pastel: #E0F2FE; --sea-soft: #F0F9FF; --navy: #2B4C7E; --ink: #2a2230; --line: #b9dcf0;
+  --cmp: #0369A1; --base: #2B4C7E; --fill: #38A8E0; --da: #C2410C; --db: #047857; --dh: #6D28D9; --hot: #FFC36B; --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; --disp: "NanumSquareRound", var(--font); --n: "Outfit", "NanumSquareRound", "Segoe UI", sans-serif; }
+/* 색약 모드: Okabe-Ito */
+.cvd-mode { --cmp: #0072B2; --da: #B34700; --db: #007A59; --dh: #0072B2; --hot: #E69F00; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: clamp(10px, min(2.96vw, 4.21vh), 27px); }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+body { font-family: var(--font); color: var(--ink); background: #FCFEFF; word-break: keep-all; user-select: none; display: flex; flex-direction: column; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: .18rem solid var(--navy); outline-offset: .1rem; }
+.i { width: 1.15em; height: 1.15em; flex: none; }
+.bar { flex: none; padding: .42rem .6rem .1rem; background: var(--sea-soft); border-bottom: 1px solid var(--line); }
+.row { display: flex; gap: .35rem; align-items: center; }
+.row button { height: 1.95rem; padding: 0 .62rem; border-radius: .55rem; border: 1px solid #8cc4e4; background: #fff; color: var(--sea-deep); font-size: .84rem; font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; }
+.row button:hover { background: var(--sea-pastel); }
+.row #play { background: var(--sea); border-color: var(--sea); color: #fff; min-width: 9.2rem; }
+.row #play:hover { background: #075985; }
+.tabs { display: flex; gap: .3rem; margin-inline: auto; }
+.tabs button[aria-current=step] { background: var(--sea-deep); border-color: var(--sea-deep); color: #fff; }
+.track { position: relative; height: 1.15rem; display: flex; align-items: center; }
+.track input { -webkit-appearance: none; appearance: none; width: 100%; height: .42rem; border-radius: 1rem; cursor: pointer; background: linear-gradient(90deg, var(--sea) var(--v, 0%), #c4e2f3 var(--v, 0%)); }
+.track input::-webkit-slider-thumb { -webkit-appearance: none; width: .95rem; height: .95rem; border-radius: 50%; background: #fff; border: .2rem solid var(--sea); }
+.track input::-moz-range-thumb { width: .6rem; height: .6rem; border-radius: 50%; background: #fff; border: .2rem solid var(--sea); }
+.track i { position: absolute; width: .16rem; height: .42rem; background: #fff; pointer-events: none; }
+.stage { position: relative; flex: 1; min-height: 0; background-color: #FCFEFF; background-image: linear-gradient(#e3eff8 1px, transparent 1px), linear-gradient(90deg, #e3eff8 1px, transparent 1px); background-size: 1.5rem 1.5rem; background-position: center; }
+.stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+svg text { font-family: var(--font); }
+.cap { flex: none; height: 3.7rem; padding: 0 .9rem; background: #fff; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 1.04rem; font-weight: 700; line-height: 1.5; text-wrap: balance; }
+.fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font: 700 .86em/1.12 var(--n); margin: 0 .12em; color: var(--sea-deep); }
+.fr b { font-weight: 700; padding: 0 .2em; } .fr b + b { border-top: .11em solid; }
+.eq { font-family: var(--n); color: var(--sea-deep); white-space: nowrap; }
+.poster { position: absolute; inset: 0; width: 100%; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7rem; background: #F5FBFF; color: var(--sea-deep); }
+.poster[hidden] { display: none; }
+.poster strong { font: 800 1.55rem/1.7 var(--disp); padding: 0 1rem; }
+.poster .go { width: 3.7rem; height: 3.7rem; border-radius: 50%; background: var(--sea); color: #fff; display: grid; place-items: center; box-shadow: 0 .4rem 1.2rem rgba(7, 89, 133, .3); }
+.poster .go svg { width: 1.7rem; height: 1.7rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-aspect-ratio: 11/10) { html { font-size: clamp(9.5px, min(3.3vw, 3.3vh), 26px); } .cap { height: 4.6rem; } #again span { display: none; } }
+@media (max-width: 430px) { .row { gap: .25rem; } .row button { padding: 0 .45rem; font-size: .98rem; } .row #play { min-width: 8.6rem; } #again span { display: none; } }
+.stage:has(.poster:not([hidden])) > svg { visibility: hidden; }
+
+html:lang(zh){--font:"Pretendard Variable","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;--disp:var(--font)}
+html:lang(ja){--font:"Yu Gothic UI","Hiragino Sans","Noto Sans JP","Meiryo",sans-serif;--disp:var(--font)}
+html:lang(th){--font:"Noto Sans Thai","Leelawadee UI",sans-serif;--disp:var(--font)}
+html:lang(km){--font:"Noto Sans Khmer","Leelawadee UI","Khmer UI",sans-serif;--disp:var(--font)}
+html:lang(ru),html:lang(mn),html:lang(vi),html:lang(uz){--disp:var(--font)}
+html:lang(th) .cap, html:lang(km) .cap { font-size: .98rem; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.200v13.600a1 1 0 0 0 1.500.9l11-6.800a1 1 0 0 0 0-1.800l-11-6.800A1 1 0 0 0 8 5.200Z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.500" width="4.500" height="15" rx="1.500" fill="currentColor"/><rect x="13.500" y="4.500" width="4.500" height="15" rx="1.500" fill="currentColor"/></symbol>
+  <symbol id="i-again" viewBox="0 0 24 24"><path d="M5 12a7.500 7.500 0 1 0 2.400-5.500M7 2.800v4.200h4.200" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<div class="bar">
+  <div class="row">
+    <button type="button" id="play"><svg class="i" aria-hidden="true"><use id="playI" href="#i-play"></use></svg><span id="playT"></span></button>
+    <div class="tabs"><button type="button"></button><button type="button"></button><button type="button"></button></div>
+    <button type="button" id="again"><svg class="i" aria-hidden="true"><use href="#i-again"></use></svg><span id="againT"></span></button>
+  </div>
+  <div class="track"><input type="range" id="seek" min="0" step="any" value="0"><i></i><i></i></div>
+</div>
+<div class="stage" id="stage">
+  <svg id="scene" role="img"></svg>
+  <button type="button" class="poster" id="poster"><strong id="ask"></strong><span class="go"><svg aria-hidden="true"><use href="#i-play"></use></svg></span></button>
+</div>
+<div class="cap" id="cap" aria-live="polite"><p></p></div>
+<script>
+const DUR = [15, 11.5, 14.5], CUE = [[0, 3.6, 8.6], [0, 4.4, 7.4], [0, 5.4, 9.6]];
+const T = {
+ "ko": {
+  "ui": [
+   "자동 설명 보기",
+   "일시정지",
+   "다시 보기",
+   "재생 위치",
+   "%단계"
+  ],
+  "title": "왜 1 m³ = 1,000,000 cm³일까?",
+  "ask": "<1 m³>에는 <1 cm³>가|몇 개 들어갈까요?",
+  "n": [
+   "한 줄",
+   "한 층",
+   "전체"
+  ],
+  "cap": [
+   [
+    "한 모서리가 1 m인 정육면체의 부피는 1 m³예요.",
+    "가까이 다가가 볼까요? 한 모서리가 1 cm인 작은 쌓기나무, 1 cm³가 있어요.",
+    "1 m = 100 cm이니까 한 줄에 100개를 놓을 수 있어요."
+   ],
+   [
+    "똑같은 줄을 옆으로 계속 놓아요.",
+    "1 m 안에 100줄이 들어가요.",
+    "한 층에는 <100 × 100 = 10,000>개가 있어요."
+   ],
+   [
+    "이제 똑같은 층을 위로 계속 쌓아요.",
+    "100층을 쌓으면 <10,000 × 100 = 1,000,000>개예요.",
+    "그래서 <1 m³ = 1,000,000 cm³>예요. 100 cm³가 아니에요!"
+   ]
+  ]
+ },
+ "ko-easy": {
+  "ui": [
+   "설명 보기",
+   "잠깐 멈춤",
+   "다시 보기",
+   "재생 위치",
+   "%단계"
+  ],
+  "title": "1 m³는 몇 cm³일까요?",
+  "ask": "<1 m³>에 <1 cm³>가|몇 개 들어갈까요?",
+  "n": [
+   "한 줄",
+   "한 층",
+   "전체"
+  ],
+  "cap": [
+   [
+    "가로, 세로, 높이가 1 m예요. 부피는 1 m³예요.",
+    "크게 볼까요? 아주 작은 1 cm³ 쌓기나무가 있어요.",
+    "1 m는 100 cm예요. 한 줄에 100개를 놓아요."
+   ],
+   [
+    "같은 줄을 옆에 계속 놓아요.",
+    "모두 100줄을 놓아요.",
+    "한 층은 <100 × 100 = 10,000>개예요."
+   ],
+   [
+    "같은 층을 위로 계속 쌓아요.",
+    "100층을 쌓아요. 모두 1,000,000개(백만 개)예요.",
+    "<1 m³ = 1,000,000 cm³>예요."
+   ]
+  ]
+ },
+ "en": {
+  "ui": [
+   "Play all",
+   "Pause",
+   "Replay",
+   "Playback position",
+   "Step %"
+  ],
+  "title": "Why is 1 m³ = 1,000,000 cm³?",
+  "ask": "How many <1 cm³> cubes|fit in <1 m³>?",
+  "n": [
+   "one row",
+   "one layer",
+   "all"
+  ],
+  "cap": [
+   [
+    "A cube with edges of 1 m has a volume of 1 m³.",
+    "Zoom in! Here is a tiny cube with edges of 1 cm: 1 cm³.",
+    "1 m = 100 cm, so 100 cubes fit in one row."
+   ],
+   [
+    "Keep adding rows side by side.",
+    "100 rows fit in 1 m.",
+    "One layer has <100 × 100 = 10,000> cubes."
+   ],
+   [
+    "Now keep stacking layers just like it.",
+    "With 100 layers: <10,000 × 100 = 1,000,000> cubes.",
+    "So <1 m³ = 1,000,000 cm³>, not 100 cm³!"
+   ]
+  ]
+ },
+ "zh": {
+  "ui": [
+   "自动讲解",
+   "暂停",
+   "重播",
+   "播放位置",
+   "第%步"
+  ],
+  "title": "为什么 1 m³ = 1,000,000 cm³？",
+  "ask": "<1 m³> 里能放|多少个 <1 cm³>？",
+  "n": [
+   "一排",
+   "一层",
+   "总数"
+  ],
+  "cap": [
+   [
+    "棱长1 m的正方体，体积是1 m³。",
+    "放大来看，这里有棱长1 cm的小正方体，体积是1 cm³。",
+    "1 m = 100 cm，所以一排能放100个。"
+   ],
+   [
+    "把同样的一排接着往旁边放。",
+    "1 m里能放100排。",
+    "一层有 <100 × 100 = 10,000> 个。"
+   ],
+   [
+    "再把同样的一层往上堆。",
+    "堆100层，共 <10,000 × 100 = 1,000,000> 个。",
+    "所以 <1 m³ = 1,000,000 cm³>，不是100 cm³！"
+   ]
+  ]
+ },
+ "vi": {
+  "ui": [
+   "Xem tự động",
+   "Tạm dừng",
+   "Xem lại",
+   "Vị trí phát",
+   "Bước %"
+  ],
+  "title": "Vì sao 1 m³ = 1,000,000 cm³?",
+  "ask": "Có bao nhiêu khối <1 cm³>|trong <1 m³>?",
+  "n": [
+   "một hàng",
+   "một lớp",
+   "tất cả"
+  ],
+  "cap": [
+   [
+    "Hình lập phương cạnh 1 m có thể tích 1 m³.",
+    "Phóng to nhé! Đây là khối nhỏ cạnh 1 cm, thể tích 1 cm³.",
+    "1 m = 100 cm nên một hàng xếp được 100 khối."
+   ],
+   [
+    "Xếp tiếp các hàng giống nhau bên cạnh.",
+    "Trong 1 m xếp được 100 hàng.",
+    "Một lớp có <100 × 100 = 10,000> khối."
+   ],
+   [
+    "Bây giờ xếp chồng các lớp giống nhau.",
+    "100 lớp có <10,000 × 100 = 1,000,000> khối.",
+    "Vậy <1 m³ = 1,000,000 cm³>, không phải 100 cm³!"
+   ]
+  ]
+ },
+ "ja": {
+  "ui": [
+   "自動で見る",
+   "一時停止",
+   "もう一度",
+   "再生位置",
+   "ステップ%"
+  ],
+  "title": "なぜ 1 m³ = 1,000,000 cm³ なの？",
+  "ask": "<1 m³> の中に <1 cm³> は|何こ入るかな？",
+  "n": [
+   "1列",
+   "1段",
+   "全部"
+  ],
+  "cap": [
+   [
+    "1辺が1 mの立方体の体積は1 m³です。",
+    "近づいて見ましょう。1辺が1 cmの小さな積み木、1 cm³があります。",
+    "1 m = 100 cm なので、1列に100こならびます。"
+   ],
+   [
+    "同じ列を横にどんどんならべます。",
+    "1 mの中に100列入ります。",
+    "1段には <100 × 100 = 10,000> こあります。"
+   ],
+   [
+    "同じ段を上にどんどん積みます。",
+    "100段積むと <10,000 × 100 = 1,000,000> こです。",
+    "だから <1 m³ = 1,000,000 cm³>。100 cm³ではありません！"
+   ]
+  ]
+ },
+ "ru": {
+  "ui": [
+   "Смотреть всё",
+   "Пауза",
+   "Заново",
+   "Позиция",
+   "Шаг %"
+  ],
+  "title": "Почему 1 м³ = 1,000,000 см³?",
+  "ask": "Сколько кубиков <1 см³>|в <1 м³>?",
+  "n": [
+   "один ряд",
+   "один слой",
+   "всего"
+  ],
+  "cap": [
+   [
+    "Объём куба с ребром 1 м равен 1 м³.",
+    "Приблизимся! Вот маленький кубик с ребром 1 см — это 1 см³.",
+    "1 м = 100 см, поэтому в ряд помещается 100 кубиков."
+   ],
+   [
+    "Кладём рядом такие же ряды.",
+    "В 1 м помещается 100 рядов.",
+    "В одном слое <100 × 100 = 10,000> кубиков."
+   ],
+   [
+    "Теперь кладём такие же слои друг на друга.",
+    "В 100 слоях <10,000 × 100 = 1,000,000> кубиков.",
+    "Значит, <1 м³ = 1,000,000 см³>, а не 100 см³!"
+   ]
+  ]
+ },
+ "th": {
+  "ui": [
+   "เล่นทั้งหมด",
+   "หยุดชั่วคราว",
+   "ดูอีกครั้ง",
+   "ตำแหน่ง",
+   "ขั้นที่ %"
+  ],
+  "title": "ทำไม 1 m³ = 1,000,000 cm³",
+  "ask": "ใน <1 m³> มี <1 cm³>|กี่ลูก",
+  "n": [
+   "หนึ่งแถว",
+   "หนึ่งชั้น",
+   "ทั้งหมด"
+  ],
+  "cap": [
+   [
+    "ลูกบาศก์ที่มีด้านยาว 1 m มีปริมาตร 1 m³",
+    "ลองซูมเข้าไป มีลูกบาศก์เล็กด้านยาว 1 cm ปริมาตร 1 cm³",
+    "1 m = 100 cm หนึ่งแถวจึงวางได้ 100 ลูก"
+   ],
+   [
+    "วางแถวเหมือนกันต่อไปเรื่อย ๆ",
+    "ใน 1 m วางได้ 100 แถว",
+    "หนึ่งชั้นมี <100 × 100 = 10,000> ลูก"
+   ],
+   [
+    "วางชั้นที่เหมือนกันซ้อนขึ้นไป",
+    "100 ชั้นมี <10,000 × 100 = 1,000,000> ลูก",
+    "ดังนั้น <1 m³ = 1,000,000 cm³> ไม่ใช่ 100 cm³"
+   ]
+  ]
+ },
+ "tl": {
+  "ui": [
+   "I-play lahat",
+   "I-pause",
+   "Ulitin",
+   "Posisyon",
+   "Hakbang %"
+  ],
+  "title": "Bakit 1 m³ = 1,000,000 cm³?",
+  "ask": "Ilang <1 cm³> na cube|ang kasya sa <1 m³>?",
+  "n": [
+   "isang hanay",
+   "isang patong",
+   "lahat"
+  ],
+  "cap": [
+   [
+    "Ang cube na 1 m ang gilid ay may volume na 1 m³.",
+    "Lapitan natin! May maliit na cube na 1 cm ang gilid: 1 cm³.",
+    "1 m = 100 cm, kaya 100 cube ang kasya sa isang hanay."
+   ],
+   [
+    "Magdagdag pa ng mga hanay sa tabi.",
+    "100 hanay ang kasya sa 1 m.",
+    "Ang isang patong ay may <100 × 100 = 10,000> cube."
+   ],
+   [
+    "Ngayon, magpatong pa ng parehong patong.",
+    "Sa 100 patong: <10,000 × 100 = 1,000,000> cube.",
+    "Kaya <1 m³ = 1,000,000 cm³>, hindi 100 cm³!"
+   ]
+  ]
+ },
+ "km": {
+  "ui": [
+   "មើលទាំងអស់",
+   "ផ្អាក",
+   "មើលម្ដងទៀត",
+   "ទីតាំង",
+   "ជំហាន %"
+  ],
+  "title": "ហេតុអ្វី 1 m³ = 1,000,000 cm³?",
+  "ask": "ក្នុង <1 m³> មាន <1 cm³>|ប៉ុន្មានគូប?",
+  "n": [
+   "មួយជួរ",
+   "មួយជាន់",
+   "ទាំងអស់"
+  ],
+  "cap": [
+   [
+    "គូបដែលមានទ្រនុង 1 m មានមាឌ 1 m³។",
+    "ពង្រីកមើល! នេះជាគូបតូចទ្រនុង 1 cm មាឌ 1 cm³។",
+    "1 m = 100 cm ដូច្នេះមួយជួរដាក់បាន 100 គូប។"
+   ],
+   [
+    "ដាក់ជួរដូចគ្នាបន្តទៅចំហៀង។",
+    "ក្នុង 1 m ដាក់បាន 100 ជួរ។",
+    "មួយជាន់មាន <100 × 100 = 10,000> គូប។"
+   ],
+   [
+    "ឥឡូវដាក់ជាន់ដូចគ្នាឡើងលើ។",
+    "100 ជាន់មាន <10,000 × 100 = 1,000,000> គូប។",
+    "ដូច្នេះ <1 m³ = 1,000,000 cm³> មិនមែន 100 cm³ ទេ!"
+   ]
+  ]
+ },
+ "mn": {
+  "ui": [
+   "Бүгдийг үзэх",
+   "Түр зогсоох",
+   "Дахин үзэх",
+   "Байрлал",
+   "%-р алхам"
+  ],
+  "title": "Яагаад 1 м³ = 1,000,000 см³ вэ?",
+  "ask": "<1 м³> дотор хэдэн|<1 см³> багтах вэ?",
+  "n": [
+   "нэг эгнээ",
+   "нэг давхар",
+   "нийт"
+  ],
+  "cap": [
+   [
+    "1 м ирмэгтэй кубын эзлэхүүн 1 м³.",
+    "Ойртуулж харъя! 1 см ирмэгтэй жижиг шоо 1 см³ байна.",
+    "1 м = 100 см тул нэг эгнээнд 100 шоо багтана."
+   ],
+   [
+    "Ижил эгнээг хажууд нь үргэлжлүүлэн тавина.",
+    "1 м-т 100 эгнээ багтана.",
+    "Нэг давхарт <100 × 100 = 10,000> шоо байна."
+   ],
+   [
+    "Одоо ижил давхрыг дээш нь өрнө.",
+    "100 давхарт <10,000 × 100 = 1,000,000> шоо байна.",
+    "Иймд <1 м³ = 1,000,000 см³>. 100 см³ биш!"
+   ]
+  ]
+ },
+ "uz": {
+  "ui": [
+   "Ko‘rish",
+   "To‘xtatish",
+   "Qayta",
+   "Joyi",
+   "%-qadam"
+  ],
+  "title": "Nega 1 m³ = 1,000,000 cm³?",
+  "ask": "<1 m³> ga nechta <1 cm³>|kubcha sig‘adi?",
+  "n": [
+   "bir qator",
+   "bir qavat",
+   "jami"
+  ],
+  "cap": [
+   [
+    "Qirrasi 1 m bo‘lgan kubning hajmi 1 m³.",
+    "Yaqinlashtiramiz! Mana qirrasi 1 cm bo‘lgan kubcha: 1 cm³.",
+    "1 m = 100 cm, shuning uchun bir qatorga 100 ta sig‘adi."
+   ],
+   [
+    "Yoniga shunday qatorlarni qo‘yaveramiz.",
+    "1 m ga 100 qator sig‘adi.",
+    "Bir qavatda <100 × 100 = 10,000> ta kubcha bor."
+   ],
+   [
+    "Endi shunday qavatlarni ustma-ust teramiz.",
+    "100 qavatda <10,000 × 100 = 1,000,000> ta kubcha.",
+    "Demak, <1 m³ = 1,000,000 cm³>, 100 cm³ emas!"
+   ]
+  ]
+ }
+};
+const DEFS = '', AX = 46, U = 1.08, NEAR = 34, INK = '#24506f';
+/* 비스듬히 본 입체: x는 오른쪽 아래, y는 왼쪽 아래, z는 위 */
+const P = (x, y, z, s) => [(x - y) * .866 * s, (x + y) * .5 * s - z * s];
+const pts = a => a.map(q => f(q[0]) + ' ' + f(q[1])).join('L');
+const CM = () => lang === 'ru' || lang === 'mn' ? 'см' : 'cm', M = () => lang === 'ru' || lang === 'mn' ? 'м' : 'm';
+const halo = (x, y, c, s, color, o = 1) => g(x, y, '<text y="' + f(s * .355) + '" text-anchor="middle" style="font-family:var(--n)" font-weight="700" font-size="' + s + '" fill="' + color + '" stroke="#FCFEFF" stroke-width="' + f(s * .28) + '" stroke-linejoin="round" paint-order="stroke">' + c + '</text>', o);
+const glow = (x, y, w, h, o, k = 0) => '<rect x="' + (x - w / 2) + '" y="' + (y - h / 2) + '" width="' + w + '" height="' + h + '" rx="12" fill="var(--sea-pastel)" stroke="var(--cmp)" stroke-width="' + f(1.6 + k * 2.500) + '" opacity="' + f(o) + '"/>';
+const sp = (c, s) => '<tspan fill="' + c + '">' + s + '</tspan>';
+
+/* 1 cm³ 쌓기나무로 이루어진 덩어리. 칸 선은 1칸마다, 10칸마다는 조금 더 진하게 */
+const block = (x0, x1, y0, y1, z0, z1, u, hot) => {
+  const q = (...v) => P(...v, u), face = (a, d) => '<path d="M' + pts(a) + 'Z" fill="' + (hot ? 'var(--hot)' : 'var(--fill)') + '" fill-opacity="' + (hot ? 1 : .62) + '"/><path d="M' + pts(a) + 'Z" fill="#12324d" opacity="' + d + '"/>';
+  let fine = '', bold = ''; const add = (i, A, B) => { const s = 'M' + pts([A, B]); if (i % 10) fine += s; else bold += s; };
+  const each = (a, b, fn) => { for (let i = Math.floor(a) + 1; i < b - .001; i++) fn(i); };
+  each(x0, x1, i => { add(i, q(i, y0, z1), q(i, y1, z1)); add(i, q(i, y1, z0), q(i, y1, z1)); });
+  each(y0, y1, i => { add(i, q(x0, i, z1), q(x1, i, z1)); add(i, q(x1, i, z0), q(x1, i, z1)); });
+  each(z0, z1, i => { add(i, q(x0, y1, i), q(x1, y1, i)); add(i, q(x1, y0, i), q(x1, y1, i)); });
+  const T1 = [q(x0, y0, z1), q(x1, y0, z1), q(x1, y1, z1), q(x0, y1, z1)], L1 = [q(x0, y1, z1), q(x1, y1, z1), q(x1, y1, z0), q(x0, y1, z0)], R1 = [q(x1, y0, z1), q(x1, y1, z1), q(x1, y1, z0), q(x1, y0, z0)];
+  return [T1, L1, R1].map(a => '<path d="M' + pts(a) + 'Z" fill="#fff"/>').join('') + face(T1, 0) + face(L1, .12) + face(R1, .24) +
+    '<path d="' + fine + '" stroke="' + INK + '" stroke-width="' + f(Math.min(1.1, .16 + u * .035)) + '" opacity=".75" fill="none"/><path d="' + bold + '" stroke="' + INK + '" stroke-width="' + f(Math.min(1.1, .5 + u * .03)) + '" opacity=".8" fill="none"/>' +
+    [T1, L1, R1].map(a => '<path d="M' + pts(a) + 'Z" fill="none" stroke="' + (hot ? '#9a5a10' : '#17384f') + '" stroke-width="' + f(Math.min(1.8, 1 + u * .03)) + '" stroke-linejoin="round"/>').join('');
+};
+/* 왼쪽 아래 귀퉁이 (0, 100, 0)을 붙잡고 가까이·멀리 */
+const place = (z, inner) => { const u = U * (NEAR / U) ** z, a = P(0, 100, 0, u); return [u, g(mix(AX, 88, z) - a[0], mix(196, 130, z) - a[1], inner(u))]; };
+const ghost = u => '<path d="M' + [[0, 0, 0], [100, 0, 0], [100, 100, 0], [0, 100, 0]].map(v => P(...v, u)).map(q => f(q[0]) + ' ' + f(q[1])).join('L') + 'Z" fill="none" stroke="#7fa9c4" stroke-width="1.300" stroke-dasharray="5 4"/>';
+const meter = (o, h = 1) => { const at = (x, y) => [x + AX + 86.6 * U, y + 196 - 50 * U], a = at(...P(50, 100, 0, U)), b = at(...P(100, 50, 0, U)), c = at(...P(0, 100, 50, U)); return g(0, 0, halo(a[0] - 15, a[1] + 14, '1 ' + M(), 18, 'var(--da)') + halo(b[0] + 15, b[1] + 14, '1 ' + M(), 18, 'var(--db)', h > 1 ? 1 : 0) + halo(c[0] - 14, c[1], '1 ' + M(), 18, 'var(--dh)', h > 2 ? 1 : 0), o); };
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const rowT = (i, n, o, hot) => g(0, 128 + i * 32, '<rect x="2" y="-14" width="246" height="28" rx="8" fill="' + (hot ? 'var(--sea-pastel)' : '#fff') + '" stroke="#b9dcf0"/>' + g(14, 0, label(T[lang].n[i], 14.5, 'var(--ink)', 'start')) + g(236, 0, '<text y="6.500" text-anchor="end" style="font-family:var(--n)" font-weight="700" font-size="18" fill="var(--cmp)">' + n + '</text>'), o);
+const scenes = [
+  s => {
+    const z = s < 8 ? p(s, 3.6, 7) : 1 - p(s, 9, 12.6), all = 1 - p(s, 6.3, 7.1), row = p(s, 8.6, 9), [, art] = place(z, u => (all > 0 ? g(0, 0, block(0, 100, 0, 100, 0, 100, u), all) : '') + (row > 0 ? g(0, 0, block(0, 100, 99, 100, 0, 1, u, 1), row) : '') + (s > 9 ? g(0, 0, ghost(u), p(s, 12, 12.8)) : '') + (s > 5.5 && row < 1 ? g(0, 0, block(0, 1, 99, 100, 0, 1, u, 1), p(s, 5.5, 6.3)) : ''));
+    const near = p(s, 7.1, 7.6) * (1 - p(s, 8.5, 8.9)), c = '1 ' + CM();
+    return [art + '<rect x="5" y="5" width="258" height="259" rx="12" fill="none" stroke="var(--cmp)" stroke-width="3" opacity="' + f(p(z, .02, .12)) + '"/>' + meter(1 - p(s, 3.4, 3.8), 3) + g(88, 130, halo(8, 26, c, 18, 'var(--da)') + halo(56, 26, c, 18, 'var(--db)') + halo(-24, -17, c, 18, 'var(--dh)'), near) + meter(p(s, 12.6, 13.2), 1),
+      g(125, 60, num('1 ' + M() + '³', 52, 'var(--cmp)'), 1 - p(s, 3.6, 4.2), pop(s, .5)) + g(125, 60, num('1 ' + CM() + '³', 52, 'var(--da)'), 1 - p(s, 8.6, 9), pop(s, 6.6)) + g(125, 60, num('1 ' + M() + ' = 100 ' + CM(), 34, 'var(--ink)'), 1, pop(s, 9.2)) + rowT(0, '100', p(s, 12.6, 13.2), 1)];
+  },
+  s => {
+    const k = Math.round(mix(1, 100, p(s, .8, 5.6))), z = p(s, 7.4, 7.9), [, art] = place(0, u => ghost(u) + block(0, 100, 100 - k, 100, 0, 1, u) + (k < 100 ? block(0, 100, 99, 100, 0, 1, u, 1) : ''));
+    return [art + meter(1, k > 99 ? 2 : 1), glow(125, 54, 250, 84, z, beat(s, 8, 9.8)) + g(125, 37, num('100 × ' + sp('var(--db)', k), 28)) + g(125, 72, num('= ' + fmt(100 * k), 32, 'var(--cmp)')) + rowT(0, '100', 1) + rowT(1, '10,000', p(s, 7.6, 8.2), 1)];
+  },
+  s => {
+    const k = Math.round(mix(1, 100, p(s, .8, 6.4))), z = p(s, 9.6, 10.1), [, art] = place(0, u => ghost(u) + block(0, 100, 0, 100, 0, k, u));
+    return [art + meter(1, k > 99 ? 3 : 2), g(125, 37, num('10,000 × ' + sp('var(--dh)', k), 28)) + g(125, 72, num('= ' + fmt(10000 * k), 32, 'var(--cmp)')) + rowT(0, '100', 1) + rowT(1, '10,000', 1) + rowT(2, '1,000,000', p(s, 6.4, 7), 1) +
+      glow(125, 237, 254, 44, z, beat(s, 10.4, 12.4)) + g(125, 237, num('1 ' + M() + '³ = 1,000,000 ' + CM() + '³', 23), z)];
+  }];
+const make = k => (s, b) => { const [l, r] = scenes[k](s); return b.wide ? '<clipPath id="cl"><rect x="4" y="4" width="260" height="261" rx="12"/></clipPath><g clip-path="url(#cl)">' + l + '</g>' + g(274, 0, r) : '<clipPath id="cl"><rect x="4" y="4" width="260" height="261" rx="12"/></clipPath>' + g(36, 6, '<g clip-path="url(#cl)">' + l + '</g>') + g(45, 270, r); };
+const SCENE = [make(0), make(1), make(2)];
+
+const $ = id => document.getElementById(id), svg = $('scene'), TOTAL = DUR.reduce((a, b) => a + b), START = DUR.map((_, i) => DUR.slice(0, i).reduce((a, b) => a + b, 0));
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lang = 'ko', t = 0, stopAt = 0, playing = false, last = 0, box, shownCap = '';
+
+/* 그리기 도구: 모든 장면은 시각 t 하나로 정해진다 */
+const clamp = x => Math.min(1, Math.max(0, x)), mix = (a, b, k) => a + (b - a) * k, f = x => +x.toFixed(2);
+const p = (s, a, b) => { const k = clamp((s - a) / (b - a)); return k * k * (3 - 2 * k); };
+const pop = (s, a) => { const k = clamp((s - a) / .5); return k <= 0 ? 0 : k >= 1 ? 1 : 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2; };
+const beat = (s, a, b) => s > a && s < b ? Math.sin((s - a) / (b - a) * Math.PI) : 0;
+const g = (x, y, inner, o = 1, k = 1, r = 0) => o <= .004 || k <= .004 ? '' : `<g transform="translate(${f(x)} ${f(y)})${r ? ` rotate(${f(r)})` : ''}${k === 1 ? '' : ` scale(${f(k)})`}"${o < 1 ? ` opacity="${f(o)}"` : ''}>${inner}</g>`;
+/* 숫자·기호: (0, 0)이 글자 한가운데 */
+const num = (c, s, color = 'var(--ink)') => `<text y="${f(s * .355)}" text-anchor="middle" style="font-family:var(--n)" font-weight="700" font-size="${s}" fill="${color}">${c}</text>`;
+const label = (c, s, color = 'var(--ink)', anchor = 'middle', w = 700) => `<text y="${f(s * .35)}" text-anchor="${anchor}" font-weight="${w}" font-size="${s}" fill="${color}">${c}</text>`;
+const divide = (s, color = 'var(--ink)', dots = 1) => `<path d="M${f(-s * .27)} 0H${f(s * .27)}" stroke="${color}" stroke-width="${f(s * .1)}" stroke-linecap="round"/><g opacity="${f(dots)}" fill="${color}"><circle cy="${f(-s * .22)}" r="${f(s * .072)}"/><circle cy="${f(s * .22)}" r="${f(s * .072)}"/></g>`;
+const times = (s, color = 'var(--ink)') => `<path d="M${f(-s * .18)} ${f(-s * .18)}L${f(s * .18)} ${f(s * .18)}M${f(s * .18)} ${f(-s * .18)}L${f(-s * .18)} ${f(s * .18)}" stroke="${color}" stroke-width="${f(s * .1)}" stroke-linecap="round"/>`;
+const equal = (s, color = 'var(--ink)') => `<path d="M${f(-s * .23)} ${f(-s * .11)}H${f(s * .23)}M${f(-s * .23)} ${f(s * .11)}H${f(s * .23)}" stroke="${color}" stroke-width="${f(s * .095)}" stroke-linecap="round"/>`;
+const plus = (s, color = 'var(--ink)') => `<path d="M${f(-s * .23)} 0H${f(s * .23)}M0 ${f(-s * .23)}V${f(s * .23)}" stroke="${color}" stroke-width="${f(s * .095)}" stroke-linecap="round"/>`;
+const barW = (s, n) => s * (.5 + n * .42);
+const frac = (n, d, s, cn = 'var(--cmp)', cd = 'var(--base)', w = 1) => `<g>${g(0, -s * .58, num(n, s, cn))}<path d="M${f(-barW(s, w) / 2)} 0H${f(barW(s, w) / 2)}" stroke="var(--ink)" stroke-width="${f(s * .09)}" stroke-linecap="round"/>${g(0, s * .6, num(d, s, cd))}</g>`;
+
+/* 자막 속 {1/3} 은 세로 분수, <2 ÷ 3> 은 수식 */
+const readFr = (a, b) => lang.startsWith('ko') ? b + '분의 ' + a : lang === 'ja' ? b + '分の' + a : lang === 'zh' ? b + '分之' + a : a + '/' + b;
+const rich = s => s.replace(/(\d) (?=(cm|m|см|м)(?![a-zа-я]))/g, '$1' + String.fromCharCode(160)).replace('|', '\u0003').replace(/<([^>]+)>/g, (_, e) => '\u0001' + e + '\u0002').replace(/\{(\w+)\/(\w+)\}/g, (_, a, b) => `<span class="fr" role="img" aria-label="${readFr(a, b)}"><b>${a}</b><b>${b}</b></span>`).replace(/\u0001/g, '<span class="eq">').replace(/\u0002/g, '</span>').replace('\u0003', '<br>');
+
+const stepAt = s => s >= START[2] ? 2 : s >= START[1] ? 1 : 0;
+function draw() {
+  const k = stepAt(t), s = calm ? DUR[k] - .01 : t - START[k];
+  svg.innerHTML = DEFS + SCENE[k](s, box);
+  let c = 0; CUE[k].forEach((at, i) => { if (t - START[k] >= at) c = i; });
+  const text = T[lang].cap[k][c];
+  if (text !== shownCap) { shownCap = text; $('cap').firstElementChild.innerHTML = rich(text); }
+  document.querySelectorAll('.tabs button').forEach((b, i) => i === k ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
+  $('seek').value = t; $('seek').style.setProperty('--v', t / TOTAL * 100 + '%');
+  $('seek').setAttribute('aria-valuetext', T[lang].ui[4].replace('%', k + 1));
+}
+function buttons() {
+  const u = T[lang]; $('playT').textContent = playing ? u.ui[1] : u.ui[0]; $('playI').setAttribute('href', playing ? '#i-pause' : '#i-play');
+}
+function tick(now) {
+  if (!playing) return;
+  t += Math.min(.1, (now - last) / 1000); last = now;
+  if (t >= stopAt) { t = stopAt - .001; playing = false; buttons(); }
+  draw(); if (playing) requestAnimationFrame(tick);
+}
+function run(from, to) {
+  $('poster').hidden = true; t = from; stopAt = to; last = performance.now();
+  if (!playing) { playing = true; requestAnimationFrame(tick); }
+  buttons(); draw();
+}
+const pause = () => { playing = false; buttons(); };
+/* 자동 재생은 끝까지, 단계 버튼은 그 단계만 재생하고 멈춘다 */
+$('play').onclick = () => playing ? pause() : run(t >= TOTAL - .01 ? 0 : t, TOTAL);
+$('poster').onclick = () => { run(0, TOTAL); $('play').focus({ preventScroll: true }); };
+$('again').onclick = () => run(0, TOTAL);
+document.querySelectorAll('.tabs button').forEach((b, i) => b.onclick = () => run(START[i], START[i] + DUR[i]));
+$('seek').max = TOTAL - .001; $('seek').oninput = e => { pause(); $('poster').hidden = true; t = +e.target.value; draw(); };
+START.slice(1).forEach((s, i) => { document.querySelectorAll('.track i')[i].style.left = s / TOTAL * 100 + '%'; });
+
+/* 넓은 화면은 좌우, 긴 화면은 위아래로 배치 */
+function layout() {
+  const r = $('stage').getBoundingClientRect(); if (!r.width || !r.height) return;
+  const wide = Math.min(r.width / 540, r.height / 270) >= Math.min(r.width / 340, r.height / 530);
+  box = { wide, w: wide ? 540 : 340, h: wide ? 270 : 530 };
+  svg.setAttribute('viewBox', `0 0 ${box.w} ${box.h}`); draw();
+}
+function setLang(l) {
+  lang = Object.hasOwn(T, l) ? l : 'en';
+  const u = T[lang];
+  document.documentElement.lang = lang === 'ko-easy' ? 'ko' : lang; document.title = u.title;
+  $('ask').innerHTML = rich(u.ask); $('againT').textContent = u.ui[2]; $('again').title = u.ui[2]; $('again').setAttribute('aria-label', u.ui[2]);
+  $('poster').setAttribute('aria-label', u.ui[0]); $('seek').setAttribute('aria-label', u.ui[3]); svg.setAttribute('aria-label', u.title);
+  document.querySelectorAll('.tabs button').forEach((b, i) => b.textContent = u.ui[4].replace('%', i + 1));
+  shownCap = ''; buttons(); if (box) draw();
+}
+/* 방향키로 재생 위치를 옮길 때 책장이 넘어가지 않게 */
+$('seek').addEventListener('keydown', e => { if (e.key.startsWith('Arrow')) e.stopPropagation(); });
+addEventListener('message', e => {
+  const m = e.data; if (!m || typeof m !== 'object') return;
+  if (m.type === 'set-lang') setLang(m.lang);
+  if (m.type === 'set-cvd') document.documentElement.classList.toggle('cvd-mode', !!m.enabled);
+});
+setLang('ko'); new ResizeObserver(layout).observe($('stage')); layout();
+if (parent !== window) parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>

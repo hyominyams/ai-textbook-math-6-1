@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>띠그래프·원그래프 빌더</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Thai:wght@500;700;800&family=Noto+Sans+Khmer:wght@500;700;800&display=swap">
+<style>
+:root { --in: #7C3AED; --deep: #5B21B6; --pastel: #EDE9FE; --soft: #F5F3FF; --navy: #2B4C7E; --ink: #262244; --muted: #57527a; --line: #d5ccf3; --good: #0f7a55; --good-bg: #e8f8f0; --bad: #C81E3A; --bad-bg: #fff0f2;
+  --c0: #C4B5FD; --c1: #7DD3FC; --c2: #FCD34D; --c3: #CBD2DE; --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; --disp: "NanumSquareRound", var(--font); --n: "Outfit", var(--font); }
+/* 색약 모드: Okabe-Ito + 무늬 */
+.cvd-mode { --c0: #56B4E9; --c1: #E69F00; --c2: #F0E442; --c3: #CC79A7; --good: #00608f; --good-bg: #e0f1fb; --bad: #B84700; --bad-bg: #fff0e2; }
+* { box-sizing: border-box; margin: 0; padding: 0; } [hidden] { display: none !important; }
+html { font-size: min(calc(100vw / 56), calc(100vh / 41), 24px); height: 100%; }
+body { height: 100%; overflow: hidden; font: 500 1.35rem/1.35 var(--font); color: var(--ink); background: var(--soft); word-break: keep-all; -webkit-tap-highlight-color: transparent; }
+html:not(:lang(ko)) body { word-break: normal; }
+:lang(th) h1, :lang(km) h1 { line-height: 1.4; }
+:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", Pretendard, sans-serif; --disp: var(--font); } :lang(km) { --font: "Noto Sans Khmer", "Khmer UI", "Leelawadee UI", Pretendard, sans-serif; --disp: var(--font); }
+button { font: 700 1.35rem/1.2 var(--font); color: var(--deep); background: #fff; border: .1rem solid var(--line); border-radius: .8rem; cursor: pointer; min-height: 3.2rem; padding: .2rem .9rem; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; touch-action: manipulation; }
+button:hover:not(:disabled) { background: var(--pastel); } button:disabled { opacity: .45; cursor: default; } :focus-visible { outline: .25rem solid #f59e0b; outline-offset: .1rem; }
+.i { width: 1.4em; height: 1.4em; flex: none; } .sw { width: 1.3rem; height: 1.3rem; flex: none; }
+.lab { height: 100%; padding: .8rem; display: grid; gap: .7rem; grid-template: auto minmax(0, 1fr) auto / 21.5rem minmax(0, 1fr); }
+.top { grid-column: 1 / -1; display: flex; align-items: center; gap: .7rem; min-width: 0; }
+h1 { flex: 1; min-width: 0; font: 800 calc(1.7rem * var(--k, 1))/1.2 var(--disp); color: var(--deep); letter-spacing: -.02em; text-wrap: balance; }
+.stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; border-radius: 1.2rem; border: .1rem solid var(--line); background: #fff; }
+.stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; } svg text { font-family: var(--font); user-select: none; }
+.topic { position: absolute; left: 1rem; right: 1rem; top: .6rem; text-align: center; font: 800 calc(1.45rem * var(--k, 1))/1.3 var(--font); color: var(--deep); white-space: nowrap; pointer-events: none; }
+.tap { cursor: pointer; } .tap:hover { filter: brightness(1.06); } .tap:focus-visible { outline: none; } .tap:focus-visible > :first-child { stroke: #f59e0b; stroke-width: 4; }
+.msg { grid-column: 1 / -1; height: 5.2rem; padding: .3rem 1.2rem; border-radius: .9rem; background: #fff; border: .1rem solid var(--line); display: flex; align-items: center; justify-content: center; gap: .8rem; text-align: center; font-size: calc(1.4rem * var(--k, 1)); font-weight: 600; line-height: 1.35; }
+.msg .i { color: var(--in); } .msg.good { background: var(--good-bg); border-color: var(--good); color: var(--good); } .msg.good .i { color: var(--good); } .msg.warn { background: #fffbeb; border-color: #d9a520; } .msg > span { min-width: 0; text-wrap: balance; }
+@media (max-aspect-ratio: 1/1) { html { font-size: min(calc(100vw / 38), calc(100vh / 62), 22px); } .lab { grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); } .top { flex-wrap: wrap; justify-content: center; } .stage { order: 0; } .side { order: 1; } .msg { order: 2; height: 6.4rem; } }
+.seg { display: inline-flex; flex: none; max-width: 36rem; background: #fff; border: .1rem solid var(--line); border-radius: .9rem; padding: .2rem; gap: .2rem; } .seg button { border: 0; min-height: 2.8rem; border-radius: .65rem; font-size: calc(1.3rem * var(--k, 1)); background: none; white-space: nowrap; } .seg button[aria-pressed=true] { background: var(--in); color: #fff; }
+.side { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: .5rem; } #rows { display: grid; gap: .5rem; grid-auto-rows: minmax(0, 1fr); }
+.r, .headrow, .sumrow { display: grid; grid-template-columns: minmax(0, 1fr) 8.4rem 5rem; align-items: center; gap: .3rem; padding: 0 .6rem; }
+.headrow { font-size: calc(1.15rem * var(--k, 1)); font-weight: 700; color: var(--muted); text-align: center; line-height: 1.2; } .r { background: #fff; border: .1rem solid var(--line); border-radius: .9rem; } .r.on { border-color: var(--in); background: var(--pastel); }
+.nm { display: flex; align-items: center; gap: .5rem; font-weight: 700; font-size: calc(1.3rem * var(--k, 1)); line-height: 1.15; min-width: 0; } .nm span { min-width: 0; }
+.st { display: grid; grid-template-columns: 2.9rem 1fr 2.9rem; align-items: center; } .st button { min-height: 0; height: 3.1rem; padding: 0; font: 800 1.9rem/1 var(--n); border-radius: .7rem; background: var(--soft); } output { text-align: center; font: 800 1.6rem/1 var(--n); } .pc { font: 800 1.6rem/1 var(--n); color: var(--in); text-align: right; }
+.sumrow { background: var(--deep); color: #fff; border-radius: .9rem; min-height: 3rem; font-weight: 700; } .sumrow b { font: 800 1.6rem/1 var(--n); } #sumN { text-align: center; } #sumP { text-align: right; } #sumP.off { text-decoration: underline dotted; text-underline-offset: .3rem; }
+#reset { min-height: 2.8rem; font-size: 1.25rem; } .msg { flex-direction: column; gap: .1rem; } .msg b { color: var(--deep); font-weight: 700; }
+@media (max-aspect-ratio: 1/1) { #rows { grid-auto-rows: 3.7rem; } .r, .headrow, .sumrow { grid-template-columns: minmax(0, 1fr) 12rem 5.4rem; } .st { grid-template-columns: 4rem 1fr 4rem; } .headrow { display: none; } .seg { max-width: 100%; } h1 { flex: 1 0 100%; text-align: center; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><g id="defs"></g>
+  <symbol id="i-again" viewBox="0 0 24 24"><path d="M5 12a7.500 7.500 0 1 0 2.400-5.500M7 2.800v4.200h4.200" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500" fill="#EDE9FE" stroke="currentColor" stroke-width="2.200"/><path d="m15.500 15.500 5 5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#fff" stroke="currentColor" stroke-width="2.200"/><path d="m7.800 12.200 3 3 5.600-6.200" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<main class="lab">
+  <div class="top"><h1 id="title"></h1><div class="seg"><button type="button" data-view="0"></button><button type="button" data-view="1"></button><button type="button" data-view="2"></button></div></div>
+  <div class="side"><div class="headrow"><span></span><span id="hc"></span><span id="hp"></span></div><div id="rows"></div><div class="sumrow"><span id="sumT"></span><b id="sumN"></b><b id="sumP"></b></div><button type="button" id="reset"><svg class="i" aria-hidden="true"><use href="#i-again"/></svg><span id="resetT"></span></button></div>
+  <div class="stage" id="stage"><svg id="art" role="img"></svg><div class="topic" id="topic"></div></div>
+  <div class="msg" id="msg" role="status"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id), esc = s => s;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lang = 'ko';
+/* 그리기 도구: 모든 장면은 시각 t 하나로 정해진다 */
+const clamp = x => Math.min(1, Math.max(0, x)), mix = (a, b, k) => a + (b - a) * k, f = x => +x.toFixed(2);
+const p = (s, a, b) => { const k = clamp((s - a) / (b - a)); return k * k * (3 - 2 * k); };
+const pop = (s, a) => { const k = clamp((s - a) / .5); return k <= 0 ? 0 : k >= 1 ? 1 : 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2; };
+const beat = (s, a, b) => s > a && s < b ? Math.sin((s - a) / (b - a) * Math.PI) : 0;
+const g = (x, y, inner, o = 1, k = 1, r = 0) => o <= .004 || k <= .004 ? '' : `<g transform="translate(${f(x)} ${f(y)})${r ? ` rotate(${f(r)})` : ''}${k === 1 ? '' : ` scale(${f(k)})`}"${o < 1 ? ` opacity="${f(o)}"` : ''}>${inner}</g>`;
+/* 숫자·기호: (0, 0)이 글자 한가운데 */
+const num = (c, s, color = 'var(--ink)') => `<text y="${f(s * .355)}" text-anchor="middle" style="font-family:var(--n)" font-weight="700" font-size="${s}" fill="${color}">${c}</text>`;
+/* 글자 폭을 재어 max보다 길면 줄인다. '|'는 줄바꿈 */
+const pen = document.createElement('canvas').getContext('2d'), known = new Map();
+const wide = (c, s, w) => { const key = lang + w + c; if (!known.has(key)) { pen.font = w + ' 100px ' + getComputedStyle(document.body).fontFamily; known.set(key, pen.measureText(c).width / 100); } return known.get(key) * s; };
+const label = (c, s, color = 'var(--ink)', anchor = 'middle', w = 700, max = 0) => {
+  const lines = String(c).split('|'), long = max ? Math.max(...lines.map(x => wide(x, s, w))) : 0; if (long > max) s = f(s * max / long);
+  return lines.map((x, i) => line(x, s, color, anchor, w, (i - (lines.length - 1) / 2) * s * 1.2)).join('');
+};
+const line = (c, s, color, anchor, w, dy) => `<text y="${f(s * .35 + dy)}" text-anchor="${anchor}" font-weight="${w}" font-size="${s}" fill="${color}">${c}</text>`;
+const divide = (s, color = 'var(--ink)', dots = 1) => `<path d="M${f(-s * .27)} 0H${f(s * .27)}" stroke="${color}" stroke-width="${f(s * .1)}" stroke-linecap="round"/><g opacity="${f(dots)}" fill="${color}"><circle cy="${f(-s * .22)}" r="${f(s * .072)}"/><circle cy="${f(s * .22)}" r="${f(s * .072)}"/></g>`;
+const times = (s, color = 'var(--ink)') => `<path d="M${f(-s * .18)} ${f(-s * .18)}L${f(s * .18)} ${f(s * .18)}M${f(s * .18)} ${f(-s * .18)}L${f(-s * .18)} ${f(s * .18)}" stroke="${color}" stroke-width="${f(s * .1)}" stroke-linecap="round"/>`;
+const equal = (s, color = 'var(--ink)') => `<path d="M${f(-s * .23)} ${f(-s * .11)}H${f(s * .23)}M${f(-s * .23)} ${f(s * .11)}H${f(s * .23)}" stroke="${color}" stroke-width="${f(s * .095)}" stroke-linecap="round"/>`;
+const plus = (s, color = 'var(--ink)') => `<path d="M${f(-s * .23)} 0H${f(s * .23)}M0 ${f(-s * .23)}V${f(s * .23)}" stroke="${color}" stroke-width="${f(s * .095)}" stroke-linecap="round"/>`;
+/* 띠와 원을 잇는 그래프. k = 0 띠, 0~.7 말기, .7~1 가운데 채우기. 왼쪽 끝(0%)이 원의 맨 위(12시)로 간다
+   items: [{ i: 색 번호, start, val: 0~1, name, pct, dim, on }] */
+const hatch = () => `<defs>${[['M0 4H8', 0], ['M4 0V8', 45], ['', 0], ['M0 4H8M4 0V8', 0]].map(([d, r], i) => `<pattern id="pt${i}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(${r})">${d ? `<path d="${d}" stroke="#1e1b4b" stroke-width="1.300" opacity=".38"/>` : '<circle cx="4" cy="4" r="1.500" fill="#1e1b4b" opacity=".42"/>'}</pattern>`).join('')}</defs>`;
+const cvdOn = () => document.documentElement.classList.contains('cvd-mode');
+function graph(items, { k = 0, box, o = 1, span = 1, hMax = 74, ticks = 1, labels = 1, tap = '', numbers = true, pad = 0 }) {
+  if (o < .01) return '';
+  const c = clamp(k / .7), r = clamp((k - .7) / .3), R = Math.max(20, Math.min(box.w, box.h) / 2 - 25), rho = R * .7, L = mix((box.w - 58) / span, 2 * Math.PI * rho, c), th = mix(Math.min(hMax, Math.max(38, box.h * .4)), R * .5, c), T0 = 2 * Math.PI * c;
+  const out = mix(th / 2, R - rho, r), inn = mix(-th / 2, -rho, r);
+  const at = (u, d) => { const s = u * L; if (T0 < .002) return [s, -d]; const q = L / T0, a = u * T0; return [q * Math.sin(a) + d * Math.sin(a), q * (1 - Math.cos(a)) - d * Math.cos(a)]; };
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i <= 60; i++) for (const d of [out + 18 * ticks, inn]) { const [x, y] = at(i / 60 * span, d); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  x0 -= 8 * (1 - c); x1 += 34 * (1 - c);
+  if (pad) y1 += 14 * (1 - c) * items.filter(it => it.val >= .0005 && it.val * L - 7 < wide(it.name, 13, 700) * .86).length;
+  const z = Math.min(1, box.w / (x1 - x0), box.h / (y1 - y0)), X = box.x + box.w / 2 - z * (x0 + x1) / 2, Y = box.y + box.h / 2 - z * (y0 + y1) / 2, pt = (u, d) => { const [x, y] = at(u, d); return [X + x * z, Y + y * z]; }, P = (u, d) => pt(u, d).map(f).join(' ');
+  const area = (a, b) => { const n = Math.max(2, Math.ceil((b - a) * 90 * (c > 0 ? 1 : .02))); let s = ''; for (let i = 0; i <= n; i++) s += (i ? 'L' : 'M') + P(mix(a, b, i / n), out); for (let i = n; i >= 0; i--) s += 'L' + P(mix(a, b, i / n), inn); return s + 'Z'; };
+  /* 칸 안에 이름과 백분율이 들어가는지. 넓은 부채꼴은 글자를 가운데 쪽에 둔다 */
+  const ring = c > .02, size = Math.min(14, 11 + (box.w - 200) / 60), mid = it => mix(0, it.val >= .28 ? -R * .2 : -R * .08, r);
+  const fitOf = it => { const w = ring ? it.val * 2 * Math.PI * (rho + mid(it)) * (it.val > .35 ? .72 : .94) * z - 7 : it.val * L * z - 7, room = ring ? Math.min(w, R * .92 * z) : w, long = it.name ? wide(it.name, size, 700) : 0, pw = it.pct ? wide(it.pct, size, 800) : 0; return { room, long, pw, fits: long && room >= long * .86 && (!ring || w >= 29) }; };
+  let q = `<path d="${area(0, 1)}" fill="#fff" stroke="#8b86ad" stroke-width="1.500" stroke-dasharray="4 4"/>`, top = '', names = '', row = 0;
+  for (const it of [...items].sort((a, b) => a.start - b.start)) {
+    if (it.val < .0005) continue; const a = it.start, b = a + it.val, d = area(a, b), m = (a + b) / 2;
+    q += `<g ${tap && it.key !== undefined ? `class="tap" tabindex="0" role="button" data-tap="${tap}${it.key}" aria-label="${it.name}${it.pct ? ' ' + it.pct : ''}"` : ''} opacity="${it.dim ? .4 : 1}"><path d="${d}" fill="var(--c${it.i})" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>${cvdOn() ? `<path d="${d}" fill="url(#pt${it.i})" pointer-events="none"/>` : ''}</g>`;
+    if (it.on) top += `<path d="${d}" fill="none" stroke="${it.on === 'bad' ? 'var(--bad)' : it.on === 'good' ? 'var(--good)' : 'var(--deep)'}" stroke-width="3.500" stroke-linejoin="round" pointer-events="none"/>`;
+    if (labels < .05) continue;
+    const { room, long, pw, fits } = fitOf(it), [x, y] = pt(m, mid(it));
+    const halo = `stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke"`, put = (t, yy, s, w = 700) => `<text x="${f(x)}" y="${f(yy + s * .35)}" text-anchor="middle" font-size="${f(s)}" font-weight="${w}" fill="#1e1b4b" ${cvdOn() ? halo : ''} pointer-events="none">${t}</text>`;
+    if (fits) { const s = size * Math.min(1, room / long); names += it.pct ? put(it.name, y - 7.5, s) + put(it.pct, y + 8, size, 800) : put(it.name, y, s); }
+    else if (it.pct && room >= pw * .8) names += put(it.pct, y, size * Math.min(1, room / pw), 800);
+    else if (!ring && it.val > .02) { /* 좁은 칸은 이름과 백분율을 띠 아래에 한 줄씩 쓴다 */ const [ux, uy] = pt(m, inn), t = [it.name, it.pct].filter(Boolean).join(' '), left = ux + 5 - wide(t, 12, 800) > box.x, ty = uy + 17 + row++ * 14; names += `<path d="M${f(ux)} ${f(uy)}V${f(ty - 9)}" stroke="#4c4768"/><text x="${f(ux + (left ? 5 : -5))}" y="${f(ty)}" text-anchor="${left ? 'end' : 'start'}" font-size="12" font-weight="800" fill="#1e1b4b">${t}</text>`; }
+  }
+  if (c > .02 && labels >= .05) { let last = 2; [...items].filter(it => { const q = fitOf(it); return it.val >= .0005 && !q.fits && (!it.pct || q.room < q.pw * .8); }).sort((a, b) => b.start - a.start).forEach(it => { const m = it.start + it.val / 2, w = last = Math.min(m, .945, last - .055), [x, y] = pt(w, out + 13); names += `<path d="M${P(m, out)}${[0, .25, .5, .75, 1].map(q => 'L' + P(mix(m, w, q), out + 4)).join('')}" fill="none" stroke="#4c4768"/><text x="${f(x)}" y="${f(y + 4)}" text-anchor="${it.pct ? 'middle' : 'end'}" font-size="11" font-weight="800" fill="#1e1b4b">${it.pct || it.name}</text>`; }); }
+  let s = ''; const N = Math.round(20 * Math.max(1, span) + .001);
+  for (let i = 0; i <= Math.min(N, 20); i++) { const u = i / 20, big = i % 2 === 0, v = i * 5, main = v % 25 === 0; s += `<path d="M${P(u, out)}L${P(u, out + (big ? 7 : 4))}" stroke="#4c4768" stroke-width="${big ? 1.4 : 1}"/>`; const show = v === 0 ? 1 : v === 100 ? 1 - clamp(c * 1.6 - .4) : big ? (main ? 1 : 1 - clamp(c * 2)) : main ? clamp(c * 2 - 1) : 0; if (numbers && show > .03) { const [x, y] = pt(u, out + 14); s += `<text x="${f(x)}" y="${f(y + 4)}" text-anchor="middle" font-size="${box.w < 330 ? 10.5 : 11.5}" font-weight="600" fill="#4c4768" opacity="${f(show)}" style="font-family:var(--n)">${v}</text>`; } }
+  if (c < .1) { const [x, y] = pt(1, out + 14); s += `<text x="${f(x + (box.w < 330 ? 10 : 12))}" y="${f(y + 4)}" font-size="${box.w < 330 ? 9.5 : 11}" font-weight="600" fill="#4c4768" opacity="${f(1 - c * 10)}">(%)</text>`; }
+  return `<g opacity="${f(o)}">${q}<path d="${area(0, 1)}" fill="none" stroke="#4c4768" stroke-width="1.500" pointer-events="none"/>${top}<g opacity="${ticks}">${s}</g><g opacity="${labels}">${names}</g></g>`;
+}
+
+const T = {
+  ko: { title: "띠그래프·원그래프 빌더", band: "띠그래프 보기", pie: "원그래프 보기", both: "나란히 비교", topic: "우리 반이 좋아하는 활동", sport: "운동", read: "독서", music: "음악", other: "기타", count: "학생 수(명)", pct: "백분율", total: "합계", reset: "처음 값", minus: "한 명 줄이기", plus: "한 명 늘리기", sum100: "백분율의 합계가 100%예요.", r100: "소수 첫째 자리에서 반올림했어요. 합계는 100%예요.", rx: "반올림해서 합계가 {s}%로 보여요. 그래프는 실제 비율대로 그렸어요."},
+  'ko-easy': { title: "띠그래프·원그래프 만들기", band: "띠그래프", pie: "원그래프", both: "같이 보기", topic: "우리 반이 좋아하는 활동", sport: "운동", read: "독서", music: "음악", other: "기타", count: "학생 수(명)", pct: "백분율", total: "모두", reset: "처음으로", minus: "한 명 빼기", plus: "한 명 더하기", sum100: "백분율을 모두 더하면 100%예요.", r100: "소수를 가까운 자연수로 나타냈어요. 모두 더하면 100%예요.", rx: "가까운 자연수로 나타내서 모두 {s}%가 되었어요. 그림은 정확해요."},
+  en: { title: "Strip Graph & Pie Chart Builder", band: "Strip graph", pie: "Pie chart", both: "Compare", topic: "Our class’s favorite activities", sport: "Sports", read: "Reading", music: "Music", other: "Other", count: "Students", pct: "Percent", total: "Total", reset: "Reset", minus: "One fewer", plus: "One more", sum100: "The percents add up to 100%.", r100: "Rounded to whole percents. They add up to 100%.", rx: "Because of rounding, the total looks like {s}%. The graph uses the exact values."},
+  zh: { title: "带状图和扇形图制作器", band: "带状图", pie: "扇形图", both: "并排比较", topic: "我们班喜欢的活动", sport: "运动", read: "阅读", music: "音乐", other: "其他", count: "人数（人）", pct: "百分率", total: "合计", reset: "重置", minus: "减少一人", plus: "增加一人", sum100: "百分率的合计是 100%。", r100: "百分率四舍五入到整数，合计是 100%。", rx: "因为四舍五入，合计显示为 {s}%。图按实际比例绘制。"},
+  vi: { title: "Tạo biểu đồ dải và biểu đồ tròn", band: "Biểu đồ dải", pie: "Biểu đồ tròn", both: "So sánh", topic: "Hoạt động lớp em yêu thích", sport: "Thể thao", read: "Đọc sách", music: "Âm nhạc", other: "Khác", count: "Số học sinh", pct: "Phần trăm", total: "Tổng", reset: "Làm lại", minus: "Bớt một người", plus: "Thêm một người", sum100: "Tổng các phần trăm là 100%.", r100: "Đã làm tròn đến số tự nhiên. Tổng là 100%.", rx: "Do làm tròn nên tổng hiện là {s}%. Biểu đồ được vẽ theo giá trị thật."},
+  ja: { title: "帯グラフ・円グラフをつくろう", band: "帯グラフ", pie: "円グラフ", both: "ならべて比べる", topic: "クラスで人気の活動", sport: "運動", read: "読書", music: "音楽", other: "その他", count: "人数（人）", pct: "百分率", total: "合計", reset: "最初の値", minus: "一人へらす", plus: "一人ふやす", sum100: "百分率の合計は100%です。", r100: "小数第一位で四捨五入しました。合計は100%です。", rx: "四捨五入したので合計が {s}% に見えます。グラフは実際の割合でかいています。"},
+  ru: { title: "Строим ленточную и круговую диаграммы", band: "Ленточная", pie: "Круговая", both: "Сравнить", topic: "Любимые занятия нашего класса", sport: "Спорт", read: "Чтение", music: "Музыка", other: "Другое", count: "Ученики", pct: "Проценты", total: "Всего", reset: "Сброс", minus: "На одного меньше", plus: "На одного больше", sum100: "Сумма процентов равна 100%.", r100: "Проценты округлены до целых. Сумма равна 100%.", rx: "Из-за округления сумма выглядит как {s}%. Диаграмма построена точно."},
+  th: { title: "สร้างกราฟแถบและกราฟวงกลม", band: "กราฟแถบ", pie: "กราฟวงกลม", both: "เทียบกัน", topic: "กิจกรรมที่ห้องเราชอบ", sport: "กีฬา", read: "อ่านหนังสือ", music: "ดนตรี", other: "อื่น ๆ", count: "จำนวนคน", pct: "ร้อยละ", total: "รวม", reset: "ค่าเริ่มต้น", minus: "ลดหนึ่งคน", plus: "เพิ่มหนึ่งคน", sum100: "ร้อยละรวมกันได้ 100%", r100: "ปัดเป็นจำนวนเต็มแล้ว รวมกันได้ 100%", rx: "เพราะปัดเศษ ผลรวมจึงเห็นเป็น {s}% แต่กราฟวาดตามค่าจริง"},
+  tl: { title: "Gumawa ng Strip Graph at Pie Chart", band: "Strip graph", pie: "Pie chart", both: "Ihambing", topic: "Mga paboritong gawain ng klase", sport: "Isports", read: "Pagbasa", music: "Musika", other: "Iba pa", count: "Mag-aaral", pct: "Porsiyento", total: "Kabuuan", reset: "I-reset", minus: "Bawasan ng isa", plus: "Dagdagan ng isa", sum100: "100% ang kabuuan ng mga porsiyento.", r100: "Ini-round sa buong bilang. 100% ang kabuuan.", rx: "Dahil sa pag-round, {s}% ang lumalabas na kabuuan. Eksakto ang guhit ng graph."},
+  km: { title: "បង្កើតក្រាហ្វបន្ទះ និងក្រាហ្វរង្វង់", band: "ក្រាហ្វបន្ទះ", pie: "ក្រាហ្វរង្វង់", both: "ប្រៀបធៀប", topic: "សកម្មភាពដែលថ្នាក់យើងចូលចិត្ត", sport: "កីឡា", read: "អានសៀវភៅ", music: "តន្ត្រី", other: "ផ្សេងៗ", count: "ចំនួនសិស្ស", pct: "ភាគរយ", total: "សរុប", reset: "តម្លៃដើម", minus: "បន្ថយម្នាក់", plus: "បន្ថែមម្នាក់", sum100: "ផលបូកភាគរយគឺ 100%។", r100: "បានបង្គត់ជាចំនួនគត់។ ផលបូកគឺ 100%។", rx: "ដោយសារបង្គត់ ផលបូកឃើញ {s}%។ ក្រាហ្វគូរតាមតម្លៃពិត។"},
+  mn: { title: "Туузан ба дугуй диаграмм байгуулъя", band: "Туузан", pie: "Дугуй", both: "Харьцуулах", topic: "Манай ангийн дуртай үйл ажиллагаа", sport: "Спорт", read: "Ном унших", music: "Хөгжим", other: "Бусад", count: "Сурагч", pct: "Хувь", total: "Нийт", reset: "Анхны утга", minus: "Нэгээр хасах", plus: "Нэгээр нэмэх", sum100: "Хувийн нийлбэр 100% байна.", r100: "Хувийг бүхэл тоо болгож тоймлов. Нийлбэр 100%.", rx: "Тоймолсон учраас нийлбэр {s}% харагдана. Диаграммыг жинхэнэ утгаар зурсан."},
+  uz: { title: "Tasma va doiraviy diagramma tuzamiz", band: "Tasma", pie: "Doiraviy", both: "Taqqoslash", topic: "Sinfimiz yoqtirgan mashg'ulotlar", sport: "Sport", read: "Kitob o'qish", music: "Musiqa", other: "Boshqa", count: "O'quvchilar", pct: "Foiz", total: "Jami", reset: "Boshlang'ich", minus: "Bitta kam", plus: "Bitta ko'p", sum100: "Foizlar yig'indisi 100%.", r100: "Foizlar butun songacha yaxlitlandi. Yig'indi 100%.", rx: "Yaxlitlash sababli yig'indi {s}% ko'rinadi. Diagramma aniq qiymatda chizilgan."}
+};
+const tr = (k, v = {}) => T[lang][k].replace(/\{(\w+)\}/g, (_, n) => v[n]).replace(/ ([÷×−=+]) /g, '\u00a0$1\u00a0');
+const swatch = i => `<svg class="sw" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="4" fill="var(--c${i})"/>${cvdOn() ? `<rect width="16" height="16" rx="4" fill="url(#pt${i})"/>` : ''}</svg>`;
+let motion = 0;
+function animate(ms, step, done) { const me = ++motion, t0 = performance.now(); if (calm) { step(1); done?.(); return; } (function go() { if (me !== motion) return; const k = clamp((performance.now() - t0) / ms); step(k * k * (3 - 2 * k)); k < 1 ? requestAnimationFrame(go) : done?.(); })(); }
+/* 글이 칸을 넘으면 그 칸의 글자를 80%까지 줄인다 */
+const tooWide = e => e.scrollWidth > e.clientWidth + 1, tooTall = e => e.scrollHeight > e.clientHeight + 1;
+function fit() { for (const [sel, full] of FIT) document.querySelectorAll(sel).forEach(e => { for (let k = 1; ; k -= .04) { e.style.setProperty('--k', k); if (k <= .8 || !full(e)) break; } }); }
+function start(render) {
+  const setLang = l => { lang = Object.hasOwn(T, l) ? l : 'en'; known.clear(); document.documentElement.lang = lang === 'ko-easy' ? 'ko' : lang; document.title = $('title').textContent = tr('title'); render(); fit(); };
+  addEventListener('message', e => { const m = e.data; if (!m || typeof m !== 'object') return; if (m.type === 'set-lang') setLang(m.lang); if (m.type === 'set-cvd') { document.documentElement.classList.toggle('cvd-mode', !!m.enabled); render(); fit(); } });
+  $('defs').innerHTML = hatch(); setLang('ko');
+  new ResizeObserver(() => { render(); fit(); }).observe($('stage')); document.fonts?.ready.then(() => { known.clear(); render(); fit(); });
+  if (parent !== window) parent.postMessage({ type: 'module-ready' }, '*');
+}
+const FIT = [['h1', e => tooWide(e) || e.offsetHeight > 46 && innerHeight < 500], ['.seg', e => tooWide(e) || [...e.children].some(tooWide)], ['.nm', e => tooWide(e) || tooTall(e)], ['.headrow', tooWide], ['.topic', tooWide], ['.msg', tooTall]];
+const NAMES = ['sport', 'read', 'music', 'other'], FIRST = [8, 6, 4, 2];
+let n = [...FIRST], view = 0, last = 0, k = 0, both = 0, seg = [];
+const total = () => n.reduce((a, b) => a + b), pct = i => Math.floor(n[i] * 100 / total() + .5);
+/* 큰 항목부터, 기타(3)는 맨 뒤 */
+function goal() { let a = 0; const t = total(), at = []; [0, 1, 2].sort((x, y) => n[y] - n[x] || x - y).concat(3).forEach(i => { at[i] = { start: a / t, val: n[i] / t }; a += n[i]; }); return at; }
+function draw() {
+  const r = $('stage').getBoundingClientRect(), w = r.width, h = r.height; if (!w || !h) return; const top = 30, H = h - top - 6, land = w / h > 1.5;
+  const full = { x: 6, y: top, w: w - 12, h: H }, low = land ? { x: 6, y: top, w: w * .42, h: H } : { x: 6, y: top + H * .33, w: w - 12, h: H * .67 }, band = land ? { x: w * .44, y: top, w: w * .55, h: H } : { x: 6, y: top, w: w - 12, h: H * .33 };
+  const box = Object.fromEntries(Object.keys(full).map(q => [q, mix(full[q], low[q], both)])), items = seg.map((q, i) => ({ i, ...q, name: tr(NAMES[i]), pct: n[i] ? pct(i) + '%' : '' }));
+  $('art').setAttribute('viewBox', `0 0 ${w} ${h}`); $('art').innerHTML = graph(items, { k, box, pad: 1, hMax: 100 }) + graph(items, { box: band, pad: 1, o: clamp(both * 2 - 1) });
+}
+function text() {
+  const t = total(), s = n.reduce((a, _, i) => a + pct(i), 0), exact = n.every(x => x * 100 % t === 0);
+  $('topic').textContent = tr('topic'); $('hc').textContent = tr('count'); $('hp').textContent = tr('pct'); $('resetT').textContent = tr('reset'); $('sumT').textContent = tr('total'); $('sumN').textContent = t; $('sumP').textContent = s + '%'; $('sumP').classList.toggle('off', s !== 100);
+  document.querySelectorAll('[data-view]').forEach((b, i) => { b.textContent = tr(['band', 'pie', 'both'][i]); b.setAttribute('aria-pressed', i === view); });
+  NAMES.forEach((q, i) => { const e = $('r' + i); e.classList.toggle('on', i === last); e.querySelector('.nm').innerHTML = swatch(i) + `<span>${tr(q)}</span>`; e.querySelector('output').textContent = n[i]; e.querySelector('.pc').textContent = pct(i) + '%'; const [a, b] = e.querySelectorAll('button'); a.disabled = !n[i] || t === 1; b.disabled = n[i] >= 30; a.setAttribute('aria-label', tr(q) + ': ' + tr('minus')); b.setAttribute('aria-label', tr(q) + ': ' + tr('plus')); });
+  const own = n[last] * 100 % t === 0; $('msg').innerHTML = `<b>${tr(NAMES[last])}: ${n[last]} ÷ ${t} × 100 ${own ? '=' : '≈'} ${pct(last)}(%)</b><span>${exact ? tr('sum100') : s === 100 ? tr('r100') : tr('rx', { s })}</span>`; $('art').setAttribute('aria-label', NAMES.map((q, i) => tr(q) + ' ' + pct(i) + '%').join(', '));
+}
+const render = () => { text(); draw(); };
+function move(ms = 420) { const a = seg.map(q => ({ ...q })), b = goal(), k0 = k, b0 = both, k1 = view ? 1 : 0, b1 = view === 2 ? 1 : 0; text(); fit(); animate(ms, e => { seg = b.map((q, i) => ({ start: mix(a[i].start, q.start, e), val: mix(a[i].val, q.val, e) })); k = mix(k0, k1, e); both = mix(b0, b1, e); draw(); }); }
+$('rows').innerHTML = NAMES.map((_, i) => `<div class="r" id="r${i}"><span class="nm"></span><div class="st"><button type="button">−</button><output></output><button type="button">+</button></div><b class="pc"></b></div>`).join('');
+NAMES.forEach((_, i) => $('r' + i).querySelectorAll('button').forEach((b, q) => b.onclick = () => { n[i] = Math.min(30, Math.max(0, n[i] + (q ? 1 : -1))); if (!total()) n[i] = 1; last = i; move(); }));
+document.querySelectorAll('[data-view]').forEach((b, i) => b.onclick = () => { const curl = (view > 0) !== (i > 0); view = i; move(curl ? 1500 : 700); });
+$('reset').onclick = () => { n = [...FIRST]; last = 0; move(); };
+seg = goal(); start(render);
+</script>
+</body>
+</html>

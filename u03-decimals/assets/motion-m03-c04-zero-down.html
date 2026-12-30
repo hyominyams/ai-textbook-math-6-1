@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>소수의 나눗셈</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Thai:wght@500;700;800&family=Noto+Sans+Khmer:wght@500;700;800&display=swap">
+<style>
+:root { --amb: #B45309; --amb-deep: #92400E; --amb-pastel: #FEF3C7; --amb-soft: #FFFBEB; --navy: #2B4C7E; --ink: #2a2230; --line: #f3ddb0;
+  --num: #B45309; --p10: #2B4C7E; --p1: #D97706; --p01: #0F8A7E; --p001: #7C4DDB; --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; --disp: "NanumSquareRound", var(--font); --n: "Outfit", "NanumSquareRound", "Segoe UI", sans-serif; }
+/* 색약 모드: Okabe-Ito */
+.cvd-mode { --num: #C44B00; --p10: #0072B2; --p1: #E69F00; --p01: #007A59; --p001: #B8558F; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: clamp(10px, min(2.96vw, 4.21vh), 27px); }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+body { font-family: var(--font); color: var(--ink); background: #FFFDF9; word-break: keep-all; user-select: none; display: flex; flex-direction: column; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: .18rem solid var(--navy); outline-offset: .1rem; }
+.i { width: 1.15em; height: 1.15em; flex: none; }
+.bar { flex: none; padding: .42rem .6rem .1rem; background: var(--amb-soft); border-bottom: 1px solid var(--line); }
+.row { display: flex; gap: .35rem; align-items: center; }
+.row button { height: 1.95rem; padding: 0 .62rem; border-radius: .55rem; border: 1px solid #e6c07a; background: #fff; color: var(--amb-deep); font-size: calc(.84rem * var(--k, 1)); font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; }
+.row button:hover { background: var(--amb-pastel); }
+.row #play { background: var(--amb); border-color: var(--amb); color: #fff; min-width: 9.2rem; }
+.row #play:hover { background: #92400E; }
+.tabs { display: flex; gap: .3rem; margin-inline: auto; }
+.tabs button[aria-current=step] { background: var(--amb-deep); border-color: var(--amb-deep); color: #fff; }
+.track { position: relative; height: 1.15rem; display: flex; align-items: center; }
+.track input { -webkit-appearance: none; appearance: none; width: 100%; height: .42rem; border-radius: 1rem; cursor: pointer; background: linear-gradient(90deg, var(--amb) var(--v, 0%), #f5dfae var(--v, 0%)); }
+.track input::-webkit-slider-thumb { -webkit-appearance: none; width: .95rem; height: .95rem; border-radius: 50%; background: #fff; border: .2rem solid var(--amb); }
+.track input::-moz-range-thumb { width: .6rem; height: .6rem; border-radius: 50%; background: #fff; border: .2rem solid var(--amb); }
+.track i { position: absolute; width: .16rem; height: .42rem; background: #fff; pointer-events: none; }
+.stage { position: relative; flex: 1; min-height: 0; background-color: #FFFDF9; background-image: linear-gradient(#f7ece0 1px, transparent 1px), linear-gradient(90deg, #f7ece0 1px, transparent 1px); background-size: 1.5rem 1.5rem; background-position: center; }
+.stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+svg text { font-family: var(--font); }
+.cap { flex: none; height: 3.7rem; padding: 0 .9rem; background: #fff; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: center; text-align: center; font-size: calc(1.04rem * var(--k, 1)); font-weight: 700; line-height: 1.5; text-wrap: balance; }
+.fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font: 700 .86em/1.12 var(--n); margin: 0 .12em; color: var(--amb-deep); }
+.fr b { font-weight: 700; padding: 0 .2em; } .fr b + b { border-top: .11em solid; }
+.eq { font-family: var(--n); color: var(--amb-deep); white-space: nowrap; }
+.poster { position: absolute; inset: 0; width: 100%; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7rem; background: none; color: var(--amb-deep); }
+/* 재생 전에는 장면을 숨겨 질문과 겹치지 않게 한다 */
+.stage:has(> .poster:not([hidden])) > :is(svg, canvas) { visibility: hidden; }
+.poster[hidden] { display: none; }
+.poster strong { font: 800 1.55rem/1.7 var(--disp); padding: 0 1rem; }
+.poster .go { width: 3.7rem; height: 3.7rem; border-radius: 50%; background: var(--amb); color: #fff; display: grid; place-items: center; box-shadow: 0 .4rem 1.2rem rgba(146, 64, 14, .3); }
+.poster .go svg { width: 1.7rem; height: 1.7rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-aspect-ratio: 11/10) { html { font-size: clamp(9.5px, min(3.3vw, 3.3vh), 26px); } .cap { height: 4.6rem; } }
+@media (max-width: 430px) { .row { gap: .25rem; } .row button { padding: 0 .45rem; font-size: calc(.98rem * var(--k, 1)); } .row #play { min-width: 8.6rem; } #again span { display: none; } }
+/* 한국어 밖의 언어: 낱말 단위 줄바꿈을 풀고 태국어·크메르어는 글꼴과 줄 간격을 넉넉하게 */
+html:not(:lang(ko)) body { word-break: normal; }
+:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", Pretendard, sans-serif; --disp: var(--font); }
+:lang(km) { --font: "Noto Sans Khmer", "Khmer UI", "Leelawadee UI", Pretendard, sans-serif; --disp: var(--font); }
+:lang(th) .cap p { line-height: 1.55; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.200v13.600a1 1 0 0 0 1.500.9l11-6.800a1 1 0 0 0 0-1.800l-11-6.800A1 1 0 0 0 8 5.200Z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.500" width="4.500" height="15" rx="1.500" fill="currentColor"/><rect x="13.500" y="4.500" width="4.500" height="15" rx="1.500" fill="currentColor"/></symbol>
+  <symbol id="i-again" viewBox="0 0 24 24"><path d="M5 12a7.500 7.500 0 1 0 2.400-5.500M7 2.800v4.200h4.200" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<div class="bar">
+  <div class="row">
+    <button type="button" id="play"><svg class="i" aria-hidden="true"><use id="playI" href="#i-play"></use></svg><span id="playT"></span></button>
+    <div class="tabs"><button type="button"></button><button type="button"></button><button type="button"></button></div>
+    <button type="button" id="again"><svg class="i" aria-hidden="true"><use href="#i-again"></use></svg><span id="againT"></span></button>
+  </div>
+  <div class="track"><input type="range" id="seek" min="0" step="any" value="0"><i></i><i></i></div>
+</div>
+<div class="stage" id="stage">
+  <svg id="scene" role="img"></svg>
+  <button type="button" class="poster" id="poster"><strong id="ask"></strong><span class="go"><svg aria-hidden="true"><use href="#i-play"></use></svg></span></button>
+</div>
+<div class="cap" id="cap" aria-live="polite"><p></p></div>
+<script>
+const DUR = [10, 10.5, 15.5], CUE = [[0, 3.1, 6.9], [0, 3.2, 6.8], [0, 3.2, 4.9, 6.3, 11.4]];
+const UI = { play: '자동 설명 보기', pause: '일시정지', again: '다시 보기', seek: '재생 위치', step: ['1단계', '2단계', '3단계'] };
+const EN = { play: 'Play all', pause: 'Pause', again: 'Replay', seek: 'Playback position', step: ['Step 1', 'Step 2', 'Step 3'] };
+const T = {
+  ko: { ...UI, title: '나누어떨어지지 않으면 어떻게 할까?', ask: '<2.5 ÷ 2>처럼 나누어떨어지지 않으면|어떻게 계산할까요?', piece: ['0.1 1개', '0.01 10개'], few: '3묶음에 1개씩도 안 돼요', all: '0.01이 모두 24개',
+    cap: [['<2.5 ÷ 2>를 세로로 계산해요. 1이 2개니까 한 묶음에 1개씩 주어요.', '몫에 소수점을 찍고, 0.1 5개를 2개씩 나누어 주어요.', '0.1이 1개 남았어요. 남은 것은 어떻게 나눌까요?'],
+      ['2.5는 2.50과 같아요. 소수점 아래 끝에 0이 있다고 생각하고 내려 써요.', '남은 0.1 1개는 0.01 10개와 같아요. 이제 5개씩 나눌 수 있어요!', '나머지가 0이 되었어요. <2.5 ÷ 2 = 1.25>예요.'],
+      ['이번에는 <6.24 ÷ 3>이에요. 6 ÷ 3 = 2, 한 묶음에 1이 2개씩이에요.', '0.1은 2개뿐이에요. 3묶음에 1개씩도 줄 수 없어요.', '그래서 몫의 소수 첫째 자리에 0을 써요. 이 0이 자리를 지켜요.', '0.1 2개를 0.01 20개로 바꾸면 0.01은 모두 24개. 8개씩 나누어요.', '<6.24 ÷ 3 = 2.08>이에요. 0을 빠뜨리면 2.8이 되니 조심해요!']] },
+  'ko-easy': { ...UI, play: '설명 보기', pause: '잠깐 멈춤', title: '나누고 남으면 어떻게 할까?', ask: '<2.5 ÷ 2>를 계산해요.|남은 수는 어떻게 할까요?', piece: ['0.1 1개', '0.01 10개'], few: '3묶음에 못 나눠요', all: '0.01이 모두 24개',
+    cap: [['<2.5 ÷ 2>를 세로로 계산해요. 1을 한 개씩 줘요.', '몫에 점(.)을 찍어요. 0.1을 2개씩 줘요.', '0.1이 1개 남았어요. 어떻게 할까요?'],
+      ['2.5는 2.50과 같아요. 0을 아래로 내려 써요.', '0.1 1개는 0.01 10개와 같아요. 5개씩 나눠요.', '남은 것이 없어요. 답은 1.25예요.'],
+      ['이번에는 <6.24 ÷ 3>이에요. 1을 2개씩 줘요.', '0.1은 2개예요. 3묶음에 나눌 수 없어요.', '그래서 몫에 0을 써요. 꼭 써야 해요!', '0.1 2개를 0.01 20개로 바꿔요. 모두 24개예요. 8개씩 나눠요.', '답은 2.08이에요. 0을 안 쓰면 틀려요!']] },
+  en: { ...EN, title: 'What if it does not divide evenly?', ask: 'What do we do when|<2.5 ÷ 2> leaves something over?', piece: ['1 tenth', '10 hundredths'], few: 'Not enough for 3 groups', all: '24 hundredths in all',
+    cap: [['Let us divide <2.5 ÷ 2>. There are 2 ones, so each group gets 1.', 'Write the decimal point, then give each group 2 of the 5 tenths.', '1 tenth is left over. How can we share it?'],
+      ['2.5 is the same as 2.50, so bring down a 0.', 'The 1 tenth left is the same as 10 hundredths. Each group gets 5!', 'Nothing is left. <2.5 ÷ 2 = 1.25>.'],
+      ['Now try <6.24 ÷ 3>. 6 ÷ 3 = 2, so each group gets 2 ones.', 'There are only 2 tenths. That is not enough for 3 groups.', 'So write 0 in the tenths place. This 0 keeps the place.', 'Trade 2 tenths for 20 hundredths. Now there are 24. Each group gets 8.', '<6.24 ÷ 3 = 2.08>. Without the 0 it would be 2.8, which is wrong!']] },
+  zh: { play: "自动讲解", pause: "暂停", again: "重看", seek: "播放位置", step: ["第1步","第2步","第3步"], title: "除不尽时怎么办？", ask: "像 <2.5 ÷ 2> 这样除不尽时，|该怎么算呢？", piece: ["1 个 0.1","10 个 0.01"], few: "不够 3 份各分 1 个", all: "共 24 个 0.01", cap: [["用竖式算 <2.5 ÷ 2>。1 有 2 个，每份分 1 个。","在商里点上小数点，把 5 个 0.1 每份分 2 个。","剩下 1 个 0.1。剩下的怎么分呢？"],["2.5 和 2.50 相等。想成小数末尾有 0，把 0 落下来。","剩下的 1 个 0.1 等于 10 个 0.01。现在每份能分 5 个！","余数是 0 了。<2.5 ÷ 2 = 1.25>。"],["这次算 <6.24 ÷ 3>。6 ÷ 3 = 2，每份分 2 个 1。","0.1 只有 2 个。3 份各分 1 个都不够。","所以商的十分位写 0。这个 0 用来占位。","把 2 个 0.1 换成 20 个 0.01，一共 24 个。每份 8 个。","<6.24 ÷ 3 = 2.08>。漏写 0 就成了 2.8，要小心！"]]},
+  vi: { play: "Xem giải thích", pause: "Tạm dừng", again: "Xem lại", seek: "Vị trí phát", step: ["Bước 1","Bước 2","Bước 3"], title: "Khi chia còn dư thì làm thế nào?", ask: "Khi <2.5 ÷ 2> chia còn dư,|ta tính thế nào?", piece: ["1 phần 0.1","10 phần 0.01"], few: "Không đủ chia 3 nhóm", all: "Tất cả 24 phần 0.01", cap: [["Đặt tính <2.5 ÷ 2>. Có 2 đơn vị nên mỗi nhóm được 1.","Đặt dấu thập phân ở thương, rồi chia 5 phần 0.1, mỗi nhóm 2 phần.","Còn dư 1 phần 0.1. Chia phần dư này thế nào?"],["2.5 bằng 2.50. Coi như có số 0 ở cuối và hạ 0 xuống.","1 phần 0.1 còn lại bằng 10 phần 0.01. Mỗi nhóm được 5 phần!","Không còn dư nữa. <2.5 ÷ 2 = 1.25>."],["Bây giờ là <6.24 ÷ 3>. 6 ÷ 3 = 2, mỗi nhóm được 2 đơn vị.","Chỉ có 2 phần 0.1. Không đủ chia cho 3 nhóm.","Vì vậy viết 0 ở hàng phần mười của thương để giữ chỗ.","Đổi 2 phần 0.1 thành 20 phần 0.01, có tất cả 24 phần. Mỗi nhóm 8 phần.","<6.24 ÷ 3 = 2.08>. Nếu quên số 0 sẽ thành 2.8, hãy cẩn thận!"]]},
+  ja: { play: "説明を見る", pause: "一時停止", again: "もう一度", seek: "再生位置", step: ["ステップ1","ステップ2","ステップ3"], title: "わり切れないときはどうする？", ask: "<2.5 ÷ 2> のようにわり切れないとき、|どう計算するかな？", piece: ["0.1が1個","0.01が10個"], few: "3つに1個ずつ分けられない", all: "0.01が全部で24個", cap: [["<2.5 ÷ 2> を筆算します。1が2個なので、1つ分に1個ずつ分けます。","商に小数点を打ち、0.1を5個から2個ずつ分けます。","0.1が1個残りました。残りはどう分けますか。"],["2.5は2.50と同じです。小数の終わりに0があると考えて下ろします。","残った0.1の1個は、0.01の10個と同じ。5個ずつ分けられます！","残りが0になりました。<2.5 ÷ 2 = 1.25> です。"],["次は <6.24 ÷ 3> です。6 ÷ 3 = 2 で、1つ分に1が2個ずつです。","0.1は2個だけ。3つに1個ずつ分けることができません。","だから商の小数第一位に0を書きます。この0が位を守ります。","0.1の2個を0.01の20個にかえると、全部で24個。8個ずつ分けます。","<6.24 ÷ 3 = 2.08> です。0を忘れると2.8になるので注意！"]]},
+  ru: { play: "Смотреть", pause: "Пауза", again: "Ещё раз", seek: "Место в ролике", step: ["Шаг 1","Шаг 2","Шаг 3"], title: "Что делать, если есть остаток?", ask: "Как считать, если в <2.5 ÷ 2>|получается остаток?", piece: ["1 десятая","10 сотых"], few: "Не хватает на 3 группы", all: "Всего 24 сотых", cap: [["Делим <2.5 ÷ 2> столбиком. Единиц 2, каждой группе по 1.","Ставим точку в частном и раздаём 5 десятых — по 2 в группу.","Осталась 1 десятая. Как её разделить?"],["2.5 — это то же, что 2.50. Представим 0 в конце и снесём его.","Оставшаяся 1 десятая — это 10 сотых. Теперь можно дать по 5!","Остатка больше нет. <2.5 ÷ 2 = 1.25>."],["Теперь <6.24 ÷ 3>. 6 ÷ 3 = 2, каждой группе по 2 единицы.","Десятых всего 2. На 3 группы не хватает.","Поэтому в разряде десятых пишем 0. Он держит место.","Меняем 2 десятых на 20 сотых. Всего 24 сотых — по 8 в группу.","<6.24 ÷ 3 = 2.08>. Без нуля вышло бы 2.8 — это ошибка!"]]},
+  th: { play: "ดูคำอธิบาย", pause: "หยุดชั่วคราว", again: "ดูอีกครั้ง", seek: "ตำแหน่งการเล่น", step: ["ขั้นที่ 1","ขั้นที่ 2","ขั้นที่ 3"], title: "ถ้าหารไม่ลงตัวจะทำอย่างไร?", ask: "ถ้า <2.5 ÷ 2> หารแล้วเหลือเศษ|จะคำนวณอย่างไร?", piece: ["0.1 หนึ่งอัน","0.01 สิบอัน"], few: "ไม่พอแบ่งให้ 3 กลุ่ม", all: "0.01 รวม 24 อัน", cap: [["หารยาว <2.5 ÷ 2> มี 1 อยู่ 2 อัน ให้กลุ่มละ 1 อัน","ใส่จุดทศนิยมที่ผลหาร แล้วแบ่ง 0.1 จาก 5 อัน กลุ่มละ 2 อัน","เหลือ 0.1 อยู่ 1 อัน จะแบ่งส่วนที่เหลืออย่างไร?"],["2.5 เท่ากับ 2.50 คิดว่ามี 0 ต่อท้าย แล้วดึง 0 ลงมา","0.1 ที่เหลือ 1 อัน เท่ากับ 0.01 สิบอัน แบ่งได้กลุ่มละ 5 อัน!","ไม่เหลือเศษแล้ว <2.5 ÷ 2 = 1.25>"],["คราวนี้ <6.24 ÷ 3> 6 ÷ 3 = 2 ได้ 1 กลุ่มละ 2 อัน","0.1 มีแค่ 2 อัน แบ่งให้ 3 กลุ่ม กลุ่มละ 1 อันก็ไม่พอ","จึงเขียน 0 ที่ทศนิยมตำแหน่งแรกของผลหาร เพื่อรักษาตำแหน่ง","แลก 0.1 สองอันเป็น 0.01 ยี่สิบอัน รวมเป็น 24 อัน แบ่งกลุ่มละ 8 อัน","<6.24 ÷ 3 = 2.08> ถ้าลืม 0 จะกลายเป็น 2.8 ระวังนะ!"]]},
+  tl: { play: "Panoorin", pause: "I-pause", again: "Ulitin", seek: "Posisyon ng video", step: ["Hakbang 1","Hakbang 2","Hakbang 3"], title: "Paano kung may natira sa paghahati?", ask: "Paano kung may natira|sa <2.5 ÷ 2>?", piece: ["1 na 0.1","10 na 0.01"], few: "Kulang para sa 3 grupo", all: "24 na 0.01 lahat", cap: [["Hatiin ang <2.5 ÷ 2>. May 2 isa, kaya tig-1 ang bawat grupo.","Ilagay ang decimal point sa quotient. Hatiin ang 5 na 0.1, tig-2 bawat grupo.","May natirang 1 na 0.1. Paano ito hahatiin?"],["Pareho ang 2.5 at 2.50. Isiping may 0 sa dulo at ibaba ito.","Ang natirang 1 na 0.1 ay katumbas ng 10 na 0.01. Tig-5 na ang bawat grupo!","Wala nang natira. <2.5 ÷ 2 = 1.25>."],["Ngayon naman, <6.24 ÷ 3>. 6 ÷ 3 = 2, kaya tig-2 isa ang bawat grupo.","2 lang ang 0.1. Hindi kasya sa 3 grupo.","Kaya isulat ang 0 sa tenths place. Binabantayan nito ang puwesto.","Palitan ang 2 na 0.1 ng 20 na 0.01. 24 na lahat, tig-8 bawat grupo.","<6.24 ÷ 3 = 2.08>. Kung wala ang 0, magiging 2.8 at mali iyon!"]]},
+  km: { play: "មើលការពន្យល់", pause: "ផ្អាក", again: "មើលម្តងទៀត", seek: "ទីតាំងចាក់", step: ["ជំហាន 1","ជំហាន 2","ជំហាន 3"], title: "បើចែកមិនដាច់ តើធ្វើដូចម្តេច?", ask: "បើ <2.5 ÷ 2> ចែកមិនដាច់|តើគណនាដូចម្តេច?", piece: ["0.1 ចំនួន 1","0.01 ចំនួន 10"], few: "មិនគ្រប់ចែក 3 ក្រុម", all: "0.01 សរុប 24", cap: [["ចែកបញ្ឈរ <2.5 ÷ 2>។ មាន 1 ចំនួន 2 ឲ្យមួយក្រុម 1។","ដាក់ក្បៀសក្នុងផលចែក រួចចែក 0.1 ចំនួន 5 ឲ្យមួយក្រុម 2។","សល់ 0.1 ចំនួន 1។ តើចែកអ្វីដែលសល់ដូចម្តេច?"],["2.5 ស្មើ 2.50។ គិតថាមាន 0 នៅចុង ហើយទម្លាក់ 0 ចុះ។","0.1 ដែលសល់ ស្មើនឹង 0.01 ចំនួន 10។ ឥឡូវចែកបានមួយក្រុម 5!","លែងសល់ហើយ។ <2.5 ÷ 2 = 1.25>។"],["ម្តងនេះ <6.24 ÷ 3>។ 6 ÷ 3 = 2 មួយក្រុមបាន 1 ចំនួន 2។","0.1 មានតែ 2 ទេ។ ចែកឲ្យ 3 ក្រុមមិនគ្រប់។","ដូច្នេះសរសេរ 0 នៅខ្ទង់ភាគដប់នៃផលចែក ដើម្បីរក្សាខ្ទង់។","ប្តូរ 0.1 ចំនួន 2 ជា 0.01 ចំនួន 20 សរុប 24។ ចែកមួយក្រុម 8។","<6.24 ÷ 3 = 2.08>។ បើភ្លេច 0 នឹងទៅជា 2.8 ប្រយ័ត្ន!"]]},
+  mn: { play: "Тайлбар үзэх", pause: "Түр зогсоох", again: "Дахин үзэх", seek: "Тоглуулах байрлал", step: ["1-р алхам","2-р алхам","3-р алхам"], title: "Хуваахад үлдэгдэл гарвал яах вэ?", ask: "<2.5 ÷ 2> шиг үлдэгдэл гарвал|яаж бодох вэ?", piece: ["1 ширхэг 0.1","10 ширхэг 0.01"], few: "3 бүлэгт хүрэлцэхгүй", all: "Нийт 24 ширхэг 0.01", cap: [["<2.5 ÷ 2>-ыг баганаар хуваая. 2 нэгжийг бүлэг бүрд 1-ээр өгнө.","Ногдворт цэг тавиад, 5 ширхэг 0.1-ийг бүлэг бүрд 2-оор өгнө.","1 ширхэг 0.1 үлдлээ. Үүнийг яаж хуваах вэ?"],["2.5 ба 2.50 тэнцүү. Төгсгөлд нь 0 байна гэж үзээд буулгана.","Үлдсэн 1 ширхэг 0.1 нь 10 ширхэг 0.01-тэй тэнцүү. Одоо 5-аар хуваана!","Үлдэгдэл 0 боллоо. <2.5 ÷ 2 = 1.25>."],["Одоо <6.24 ÷ 3>. 6 ÷ 3 = 2, бүлэг бүрд 2 нэгж.","0.1 ердөө 2 ширхэг. 3 бүлэгт хүрэлцэхгүй.","Тиймээс ногдворын аравны орон дээр 0 бичнэ. Энэ 0 орныг хадгална.","2 ширхэг 0.1-ийг 20 ширхэг 0.01 болговол нийт 24. Бүлэг бүрд 8.","<6.24 ÷ 3 = 2.08>. 0-ийг орхивол 2.8 болно, болгоомжтой!"]]},
+  uz: { play: "Izohni ko'rish", pause: "To'xtatish", again: "Qayta ko'rish", seek: "Ijro joyi", step: ["1-qadam","2-qadam","3-qadam"], title: "Qoldiq qolsa, nima qilamiz?", ask: "<2.5 ÷ 2> da qoldiq qolsa,|qanday hisoblaymiz?", piece: ["1 ta 0.1","10 ta 0.01"], few: "3 guruhga yetmaydi", all: "Jami 24 ta 0.01", cap: [["<2.5 ÷ 2> ni ustun usulida bo'lamiz. 2 ta birlik bor, har guruhga 1 tadan.","Bo'linmaga nuqta qo'yib, 5 ta 0.1 ni 2 tadan bo'lamiz.","1 ta 0.1 qoldi. Uni qanday bo'lamiz?"],["2.5 va 2.50 teng. Oxirida 0 bor deb, uni pastga tushiramiz.","Qolgan 1 ta 0.1 — bu 10 ta 0.01. Endi 5 tadan bo'lish mumkin!","Qoldiq qolmadi. <2.5 ÷ 2 = 1.25>."],["Endi <6.24 ÷ 3>. 6 ÷ 3 = 2, har guruhga 2 ta birlik.","0.1 faqat 2 ta. 3 ta guruhga yetmaydi.","Shuning uchun o'ndan birlar xonasiga 0 yozamiz. U xonani saqlaydi.","2 ta 0.1 ni 20 ta 0.01 ga almashtiramiz, jami 24 ta. Har guruhga 8 tadan.","<6.24 ÷ 3 = 2.08>. 0 tushib qolsa, 2.8 bo'lib qoladi, ehtiyot bo'ling!"]]}
+};
+const DEFS = '';
+const CX = [104, 142, 180], RY = [22, 55, 84, 113, 142, 171, 200, 230], S = 24, HOT = 'var(--num)';
+/* 세로셈 조각들: c = 칸, r = 줄, a = 나타나는 때 */
+const at = (s, c, r, ch, a, color) => g(CX[c], RY[r], num(ch, S, color), 1, pop(s, a));
+const point = (r, o, color = 'var(--ink)') => g((CX[0] + CX[1]) / 2, RY[r] + S * .3, `<circle r="2.600" fill="${color}"/>`, o);
+const rule = (r, c0, c1, k) => k ? `<path d="M${CX[c0] - 14} ${RY[r] + 14.5}H${f(mix(CX[c0] - 14, CX[c1] + 14, k))}" stroke="var(--ink)" stroke-width="1.800" stroke-linecap="round"/>` : '';
+const drop = (s, c, r, ch, a, color) => { const k = p(s, a, a + .9); return s < a ? '' : g(CX[c], mix(RY[1], RY[r], k), num(ch, S, color)) + (r > 2 ? g(CX[c] + 13, 0, `<path d="M0 ${RY[1] + 8}V${f(mix(RY[1] + 9, RY[r] - 4, k))}M-3.500 ${f(mix(RY[1] + 9, RY[r] - 4, k) - 5)}l3.500 5 3.500-5" fill="none" stroke="${HOT}" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"/>`, 1 - p(s, a + 1.8, a + 2.4)) : ''); };
+const frame = (d, digits) => g(56, RY[1], num(d, S)) + `<path d="M76 ${RY[1] + 15}Q88 ${RY[1]} 78 ${RY[1] - 16}H${CX[2] + 18}" fill="none" stroke="var(--ink)" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>` + digits.map((n, i) => g(CX[i], RY[1], num(n, S))).join('') + point(1, 1);
+const ring = (c0, c1, r, o) => `<rect x="${CX[c0] - 15}" y="${RY[r] - 15}" width="${CX[c1] - CX[c0] + 30}" height="30" rx="9" fill="#FEF3C7" stroke="${HOT}" stroke-width="2" opacity="${f(o)}"/>`;
+/* 수 모형: 1은 60×60, 0.1은 그 1/10, 0.01은 다시 그 1/10 */
+const U = 60, V = 6;
+const cells = (w, h, nx, ny, c) => { let q = `<rect width="${w}" height="${h}" fill="${c}"/>`, d = ''; for (let i = 1; i < nx; i++) d += `M${(w / nx * i).toFixed(2)} 0V${h}`; for (let i = 1; i < ny; i++) d += `M0 ${(h / ny * i).toFixed(2)}H${w}`; return q + `<path d="${d}" stroke="#fff" stroke-width=".7" opacity=".85"/><rect width="${w}" height="${h}" fill="none" stroke="#3b2a12" stroke-opacity=".55" stroke-width=".9"/>`; };
+const one = cells(U, U, 10, 10, 'var(--p1)'), ten = k => cells(V * k, U * k, 1, 10, 'var(--p01)'), hun = k => cells(V * k, V * k, 1, 1, 'var(--p001)');
+const go = (s, a, from, to, inner, d = .8) => { const k = p(s, a, a + d); return g(mix(from[0], to[0], k), mix(from[1], to[1], k), inner); };
+const tray = (x, w) => `<rect x="${x - w / 2}" y="128" width="${w}" height="104" rx="10" fill="#fff8e6" stroke="#d9b36a" stroke-width="1.600"/>`;
+const side = b => b.wide ? [264, 0] : [35, 262], left = b => b.wide ? [6, 6] : [40, 4];
+const under = (x, a, b, s, t0) => g(x, 250, num(a, 20, HOT), 1 - p(s, t0, t0 + .3)) + g(x, 250, num(b, 20, HOT), p(s, t0, t0 + .3));
+const TWO = [70, 204];
+const first = s => at(s, 0, 0, 1, 1.2, HOT) + at(s, 0, 2, 2, 1.9) + rule(2, 0, 0, p(s, 2.4, 2.8)) + drop(s, 1, 3, 5, 3.2) + point(0, p(s, 3.4, 3.8), HOT) + at(s, 1, 0, 2, 4.7, HOT) + at(s, 1, 4, 4, 5.5) + rule(4, 1, 1, p(s, 6, 6.4)) + at(s, 1, 5, 1, 6.7);
+const SCENE = [
+  (s, b) => {
+    const [x, y] = left(b), [bx, by] = side(b); let q = tray(TWO[0], 126) + tray(TWO[1], 126);
+    TWO.forEach((c, i) => { q += go(s, 1.2 + i * .4, [14 + i * 68, 24], [c - 56, 150], one); });
+    for (let i = 0; i < 5; i++) { const from = [160 + i * 14, 24]; q += i < 4 ? go(s, 4.4 + i * .3, from, [TWO[i % 2] + 14 + (i > 1 ? 11 : 0), 150], ten(1)) : g(...from, ten(1)); }
+    q += s > 6.7 ? `<circle cx="219" cy="54" r="${f(38 + Math.sin(s * 5) * 1.5)}" fill="none" stroke="${HOT}" stroke-width="2.200" stroke-dasharray="6 5" opacity="${f(p(s, 6.7, 7.1))}"/>` + g(219, 106, label(T[lang].piece[0], 14, 'var(--p01)', 'middle', 700, 96), p(s, 6.9, 7.3)) : '';
+    q += TWO.map(c => s > 2.6 ? under(c, '1', '1.2', s, 5.9) : '').join('');
+    return g(x, y, (s > 6.8 ? ring(1, 1, 5, p(s, 6.8, 7.2)) : '') + frame(2, [2, 5]) + first(s), p(s, 0, .4)) + g(bx, by, q, p(s, 0, .4));
+  },
+  (s, b) => {
+    const [x, y] = left(b), [bx, by] = side(b), z = p(s, .8, 1.2); let q = tray(TWO[0], 126) + tray(TWO[1], 126);
+    TWO.forEach((c, i) => { q += g(c - 56, 150, one) + g(c + 14, 150, ten(1)) + g(c + 25, 150, ten(1)); });
+    const part = p(s, 3.4, 4.2);
+    if (s < 3.4) q += g(mix(216, 132, p(s, .6, 1.4)), mix(24, 24, 1), ten(1));
+    else for (let i = 0; i < 10; i++) { const from = [mix(132, 40 + i * 20, part), mix(24 + i * V, 50, part)], to = [TWO[i % 2] + 41, 150 + (i >> 1) * 11]; q += go(s, 4.5 + i * .16, from, to, hun(1), .7); }
+    q += g(135, 104, label(T[lang].piece[0] + ' = ' + T[lang].piece[1], 14, 'var(--ink)', 'middle', 700, 262), p(s, 3.4, 3.9)) + TWO.map(c => under(c, '1.2', '1.25', s, 6.3)).join('');
+    const end = p(s, 7.2, 7.7);
+    return g(x, y, (end ? ring(0, 2, 0, end) : '') + frame(2, [2, 5]) + first(99) + g(CX[2], RY[1], num(0, S, HOT), z) + drop(s, 2, 5, 0, 1.8, HOT) + at(s, 2, 0, 5, 4.6, HOT) + at(s, 1, 6, 1, 5.4) + at(s, 2, 6, 0, 5.4) + rule(6, 1, 2, p(s, 5.9, 6.3)) + at(s, 2, 7, 0, 6.5)) + g(bx, by, q);
+  },
+  (s, b) => {
+    const [x, y] = left(b), [bx, by] = side(b), THREE = [45, 135, 225], K = 1.15, zero = p(s, 4.9, 5.3), e = p(s, 11.6, 12.1);
+    let q = THREE.map(c => tray(c, 84)).join(''), part = p(s, 6.4, 7.3);
+    if (s < 6.4) q += [0, 1].map(i => g(90 + i * 22 + Math.sin(s * 22) * 2.500 * beat(s, 3.4, 4.4), 20, ten(K))).join('');
+    for (let i = 0; i < 24; i++) {
+      const slot = [84 + i % 8 * 13, 36 + (i >> 3) * 15], h = V * K, from = i < 20 ? [90 + (i > 9 ? 22 : 0), 20 + i % 10 * h] : [150 + i % 2 * 13, 40 + (i - 20 >> 1) * 13];
+      if (i < 20 && s < 6.4) continue;
+      const pos = [mix(from[0], slot[0], part), mix(from[1], slot[1], part)], to = [THREE[i >> 3] - 24 + i % 4 * 13, 188 + (i % 8 > 3 ? 14 : 0)];
+      q += go(s, 8.4 + (i >> 3) * .5, pos, to, hun(K), .9);
+    }
+    q += g(135, 108, label(T[lang].few, 14, HOT, 'middle', 700, 262), p(s, 3.4, 3.9) * (1 - p(s, 6.2, 6.5))) + g(135, 108, label(T[lang].all, 14, 'var(--p001)', 'middle', 700, 262), p(s, 7.2, 7.6) * (1 - p(s, 9.6, 10)));
+    q += THREE.map(c => g(c, 155, num('2', 24, HOT), p(s, 1.2, 1.6) * (1 - p(s, 5.1, 5.3))) + g(c, 155, num('2.0', 24, HOT), p(s, 5.2, 5.5) * (1 - p(s, 10, 10.2))) + g(c, 155, num('2.08', 24, HOT), p(s, 10.1, 10.4))).join('');
+    return g(x, y, (zero && !e ? ring(1, 1, 0, zero) : '') + (e ? ring(0, 2, 0, e) : '') + frame(3, [6, 2, 4]) + at(s, 0, 0, 2, 1, HOT) + at(s, 0, 2, 6, 1.6) + rule(2, 0, 0, p(s, 2, 2.4)) + drop(s, 1, 3, 2, 2.5) +
+      point(0, p(s, 2.7, 3), HOT) + at(s, 1, 0, 0, 4.9, HOT) + drop(s, 2, 3, 4, 7) + at(s, 2, 0, 8, 8.6, HOT) + at(s, 1, 4, 2, 9.4) + at(s, 2, 4, 4, 9.4) + rule(4, 1, 2, p(s, 9.9, 10.3)) + at(s, 2, 5, 0, 10.5), p(s, 0, .4)) + g(bx, by, q, p(s, 0, .4));
+  }
+];
+
+const $ = id => document.getElementById(id), svg = $('scene'), TOTAL = DUR.reduce((a, b) => a + b), START = DUR.map((_, i) => DUR.slice(0, i).reduce((a, b) => a + b, 0));
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lang = 'ko', t = 0, stopAt = 0, playing = false, last = 0, box, shownCap = '';
+
+/* 그리기 도구: 모든 장면은 시각 t 하나로 정해진다 */
+const clamp = x => Math.min(1, Math.max(0, x)), mix = (a, b, k) => a + (b - a) * k, f = x => +x.toFixed(2);
+const p = (s, a, b) => { const k = clamp((s - a) / (b - a)); return k * k * (3 - 2 * k); };
+const pop = (s, a) => { const k = clamp((s - a) / .5); return k <= 0 ? 0 : k >= 1 ? 1 : 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2; };
+const beat = (s, a, b) => s > a && s < b ? Math.sin((s - a) / (b - a) * Math.PI) : 0;
+const g = (x, y, inner, o = 1, k = 1, r = 0) => o <= .004 || k <= .004 ? '' : `<g transform="translate(${f(x)} ${f(y)})${r ? ` rotate(${f(r)})` : ''}${k === 1 ? '' : ` scale(${f(k)})`}"${o < 1 ? ` opacity="${f(o)}"` : ''}>${inner}</g>`;
+/* 숫자·기호: (0, 0)이 글자 한가운데 */
+const num = (c, s, color = 'var(--ink)') => `<text y="${f(s * .355)}" text-anchor="middle" style="font-family:var(--n)" font-weight="700" font-size="${s}" fill="${color}">${c}</text>`;
+/* 글자 폭을 재어 max보다 길면 줄인다 */
+const pen = document.createElement('canvas').getContext('2d'), known = new Map();
+const wide = (c, s, w, font = getComputedStyle(document.body).fontFamily) => { const key = lang + font + w + c; if (!known.has(key)) { pen.font = w + ' 100px ' + font; known.set(key, pen.measureText(c).width / 100); } return known.get(key) * s; };
+const label = (c, s, color = 'var(--ink)', anchor = 'middle', w = 700, max = 0) => { const long = max ? wide(c, s, w) : 0; if (long > max) s = f(s * max / long); return line(c, s, color, anchor, w); };
+const line = (c, s, color, anchor, w) => `<text y="${f(s * .35)}" text-anchor="${anchor}" font-weight="${w}" font-size="${s}" fill="${color}">${c}</text>`;
+const divide = (s, color = 'var(--ink)', dots = 1) => `<path d="M${f(-s * .27)} 0H${f(s * .27)}" stroke="${color}" stroke-width="${f(s * .1)}" stroke-linecap="round"/><g opacity="${f(dots)}" fill="${color}"><circle cy="${f(-s * .22)}" r="${f(s * .072)}"/><circle cy="${f(s * .22)}" r="${f(s * .072)}"/></g>`;
+const times = (s, color = 'var(--ink)') => `<path d="M${f(-s * .18)} ${f(-s * .18)}L${f(s * .18)} ${f(s * .18)}M${f(s * .18)} ${f(-s * .18)}L${f(-s * .18)} ${f(s * .18)}" stroke="${color}" stroke-width="${f(s * .1)}" stroke-linecap="round"/>`;
+const equal = (s, color = 'var(--ink)') => `<path d="M${f(-s * .23)} ${f(-s * .11)}H${f(s * .23)}M${f(-s * .23)} ${f(s * .11)}H${f(s * .23)}" stroke="${color}" stroke-width="${f(s * .095)}" stroke-linecap="round"/>`;
+const plus = (s, color = 'var(--ink)') => `<path d="M${f(-s * .23)} 0H${f(s * .23)}M0 ${f(-s * .23)}V${f(s * .23)}" stroke="${color}" stroke-width="${f(s * .095)}" stroke-linecap="round"/>`;
+const barW = (s, n) => s * (.5 + n * .42);
+const frac = (n, d, s, cn = 'var(--num)', cd = 'var(--den)', w = 1) => `<g>${g(0, -s * .58, num(n, s, cn))}<path d="M${f(-barW(s, w) / 2)} 0H${f(barW(s, w) / 2)}" stroke="var(--ink)" stroke-width="${f(s * .09)}" stroke-linecap="round"/>${g(0, s * .6, num(d, s, cd))}</g>`;
+
+/* 자막 속 {1/3} 은 세로 분수, <2 ÷ 3> 은 수식 */
+const readFr = (a, b) => lang.startsWith('ko') ? b + '분의 ' + a : lang === 'en' ? a + ' over ' + b : a + '/' + b;
+const rich = s => s.replace('|', '\u0003').replace(/<([^>]+)>/g, (_, e) => '\u0001' + e + '\u0002').replace(/\{(\w+)\/(\w+)\}/g, (_, a, b) => `<span class="fr" role="img" aria-label="${readFr(a, b)}"><b>${a}</b><b>${b}</b></span>`).replace(/\u0001/g, '<span class="eq">').replace(/\u0002/g, '</span>').replace('\u0003', '<br>');
+
+/* 긴 자막과 단추 글은 칸에 맞게 줄인다 */
+function shrink(el, full) { for (let k = 1; ; k -= .04) { el.style.setProperty('--k', k); if (k <= .76 || !full()) break; } }
+const fitCap = () => { const e = $('cap'), q = e.firstElementChild; shrink(e, () => q.offsetHeight > e.clientHeight - 4 || q.scrollWidth > e.clientWidth); };
+const fitRow = () => { for (const e of document.querySelectorAll('.row, .tabs')) shrink(e, () => e.scrollWidth > e.clientWidth || [...e.querySelectorAll('button')].some(b => b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().right > innerWidth)); };
+const stepAt = s => s >= START[2] ? 2 : s >= START[1] ? 1 : 0;
+function draw() {
+  const k = stepAt(t), s = calm ? DUR[k] - .01 : t - START[k];
+  svg.innerHTML = DEFS + SCENE[k](s, box);
+  let c = 0; CUE[k].forEach((at, i) => { if (t - START[k] >= at) c = i; });
+  const text = T[lang].cap[k][c];
+  if (text !== shownCap) { shownCap = text; $('cap').firstElementChild.innerHTML = rich(text); fitCap(); }
+  document.querySelectorAll('.tabs button').forEach((b, i) => i === k ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
+  $('seek').value = t; $('seek').style.setProperty('--v', t / TOTAL * 100 + '%');
+  $('seek').setAttribute('aria-valuetext', T[lang].step[k]);
+}
+function buttons() {
+  const u = T[lang]; $('playT').textContent = playing ? u.pause : u.play; $('playI').setAttribute('href', playing ? '#i-pause' : '#i-play'); fitRow();
+}
+function tick(now) {
+  if (!playing) return;
+  t += Math.min(.1, (now - last) / 1000); last = now;
+  if (t >= stopAt) { t = stopAt - .001; playing = false; buttons(); }
+  draw(); if (playing) requestAnimationFrame(tick);
+}
+function run(from, to) {
+  $('poster').hidden = true; t = from; stopAt = to; last = performance.now();
+  if (!playing) { playing = true; requestAnimationFrame(tick); }
+  buttons(); draw();
+}
+const pause = () => { playing = false; buttons(); };
+/* 자동 재생은 끝까지, 단계 버튼은 그 단계만 재생하고 멈춘다 */
+$('play').onclick = () => playing ? pause() : run(t >= TOTAL - .01 ? 0 : t, TOTAL);
+$('poster').onclick = () => { run(0, TOTAL); $('play').focus({ preventScroll: true }); };
+$('again').onclick = () => run(0, TOTAL);
+document.querySelectorAll('.tabs button').forEach((b, i) => b.onclick = () => run(START[i], START[i] + DUR[i]));
+$('seek').max = TOTAL - .001; $('seek').oninput = e => { pause(); $('poster').hidden = true; t = +e.target.value; draw(); };
+START.slice(1).forEach((s, i) => { document.querySelectorAll('.track i')[i].style.left = s / TOTAL * 100 + '%'; });
+
+/* 넓은 화면은 좌우, 긴 화면은 위아래로 배치 */
+function layout() {
+  const r = $('stage').getBoundingClientRect(); if (!r.width || !r.height) return;
+  const wide = Math.min(r.width / 540, r.height / 270) >= Math.min(r.width / 340, r.height / 530);
+  box = { wide, w: wide ? 540 : 340, h: wide ? 270 : 530 };
+  svg.setAttribute('viewBox', `0 0 ${box.w} ${box.h}`); draw(); fitCap(); fitRow();
+}
+function setLang(l) {
+  if (!Object.hasOwn(T, l)) l = 'en';   // 없는 언어는 모든 교구·영상에서 영어로
+  lang = l; const u = T[l]; document.documentElement.lang = l === 'ko-easy' ? 'ko' : l; document.title = u.title;
+  $('ask').innerHTML = rich(u.ask); $('againT').textContent = u.again; $('again').setAttribute('aria-label', u.again); $('again').title = u.again;
+  $('poster').setAttribute('aria-label', u.play); $('seek').setAttribute('aria-label', u.seek); svg.setAttribute('aria-label', u.title);
+  document.querySelectorAll('.tabs button').forEach((b, i) => b.textContent = u.step[i]);
+  shownCap = ''; buttons(); if (box) draw();
+}
+addEventListener('message', e => {
+  const m = e.data; if (!m || typeof m !== 'object') return;
+  if (m.type === 'set-lang') setLang(m.lang);
+  if (m.type === 'set-cvd') document.documentElement.classList.toggle('cvd-mode', !!m.enabled);
+});
+setLang('ko'); new ResizeObserver(layout).observe($('stage')); layout();
+document.fonts?.ready.then(() => { known.clear(); layout(); });
+document.fonts?.addEventListener('loadingdone', () => { known.clear(); layout(); });
+if (parent !== window) parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>

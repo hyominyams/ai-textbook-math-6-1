@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>띠그래프와 원그래프</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Thai:wght@500;700;800&family=Noto+Sans+Khmer:wght@500;700;800&display=swap">
+<style>
+:root { --rose: #7C3AED; --rose-deep: #5B21B6; --rose-pastel: #EDE9FE; --rose-soft: #F5F3FF; --deep: #5B21B6; --navy: #2B4C7E; --ink: #262244; --line: #d5ccf3; --num: #7C3AED; --den: #2B4C7E;
+  --c0: #C4B5FD; --c1: #7DD3FC; --c2: #FCD34D; --c3: #CBD2DE; --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; --disp: "NanumSquareRound", var(--font); --n: "Outfit", "NanumSquareRound", "Segoe UI", sans-serif; }
+/* 색약 모드: Okabe-Ito + 무늬 */
+.cvd-mode { --c0: #56B4E9; --c1: #E69F00; --c2: #F0E442; --c3: #CC79A7; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: clamp(10px, min(2.96vw, 4.21vh), 27px); }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+body { font-family: var(--font); color: var(--ink); background: #FDFCFF; word-break: keep-all; user-select: none; display: flex; flex-direction: column; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: .18rem solid var(--navy); outline-offset: .1rem; }
+.i { width: 1.15em; height: 1.15em; flex: none; }
+.bar { flex: none; padding: .42rem .6rem .1rem; background: var(--rose-soft); border-bottom: 1px solid var(--line); }
+.row { display: flex; gap: .35rem; align-items: center; }
+.row button { height: 1.95rem; padding: 0 .62rem; border-radius: .55rem; border: 1px solid #d5ccf3; background: #fff; color: var(--rose-deep); font-size: calc(.84rem * var(--k, 1)); font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; }
+.row button:hover { background: var(--rose-pastel); }
+.row #play { background: var(--rose); border-color: var(--rose); color: #fff; min-width: 9.2rem; }
+.row #play:hover { background: #5B21B6; }
+.tabs { display: flex; gap: .3rem; margin-inline: auto; }
+.tabs button[aria-current=step] { background: var(--rose-deep); border-color: var(--rose-deep); color: #fff; }
+.track { position: relative; height: 1.15rem; display: flex; align-items: center; }
+.track input { -webkit-appearance: none; appearance: none; width: 100%; height: .42rem; border-radius: 1rem; cursor: pointer; background: linear-gradient(90deg, var(--rose) var(--v, 0%), #ddd6fe var(--v, 0%)); }
+.track input::-webkit-slider-thumb { -webkit-appearance: none; width: .95rem; height: .95rem; border-radius: 50%; background: #fff; border: .2rem solid var(--rose); }
+.track input::-moz-range-thumb { width: .6rem; height: .6rem; border-radius: 50%; background: #fff; border: .2rem solid var(--rose); }
+.track i { position: absolute; width: .16rem; height: .42rem; background: #fff; pointer-events: none; }
+.stage { position: relative; flex: 1; min-height: 0; background-color: #FDFCFF; background-image: linear-gradient(#f0ecfb 1px, transparent 1px), linear-gradient(90deg, #f0ecfb 1px, transparent 1px); background-size: 1.5rem 1.5rem; background-position: center; }
+.stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+svg text { font-family: var(--font); }
+.cap { flex: none; height: 3.7rem; padding: 0 .9rem; background: #fff; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: center; text-align: center; font-size: calc(1.04rem * var(--k, 1)); font-weight: 700; line-height: 1.6; text-wrap: balance; }
+.fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font: 700 .86em/1.12 var(--n); margin: 0 .12em; color: var(--rose-deep); }
+.fr b { font-weight: 700; padding: 0 .2em; } .fr b + b { border-top: .11em solid; }
+.eq { font-family: var(--n); color: var(--rose-deep); white-space: nowrap; }
+.poster { position: absolute; inset: 0; width: 100%; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7rem; background: none; color: var(--rose-deep); }
+/* 재생 전에는 장면을 숨겨 질문과 겹치지 않게 한다 */
+.stage:has(> .poster:not([hidden])) > svg { visibility: hidden; }
+.poster[hidden] { display: none; }
+.poster strong { font: 800 1.55rem/1.7 var(--disp); padding: 0 1rem; }
+.poster .go { width: 3.7rem; height: 3.7rem; border-radius: 50%; background: var(--rose); color: #fff; display: grid; place-items: center; box-shadow: 0 .4rem 1.2rem rgba(91, 33, 182, .3); }
+.poster .go svg { width: 1.7rem; height: 1.7rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-aspect-ratio: 11/10) { html { font-size: clamp(9.5px, min(3.3vw, 3.3vh), 26px); } .cap { height: 4.6rem; } }
+@media (max-width: 430px) { .row { gap: .25rem; } .row button { padding: 0 .5rem; } .row #play { min-width: 8.4rem; } #again span { display: none; } }
+/* 한국어 밖의 언어 */
+html:not(:lang(ko)) body { word-break: normal; }
+:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", Pretendard, sans-serif; --disp: var(--font); }
+:lang(km) { --font: "Noto Sans Khmer", "Khmer UI", "Leelawadee UI", Pretendard, sans-serif; --disp: var(--font); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.200v13.600a1 1 0 0 0 1.500.9l11-6.800a1 1 0 0 0 0-1.800l-11-6.800A1 1 0 0 0 8 5.200Z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.500" width="4.500" height="15" rx="1.500" fill="currentColor"/><rect x="13.500" y="4.500" width="4.500" height="15" rx="1.500" fill="currentColor"/></symbol>
+  <symbol id="i-again" viewBox="0 0 24 24"><path d="M5 12a7.500 7.500 0 1 0 2.400-5.500M7 2.800v4.200h4.200" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<div class="bar">
+  <div class="row">
+    <button type="button" id="play"><svg class="i" aria-hidden="true"><use id="playI" href="#i-play"></use></svg><span id="playT"></span></button>
+    <div class="tabs"><button type="button"></button><button type="button"></button><button type="button"></button></div>
+    <button type="button" id="again"><svg class="i" aria-hidden="true"><use href="#i-again"></use></svg><span id="againT"></span></button>
+  </div>
+  <div class="track"><input type="range" id="seek" min="0" step="any" value="0"><i></i><i></i></div>
+</div>
+<div class="stage" id="stage">
+  <svg id="scene" role="img"></svg>
+  <button type="button" class="poster" id="poster"><strong id="ask"></strong><span class="go"><svg aria-hidden="true"><use href="#i-play"></use></svg></span></button>
+</div>
+<div class="cap" id="cap" aria-live="polite"><p></p></div>
+<script>
+/* 띠와 원을 잇는 그래프. k = 0 띠, 0~.7 말기, .7~1 가운데 채우기. 왼쪽 끝(0%)이 원의 맨 위(12시)로 간다
+   items: [{ i: 색 번호, start, val: 0~1, name, pct, dim, on }] */
+const hatch = () => `<defs>${[['M0 4H8', 0], ['M4 0V8', 45], ['', 0], ['M0 4H8M4 0V8', 0]].map(([d, r], i) => `<pattern id="pt${i}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(${r})">${d ? `<path d="${d}" stroke="#1e1b4b" stroke-width="1.300" opacity=".38"/>` : '<circle cx="4" cy="4" r="1.500" fill="#1e1b4b" opacity=".42"/>'}</pattern>`).join('')}</defs>`;
+const cvdOn = () => document.documentElement.classList.contains('cvd-mode');
+function graph(items, { k = 0, box, o = 1, span = 1, hMax = 74, ticks = 1, labels = 1, tap = '', numbers = true, pad = 0 }) {
+  if (o < .01) return '';
+  const c = clamp(k / .7), r = clamp((k - .7) / .3), R = Math.max(20, Math.min(box.w, box.h) / 2 - 25), rho = R * .7, L = mix((box.w - 58) / span, 2 * Math.PI * rho, c), th = mix(Math.min(hMax, Math.max(38, box.h * .4)), R * .5, c), T0 = 2 * Math.PI * c;
+  const out = mix(th / 2, R - rho, r), inn = mix(-th / 2, -rho, r);
+  const at = (u, d) => { const s = u * L; if (T0 < .002) return [s, -d]; const q = L / T0, a = u * T0; return [q * Math.sin(a) + d * Math.sin(a), q * (1 - Math.cos(a)) - d * Math.cos(a)]; };
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i <= 60; i++) for (const d of [out + 18 * ticks, inn]) { const [x, y] = at(i / 60 * span, d); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  x0 -= 8 * (1 - c); x1 += 34 * (1 - c);
+  if (pad) y1 += 14 * (1 - c) * items.filter(it => it.val >= .0005 && it.val * L - 7 < wide(it.name, 13, 700) * .86).length;
+  const z = Math.min(1, box.w / (x1 - x0), box.h / (y1 - y0)), X = box.x + box.w / 2 - z * (x0 + x1) / 2, Y = box.y + box.h / 2 - z * (y0 + y1) / 2, pt = (u, d) => { const [x, y] = at(u, d); return [X + x * z, Y + y * z]; }, P = (u, d) => pt(u, d).map(f).join(' ');
+  const area = (a, b) => { const n = Math.max(2, Math.ceil((b - a) * 90 * (c > 0 ? 1 : .02))); let s = ''; for (let i = 0; i <= n; i++) s += (i ? 'L' : 'M') + P(mix(a, b, i / n), out); for (let i = n; i >= 0; i--) s += 'L' + P(mix(a, b, i / n), inn); return s + 'Z'; };
+  /* 칸 안에 이름과 백분율이 들어가는지. 넓은 부채꼴은 글자를 가운데 쪽에 둔다 */
+  const ring = c > .02, size = Math.min(14, 11 + (box.w - 200) / 60), mid = it => mix(0, it.val >= .28 ? -R * .2 : -R * .08, r);
+  const fitOf = it => { const w = ring ? it.val * 2 * Math.PI * (rho + mid(it)) * (it.val > .35 ? .72 : .94) * z - 7 : it.val * L * z - 7, room = ring ? Math.min(w, R * .92 * z) : w, long = it.name ? wide(it.name, size, 700) : 0, pw = it.pct ? wide(it.pct, size, 800) : 0; return { room, long, pw, fits: long && room >= long * .86 && (!ring || w >= 29) }; };
+  let q = `<path d="${area(0, 1)}" fill="#fff" stroke="#8b86ad" stroke-width="1.500" stroke-dasharray="4 4"/>`, top = '', names = '', row = 0;
+  for (const it of [...items].sort((a, b) => a.start - b.start)) {
+    if (it.val < .0005) continue; const a = it.start, b = a + it.val, d = area(a, b), m = (a + b) / 2;
+    q += `<g ${tap && it.key !== undefined ? `class="tap" tabindex="0" role="button" data-tap="${tap}${it.key}" aria-label="${it.name}${it.pct ? ' ' + it.pct : ''}"` : ''} opacity="${it.dim ? .4 : 1}"><path d="${d}" fill="var(--c${it.i})" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>${cvdOn() ? `<path d="${d}" fill="url(#pt${it.i})" pointer-events="none"/>` : ''}</g>`;
+    if (it.on) top += `<path d="${d}" fill="none" stroke="${it.on === 'bad' ? 'var(--bad)' : it.on === 'good' ? 'var(--good)' : 'var(--deep)'}" stroke-width="3.500" stroke-linejoin="round" pointer-events="none"/>`;
+    if (labels < .05) continue;
+    const { room, long, pw, fits } = fitOf(it), [x, y] = pt(m, mid(it));
+    const halo = `stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke"`, put = (t, yy, s, w = 700) => `<text x="${f(x)}" y="${f(yy + s * .35)}" text-anchor="middle" font-size="${f(s)}" font-weight="${w}" fill="#1e1b4b" ${cvdOn() ? halo : ''} pointer-events="none">${t}</text>`;
+    if (fits) { const s = size * Math.min(1, room / long); names += it.pct ? put(it.name, y - 7.5, s) + put(it.pct, y + 8, size, 800) : put(it.name, y, s); }
+    else if (it.pct && room >= pw * .8) names += put(it.pct, y, size * Math.min(1, room / pw), 800);
+    else if (!ring && it.val > .02) { /* 좁은 칸은 이름과 백분율을 띠 아래에 한 줄씩 쓴다 */ const [ux, uy] = pt(m, inn), t = [it.name, it.pct].filter(Boolean).join(' '), left = ux + 5 - wide(t, 12, 800) > box.x, ty = uy + 17 + row++ * 14; names += `<path d="M${f(ux)} ${f(uy)}V${f(ty - 9)}" stroke="#4c4768"/><text x="${f(ux + (left ? 5 : -5))}" y="${f(ty)}" text-anchor="${left ? 'end' : 'start'}" font-size="12" font-weight="800" fill="#1e1b4b">${t}</text>`; }
+  }
+  if (c > .02 && labels >= .05) { let last = 2; [...items].filter(it => { const q = fitOf(it); return it.val >= .0005 && !q.fits && (!it.pct || q.room < q.pw * .8); }).sort((a, b) => b.start - a.start).forEach(it => { const m = it.start + it.val / 2, w = last = Math.min(m, .945, last - .055), [x, y] = pt(w, out + 13); names += `<path d="M${P(m, out)}${[0, .25, .5, .75, 1].map(q => 'L' + P(mix(m, w, q), out + 4)).join('')}" fill="none" stroke="#4c4768"/><text x="${f(x)}" y="${f(y + 4)}" text-anchor="${it.pct ? 'middle' : 'end'}" font-size="11" font-weight="800" fill="#1e1b4b">${it.pct || it.name}</text>`; }); }
+  let s = ''; const N = Math.round(20 * Math.max(1, span) + .001);
+  for (let i = 0; i <= Math.min(N, 20); i++) { const u = i / 20, big = i % 2 === 0, v = i * 5, main = v % 25 === 0; s += `<path d="M${P(u, out)}L${P(u, out + (big ? 7 : 4))}" stroke="#4c4768" stroke-width="${big ? 1.4 : 1}"/>`; const show = v === 0 ? 1 : v === 100 ? 1 - clamp(c * 1.6 - .4) : big ? (main ? 1 : 1 - clamp(c * 2)) : main ? clamp(c * 2 - 1) : 0; if (numbers && show > .03) { const [x, y] = pt(u, out + 14); s += `<text x="${f(x)}" y="${f(y + 4)}" text-anchor="middle" font-size="${box.w < 330 ? 10.5 : 11.5}" font-weight="600" fill="#4c4768" opacity="${f(show)}" style="font-family:var(--n)">${v}</text>`; } }
+  if (c < .1) { const [x, y] = pt(1, out + 14); s += `<text x="${f(x + (box.w < 330 ? 10 : 12))}" y="${f(y + 4)}" font-size="${box.w < 330 ? 9.5 : 11}" font-weight="600" fill="#4c4768" opacity="${f(1 - c * 10)}">(%)</text>`; }
+  return `<g opacity="${f(o)}">${q}<path d="${area(0, 1)}" fill="none" stroke="#4c4768" stroke-width="1.500" pointer-events="none"/>${top}<g opacity="${ticks}">${s}</g><g opacity="${labels}">${names}</g></g>`;
+}
+const DUR = [12, 11, 13], CUE = [[0, 2.6, 8.4], [0, 2.8, 7], [0, 6.2, 8]];
+const T = {
+  ko: { play: "자동 설명 보기", pause: "일시정지", again: "다시 보기", seek: "재생 위치", step: ["1단계","2단계","3단계"], title: "띠그래프와 원그래프는 어떻게 이어질까?", ask: "띠그래프를 동그랗게 말면|어떤 그래프가 될까요?", item: "활동", count: "학생 수(명)", pct: "백분율(%)", total: "합계", sport: "운동", read: "독서", music: "음악", other: "기타", cap: [["학생 40명에게 좋아하는 활동을 물어보고 표로 정리했어요.","활동별 학생 수를 전체 40명으로 나누고 100을 곱해 백분율을 구해요.","백분율을 모두 더해 합계가 100%인지 확인해요."],["띠 전체는 100%예요. 작은 눈금 한 칸은 5%를 나타내요.","백분율이 큰 항목부터 왼쪽에서 차례로 그려요.","기타는 맨 뒤에 그려요. 이것이 띠그래프예요!"],["0%가 있는 왼쪽 끝부터 띠를 동그랗게 말아 볼까요?","0%와 100%가 만났어요. 가운데까지 채우면 원그래프예요!","백분율은 그대로예요. 띠에서 긴 칸은 원에서도 넓은 칸이에요."]]},
+  'ko-easy': { play: "설명 보기", pause: "잠깐 멈춤", again: "다시 보기", seek: "재생 위치", step: ["1단계","2단계","3단계"], title: "띠그래프가 원그래프가 돼요", ask: "띠그래프를 동그랗게 말면|무엇이 될까요?", item: "활동", count: "학생 수(명)", pct: "백분율(%)", total: "모두", sport: "운동", read: "독서", music: "음악", other: "기타", cap: [["학생 40명에게 좋아하는 활동을 물었어요. 표를 봐요.","학생 수를 40으로 나눠요. 그리고 100을 곱해요. 이것이 백분율이에요.","백분율을 모두 더해요. 100%가 되었어요!"],["띠 전체는 100%예요. 작은 눈금 한 칸은 5%예요.","큰 것부터 왼쪽에서 차례로 그려요.","기타는 맨 뒤에 그려요. 이 그림이 띠그래프예요!"],["왼쪽 끝 0%부터 띠를 동그랗게 말아요.","0%와 100%가 만났어요. 안쪽을 채우면 원그래프예요!","백분율은 똑같아요. 띠에서 긴 칸은 원에서도 넓어요."]]},
+  en: { play: "Play all", pause: "Pause", again: "Replay", seek: "Playback position", step: ["Step 1","Step 2","Step 3"], title: "How a strip graph becomes a pie chart", ask: "What do we get if we roll|a strip graph into a circle?", item: "Activity", count: "Students", pct: "Percent (%)", total: "Total", sport: "Sports", read: "Reading", music: "Music", other: "Other", cap: [["We asked 40 students about their favorite activity and made a table.","Divide each number by the total, 40, and multiply by 100 to get the percent.","Add all the percents. The total should be 100%."],["The whole strip is 100%. Each small mark shows 5%.","Start from the left with the largest item.","Put “Other” last. This is a strip graph!"],["Let’s roll the strip into a circle, starting from 0%.","0% and 100% meet. Fill in the middle and it is a pie chart!","The percents stay the same. A longer part of the strip is a bigger part of the circle."]]},
+  zh: { play: "自动讲解", pause: "暂停", again: "重看", seek: "播放位置", step: ["第 1 步","第 2 步","第 3 步"], title: "带状图怎样变成扇形图？", ask: "把带状图卷成圆，|会变成什么图？", item: "活动", count: "人数（人）", pct: "百分率（%）", total: "合计", sport: "运动", read: "阅读", music: "音乐", other: "其他", cap: [["我们调查了 40 名学生喜欢的活动，并整理成表格。","用每项人数除以总数 40，再乘 100，求出百分率。","把百分率全部相加，看看合计是不是 100%。"],["整条带是 100%。每个小格表示 5%。","从左边开始，先画百分率最大的项目。","“其他”画在最后。这就是带状图！"],["从 0% 的一端开始，把带子卷成圆吧。","0% 和 100% 连在一起了。把中间填满就是扇形图！","百分率不变。带中较长的部分，在圆中也较大。"]]},
+  vi: { play: "Xem giải thích", pause: "Tạm dừng", again: "Xem lại", seek: "Vị trí phát", step: ["Bước 1","Bước 2","Bước 3"], title: "Biểu đồ dải trở thành biểu đồ tròn", ask: "Cuộn biểu đồ dải thành vòng tròn|thì được biểu đồ gì?", item: "Hoạt động", count: "Số học sinh", pct: "Phần trăm (%)", total: "Tổng", sport: "Thể thao", read: "Đọc sách", music: "Âm nhạc", other: "Khác", cap: [["Ta hỏi 40 học sinh về hoạt động yêu thích và lập bảng.","Lấy số học sinh chia cho tổng số 40 rồi nhân với 100 để tìm phần trăm.","Cộng tất cả các phần trăm. Tổng phải là 100%."],["Cả dải là 100%. Mỗi vạch nhỏ là 5%.","Vẽ từ bên trái, bắt đầu với mục lớn nhất.","“Khác” đặt ở cuối. Đây là biểu đồ dải!"],["Hãy cuộn dải thành vòng tròn, bắt đầu từ 0%.","0% và 100% gặp nhau. Tô kín phần giữa là có biểu đồ tròn!","Phần trăm không đổi. Phần dài hơn trên dải cũng là phần lớn hơn trên hình tròn."]]},
+  ja: { play: "説明を見る", pause: "一時停止", again: "もう一度", seek: "再生位置", step: ["ステップ1","ステップ2","ステップ3"], title: "帯グラフはどうやって円グラフになる？", ask: "帯グラフをまるめると|どんなグラフになるかな？", item: "活動", count: "人数（人）", pct: "百分率（%）", total: "合計", sport: "運動", read: "読書", music: "音楽", other: "その他", cap: [["40人に好きな活動を聞いて、表にまとめました。","それぞれの人数を全体の40人でわり、100をかけて百分率を求めます。","百分率を全部たして、合計が100%か確かめます。"],["帯全体が100%です。小さい目もり1つは5%です。","百分率の大きい項目から順に、左からかきます。","「その他」は最後にかきます。これが帯グラフです！"],["0%のはしから、帯をまるめてみましょう。","0%と100%がつながりました。中までぬると円グラフです！","百分率は変わりません。帯で長い部分は、円でも広い部分です。"]]},
+  ru: { play: "Смотреть", pause: "Пауза", again: "Ещё раз", seek: "Место в ролике", step: ["Шаг 1","Шаг 2","Шаг 3"], title: "Как ленточная диаграмма становится круговой", ask: "Что получится, если свернуть|ленточную диаграмму в круг?", item: "Занятие", count: "Ученики", pct: "Проценты (%)", total: "Всего", sport: "Спорт", read: "Чтение", music: "Музыка", other: "Другое", cap: [["Мы спросили 40 учеников о любимом занятии и составили таблицу.","Раздели число учеников на общее число 40 и умножь на 100 — получишь проценты.","Сложи все проценты. В сумме должно быть 100%."],["Вся лента — это 100%. Одно маленькое деление — 5%.","Рисуем слева направо, начиная с самой большой части.","«Другое» ставим в конец. Это ленточная диаграмма!"],["Свернём ленту в круг, начиная с 0%.","0% и 100% встретились. Закрасим середину — это круговая диаграмма!","Проценты не изменились. Длинная часть ленты — большая часть круга."]]},
+  th: { play: "ดูคำอธิบาย", pause: "หยุดชั่วคราว", again: "ดูอีกครั้ง", seek: "ตำแหน่งการเล่น", step: ["ขั้นที่ 1","ขั้นที่ 2","ขั้นที่ 3"], title: "กราฟแถบกลายเป็นกราฟวงกลมได้อย่างไร", ask: "ถ้าม้วนกราฟแถบเป็นวงกลม|จะได้กราฟอะไร?", item: "กิจกรรม", count: "จำนวนคน", pct: "ร้อยละ (%)", total: "รวม", sport: "กีฬา", read: "อ่านหนังสือ", music: "ดนตรี", other: "อื่น ๆ", cap: [["ถามนักเรียน 40 คนเรื่องกิจกรรมที่ชอบ แล้วทำเป็นตาราง","นำจำนวนคนแต่ละกิจกรรมหารด้วย 40 แล้วคูณ 100 จะได้ร้อยละ","บวกร้อยละทั้งหมด ผลรวมต้องเป็น 100%"],["แถบทั้งเส้นคือ 100% ขีดเล็กหนึ่งช่องคือ 5%","วาดจากซ้าย เริ่มจากรายการที่มากที่สุด","“อื่น ๆ” อยู่ท้ายสุด นี่คือกราฟแถบ!"],["ลองม้วนแถบเป็นวงกลม โดยเริ่มจาก 0%","0% กับ 100% มาชนกันแล้ว เติมตรงกลางให้เต็มก็เป็นกราฟวงกลม!","ร้อยละยังเท่าเดิม ส่วนที่ยาวบนแถบก็เป็นส่วนที่ใหญ่ในวงกลม"]]},
+  tl: { play: "Panoorin", pause: "I-pause", again: "Ulitin", seek: "Posisyon ng video", step: ["Hakbang 1","Hakbang 2","Hakbang 3"], title: "Paano nagiging pie chart ang strip graph", ask: "Ano ang mabubuo kapag ibinilog|ang strip graph?", item: "Gawain", count: "Mag-aaral", pct: "Porsiyento (%)", total: "Kabuuan", sport: "Isports", read: "Pagbasa", music: "Musika", other: "Iba pa", cap: [["Tinanong namin ang 40 mag-aaral tungkol sa paborito nilang gawain at gumawa ng talahanayan.","Hatiin ang bawat bilang sa kabuuang 40 at i-multiply sa 100 para makuha ang porsiyento.","Pagsamahin ang lahat ng porsiyento. Dapat 100% ang kabuuan."],["100% ang buong strip. Ang bawat maliit na guhit ay 5%.","Magsimula sa kaliwa, sa pinakamalaking bahagi.","Ilagay sa hulihan ang “Iba pa.” Ito ang strip graph!"],["Ibilog natin ang strip mula sa 0%.","Nagtagpo ang 0% at 100%. Punan ang gitna at pie chart na ito!","Hindi nagbabago ang porsiyento. Ang mahabang bahagi ng strip ay malaking bahagi rin ng bilog."]]},
+  km: { play: "មើលការពន្យល់", pause: "ផ្អាក", again: "មើលម្តងទៀត", seek: "ទីតាំងចាក់", step: ["ជំហាន 1","ជំហាន 2","ជំហាន 3"], title: "ក្រាហ្វបន្ទះក្លាយជាក្រាហ្វរង្វង់", ask: "បើមូរក្រាហ្វបន្ទះជារង្វង់|តើបានក្រាហ្វអ្វី?", item: "សកម្មភាព", count: "ចំនួនសិស្ស", pct: "ភាគរយ (%)", total: "សរុប", sport: "កីឡា", read: "អានសៀវភៅ", music: "តន្ត្រី", other: "ផ្សេងៗ", cap: [["យើងសួរសិស្ស 40 នាក់អំពីសកម្មភាពដែលចូលចិត្ត ហើយធ្វើតារាង។","យកចំនួនសិស្សចែកនឹងសរុប 40 រួចគុណនឹង 100 ដើម្បីរកភាគរយ។","បូកភាគរយទាំងអស់។ ផលបូកត្រូវតែ 100%។"],["បន្ទះទាំងមូលគឺ 100%។ មួយក្រិតតូចគឺ 5%។","គូរពីឆ្វេង ចាប់ពីផ្នែកធំជាងគេ។","ដាក់ “ផ្សេងៗ” នៅចុងក្រោយ។ នេះជាក្រាហ្វបន្ទះ!"],["តោះមូរបន្ទះជារង្វង់ ចាប់ពី 0%។","0% និង 100% ជួបគ្នា។ បំពេញកណ្តាល នោះជាក្រាហ្វរង្វង់!","ភាគរយមិនប្រែទេ។ ផ្នែកវែងលើបន្ទះ ក៏ធំក្នុងរង្វង់ដែរ។"]]},
+  mn: { play: "Тайлбар үзэх", pause: "Түр зогсоох", again: "Дахин үзэх", seek: "Тоглуулах байрлал", step: ["1-р алхам","2-р алхам","3-р алхам"], title: "Туузан диаграмм дугуй диаграмм болох нь", ask: "Туузан диаграммыг дугуйлбал|ямар диаграмм болох вэ?", item: "Үйл ажиллагаа", count: "Сурагч", pct: "Хувь (%)", total: "Нийт", sport: "Спорт", read: "Ном унших", music: "Хөгжим", other: "Бусад", cap: [["40 сурагчаас дуртай үйл ажиллагааг нь асууж, хүснэгт хийлээ.","Сурагчийн тоог нийт 40-д хувааж, 100-гаар үржүүлээд хувийг олно.","Бүх хувийг нэмнэ. Нийлбэр нь 100% байх ёстой."],["Бүтэн тууз нь 100%. Жижиг нэг хуваарь нь 5%.","Зүүн талаас, хамгийн их хувьтайгаас нь эхэлж зурна.","“Бусад”-ыг хамгийн сүүлд зурна. Энэ бол туузан диаграмм!"],["0%-ийн захаас эхлээд туузыг дугуйлъя.","0% ба 100% нийллээ. Дундыг нь дүүргэвэл дугуй диаграмм болно!","Хувь өөрчлөгдөөгүй. Тууз дээрх урт хэсэг дугуйд ч том хэсэг байна."]]},
+  uz: { play: "Izohni ko'rish", pause: "To'xtatish", again: "Qayta ko'rish", seek: "Ijro joyi", step: ["1-qadam","2-qadam","3-qadam"], title: "Tasma diagramma qanday doiraviy bo'ladi?", ask: "Tasma diagrammani doira qilib o'rasak,|qanday diagramma chiqadi?", item: "Mashg'ulot", count: "O'quvchilar", pct: "Foiz (%)", total: "Jami", sport: "Sport", read: "Kitob o'qish", music: "Musiqa", other: "Boshqa", cap: [["40 o'quvchidan yoqtirgan mashg'ulotini so'rab, jadval tuzdik.","Har bir sonni jami 40 ga bo'lib, 100 ga ko'paytirsak, foiz chiqadi.","Barcha foizlarni qo'shamiz. Yig'indi 100% bo'lishi kerak."],["Butun tasma — 100%. Har bir kichik bo'linma — 5%.","Chapdan, eng katta qismdan boshlab chizamiz.","“Boshqa” eng oxirida turadi. Bu tasma diagramma!"],["Tasmani 0% dan boshlab doira qilib o'raymiz.","0% va 100% uchrashdi. O'rtasini to'ldirsak, doiraviy diagramma!","Foizlar o'zgarmadi. Tasmadagi uzun qism doirada ham katta qism."]]}
+};
+const DEFS = hatch();
+const COUNT = [['read', 10, 25, 1], ['sport', 18, 45, 0], ['other', 4, 10, 3], ['music', 8, 20, 2]], ORDER = [['sport', 45, 0], ['read', 25, 1], ['music', 20, 2], ['other', 10, 3]];
+const sw = i => `<rect x="-7" y="-7" width="14" height="14" rx="3.500" fill="var(--c${i})"/>${cvdOn() ? `<rect x="-7" y="-7" width="14" height="14" rx="3.500" fill="url(#pt${i})"/>` : ''}`;
+const items = (vals = [1, 1, 1, 1], more = () => ({})) => { let a = 0; return ORDER.map(([n, p0, i], j) => { const v = p0 / 100 * vals[j], me = { i, start: a, val: v, name: T[lang][n], pct: vals[j] > .97 ? p0 + '%' : '', ...more(j) }; a += p0 / 100; return me; }); };
+const SCENE = [
+  (s, b) => {
+    const u = T[lang], W = 290, H = 35, x = b.wide ? 14 : 25, y = b.wide ? 27 : 24, row = COUNT.findIndex((_, i) => s >= 2.8 + i * 1.35 && s < 2.8 + (i + 1) * 1.35), o = p(s, 0, .5), sum = p(s, 8.5, 9.1); let q = `<rect width="${W}" height="${H * 6}" rx="10" fill="#fff" stroke="var(--line)" stroke-width="1.500"/><path d="M0 ${H}V10A10 10 0 0 1 10 0H${W - 10}A10 10 0 0 1 ${W} 10V${H}Z" fill="var(--rose-pastel)"/>`;
+    const X = [16, 158, 243]; [u.item, u.count, u.pct].forEach((t, i) => q += g(i ? X[i] : 60, H / 2, label(t, 13.5, 'var(--rose-deep)', 'middle', 700, i ? 88 : 100)));
+    COUNT.forEach(([n, c, v, i], j) => { const yy = H * (j + 1.5), k = p(s, 3.4 + j * 1.35, 3.8 + j * 1.35); if (row === j) q += `<rect x="1" y="${H * (j + 1)}" width="${W - 2}" height="${H}" fill="var(--rose-soft)"/>`; q += g(X[0] + 4, yy, sw(i)) + g(36, yy, label(u[n], 14.5, 'var(--ink)', 'start', 700, 78)) + g(X[1], yy, num(c, 18)) + g(X[2], yy, num(v, 18, 'var(--num)'), k); if (j) q += `<path d="M0 ${H * (j + 1)}H${W}" stroke="var(--line)"/>`; });
+    q += `<path d="M0 ${H * 5}H${W}" stroke="var(--num)" stroke-width="1.800"/>` + g(60, H * 5.5, label(u.total, 14.5, 'var(--rose-deep)', 'middle', 800, 100)) + g(X[1], H * 5.5, num(40, 18)) + g(X[2], H * 5.5, num(100, 19, 'var(--num)'), sum, 1 + beat(s, 9, 9.8) * .3);
+    const [fx, fy] = b.wide ? [320, 0] : [68, 262]; let e = '';
+    if (row >= 0) { const [n, c, v, i] = COUNT[row], a = s - 2.8 - row * 1.35, k = p(a, 0, .25); e = g(0, 0, g(102, 72, `<g transform="translate(${f(-wide(u[n], 17, 700) / 2 - 8)} 0)">${sw(i)}</g>` + g(6, 0, label(u[n], 17, 'var(--ink)', 'middle', 700, 170))) + g(24, 130, frac(c, 40, 25, 'var(--ink)', 'var(--ink)', 2)) + g(62, 130, times(25)) + g(98, 130, num(100, 24)) + g(134, 130, equal(25)) + g(175, 130, num(v + '%', 27, 'var(--num)'), p(a, .55, .8)), k); }
+    if (s > 8.4) e = g(104, 92, num('25 + 45 + 10 + 20', 21), p(s, 8.5, 9)) + g(104, 142, num('= 100%', 34, 'var(--num)'), 1, pop(s, 9.2));
+    return g(x, y, q, o) + g(fx, fy, e);
+  },
+  (s, b) => {
+    const u = T[lang], at = [3, 4.2, 5.4, 7.4], v = at.map(a => p(s, a + .25, a + 1)), box = b.wide ? { x: 12, y: 10, w: 516, h: 140 } : { x: 4, y: 60, w: 332, h: 150 }, survey = [1, 0, 3, 2]; let q = graph(items(v, j => ({ on: s > at[j] + .3 && s < at[j] + 1.1 })), { box, hMax: 80, o: p(s, 0, .5) });
+    const bw = b.wide ? 210 : 154; survey.forEach((j, n) => { const [name, pc, i] = ORDER[j], k = 1 - p(s, at[j], at[j] + .5), px = b.wide ? 165 + (n % 2) * 210 : 87 + (n % 2) * 166, py = b.wide ? 188 + Math.floor(n / 2) * 46 : 300 + Math.floor(n / 2) * 60; q += g(px, py - (1 - k) * 40, `<rect x="${-bw / 2 + 4}" y="-19" width="${bw - 8}" height="38" rx="10" fill="#fff" stroke="var(--line)" stroke-width="1.500"/>${g(-bw / 2 + 19, 0, sw(i))}${g(-bw / 2 + 31, 0, label(u[name], 13, 'var(--ink)', 'start', 700, bw - 80))}${g(bw / 2 - 24, 0, num(pc + '%', 14, 'var(--num)'))}`, k * p(s, .4, .9)); });
+    return q;
+  },
+  (s, b) => {
+    const k = clamp((s - 1) / 5), e = k * k * (3 - 2 * k), m = p(s, 7, 8.2), j = s > 8.8 && s < 12.4 ? Math.min(3, Math.floor((s - 8.8) / .9)) : -1, full = b.wide ? { x: 12, y: 6, w: 516, h: 258 } : { x: 4, y: 60, w: 332, h: 340 }, pie = b.wide ? { x: 8, y: 14, w: 242, h: 242 } : { x: 45, y: 10, w: 250, h: 250 }, box = Object.fromEntries(Object.keys(full).map(n => [n, mix(full[n], pie[n], m)])), hi = q => ({ on: q === j, dim: j >= 0 && q !== j });
+    return graph(items(undefined, hi), { k: e, box, hMax: 80 }) + graph(items(undefined, hi), { box: b.wide ? { x: 256, y: 62, w: 278, h: 130 } : { x: 4, y: 300, w: 332, h: 150 }, hMax: 70, o: p(s, 7.6, 8.4) });
+  }
+];
+const $ = id => document.getElementById(id), svg = $('scene'), TOTAL = DUR.reduce((a, b) => a + b), START = DUR.map((_, i) => DUR.slice(0, i).reduce((a, b) => a + b, 0));
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lang = 'ko', t = 0, stopAt = 0, playing = false, last = 0, box, shownCap = '';
+
+/* 그리기 도구: 모든 장면은 시각 t 하나로 정해진다 */
+const clamp = x => Math.min(1, Math.max(0, x)), mix = (a, b, k) => a + (b - a) * k, f = x => +x.toFixed(2);
+const p = (s, a, b) => { const k = clamp((s - a) / (b - a)); return k * k * (3 - 2 * k); };
+const pop = (s, a) => { const k = clamp((s - a) / .5); return k <= 0 ? 0 : k >= 1 ? 1 : 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2; };
+const beat = (s, a, b) => s > a && s < b ? Math.sin((s - a) / (b - a) * Math.PI) : 0;
+const g = (x, y, inner, o = 1, k = 1, r = 0) => o <= .004 || k <= .004 ? '' : `<g transform="translate(${f(x)} ${f(y)})${r ? ` rotate(${f(r)})` : ''}${k === 1 ? '' : ` scale(${f(k)})`}"${o < 1 ? ` opacity="${f(o)}"` : ''}>${inner}</g>`;
+/* 숫자·기호: (0, 0)이 글자 한가운데 */
+const num = (c, s, color = 'var(--ink)') => `<text y="${f(s * .355)}" text-anchor="middle" style="font-family:var(--n)" font-weight="700" font-size="${s}" fill="${color}">${c}</text>`;
+/* 글자 폭을 재어 max보다 길면 줄인다. '|'는 줄바꿈 */
+const pen = document.createElement('canvas').getContext('2d'), known = new Map();
+const wide = (c, s, w) => { const key = lang + w + c; if (!known.has(key)) { pen.font = w + ' 100px ' + getComputedStyle(document.body).fontFamily; known.set(key, pen.measureText(c).width / 100); } return known.get(key) * s; };
+const label = (c, s, color = 'var(--ink)', anchor = 'middle', w = 700, max = 0) => {
+  const lines = String(c).split('|'), long = max ? Math.max(...lines.map(x => wide(x, s, w))) : 0; if (long > max) s = f(s * max / long);
+  return lines.map((x, i) => line(x, s, color, anchor, w, (i - (lines.length - 1) / 2) * s * 1.2)).join('');
+};
+const line = (c, s, color, anchor, w, dy) => `<text y="${f(s * .35 + dy)}" text-anchor="${anchor}" font-weight="${w}" font-size="${s}" fill="${color}">${c}</text>`;
+const divide = (s, color = 'var(--ink)', dots = 1) => `<path d="M${f(-s * .27)} 0H${f(s * .27)}" stroke="${color}" stroke-width="${f(s * .1)}" stroke-linecap="round"/><g opacity="${f(dots)}" fill="${color}"><circle cy="${f(-s * .22)}" r="${f(s * .072)}"/><circle cy="${f(s * .22)}" r="${f(s * .072)}"/></g>`;
+const times = (s, color = 'var(--ink)') => `<path d="M${f(-s * .18)} ${f(-s * .18)}L${f(s * .18)} ${f(s * .18)}M${f(s * .18)} ${f(-s * .18)}L${f(-s * .18)} ${f(s * .18)}" stroke="${color}" stroke-width="${f(s * .1)}" stroke-linecap="round"/>`;
+const equal = (s, color = 'var(--ink)') => `<path d="M${f(-s * .23)} ${f(-s * .11)}H${f(s * .23)}M${f(-s * .23)} ${f(s * .11)}H${f(s * .23)}" stroke="${color}" stroke-width="${f(s * .095)}" stroke-linecap="round"/>`;
+const plus = (s, color = 'var(--ink)') => `<path d="M${f(-s * .23)} 0H${f(s * .23)}M0 ${f(-s * .23)}V${f(s * .23)}" stroke="${color}" stroke-width="${f(s * .095)}" stroke-linecap="round"/>`;
+const barW = (s, n) => s * (.5 + n * .42);
+const frac = (n, d, s, cn = 'var(--num)', cd = 'var(--den)', w = 1) => `<g>${g(0, -s * .58, num(n, s, cn))}<path d="M${f(-barW(s, w) / 2)} 0H${f(barW(s, w) / 2)}" stroke="var(--ink)" stroke-width="${f(s * .09)}" stroke-linecap="round"/>${g(0, s * .6, num(d, s, cd))}</g>`;
+
+/* 자막 속 {1/3} 은 세로 분수, <2 ÷ 3> 은 수식 */
+const readFr = (a, b) => lang.startsWith('ko') ? b + '분의 ' + a : lang === 'en' ? a + ' over ' + b : a + '/' + b;
+const rich = s => s.replace('|', '\u0003').replace(/<([^>]+)>/g, (_, e) => '\u0001' + e + '\u0002').replace(/\{(\w+)\/(\w+)\}/g, (_, a, b) => `<span class="fr" role="img" aria-label="${readFr(a, b)}"><b>${a}</b><b>${b}</b></span>`).replace(/\u0001/g, '<span class="eq">').replace(/\u0002/g, '</span>').replace('\u0003', '<br>');
+
+/* 긴 자막과 단추 글은 칸에 맞게 줄인다 */
+function shrink(el, full) { for (let k = 1; ; k -= .04) { el.style.setProperty('--k', k); if (k <= .76 || !full()) break; } }
+const fitCap = () => { const e = $('cap'), q = e.firstElementChild; shrink(e, () => q.offsetHeight > e.clientHeight - 4 || q.scrollWidth > e.clientWidth); };
+const fitRow = () => { const e = document.querySelector('.row'); shrink(e, () => e.scrollWidth > e.clientWidth || [...e.querySelectorAll('button')].some(b => b.scrollWidth > b.clientWidth + 1)); };
+const stepAt = s => s >= START[2] ? 2 : s >= START[1] ? 1 : 0;
+function draw() {
+  const k = stepAt(t), s = calm ? DUR[k] - .01 : t - START[k];
+  svg.innerHTML = DEFS + SCENE[k](s, box);
+  let c = 0; CUE[k].forEach((at, i) => { if (t - START[k] >= at) c = i; });
+  const text = T[lang].cap[k][c];
+  if (text !== shownCap) { shownCap = text; $('cap').firstElementChild.innerHTML = rich(text); fitCap(); }
+  document.querySelectorAll('.tabs button').forEach((b, i) => i === k ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
+  $('seek').value = t; $('seek').style.setProperty('--v', t / TOTAL * 100 + '%');
+  $('seek').setAttribute('aria-valuetext', T[lang].step[k]);
+}
+function buttons() {
+  const u = T[lang]; $('playT').textContent = playing ? u.pause : u.play; $('playI').setAttribute('href', playing ? '#i-pause' : '#i-play'); fitRow();
+}
+function tick(now) {
+  if (!playing) return;
+  t += Math.min(.1, (now - last) / 1000); last = now;
+  if (t >= stopAt) { t = stopAt - .001; playing = false; buttons(); }
+  draw(); if (playing) requestAnimationFrame(tick);
+}
+function run(from, to) {
+  $('poster').hidden = true; t = from; stopAt = to; last = performance.now();
+  if (!playing) { playing = true; requestAnimationFrame(tick); }
+  buttons(); draw();
+}
+const pause = () => { playing = false; buttons(); };
+/* 자동 재생은 끝까지, 단계 버튼은 그 단계만 재생하고 멈춘다 */
+$('play').onclick = () => playing ? pause() : run(t >= TOTAL - .01 ? 0 : t, TOTAL);
+$('poster').onclick = () => { run(0, TOTAL); $('play').focus({ preventScroll: true }); };
+$('again').onclick = () => run(0, TOTAL);
+document.querySelectorAll('.tabs button').forEach((b, i) => b.onclick = () => run(START[i], START[i] + DUR[i]));
+$('seek').max = TOTAL - .001; $('seek').oninput = e => { pause(); $('poster').hidden = true; t = +e.target.value; draw(); };
+START.slice(1).forEach((s, i) => { document.querySelectorAll('.track i')[i].style.left = s / TOTAL * 100 + '%'; });
+
+/* 넓은 화면은 좌우, 긴 화면은 위아래로 배치 */
+function layout() {
+  const r = $('stage').getBoundingClientRect(); if (!r.width || !r.height) return;
+  const wide = Math.min(r.width / 540, r.height / 270) >= Math.min(r.width / 340, r.height / 530);
+  box = { wide, w: wide ? 540 : 340, h: wide ? 270 : 530 };
+  svg.setAttribute('viewBox', `0 0 ${box.w} ${box.h}`); draw(); fitCap(); fitRow();
+}
+function setLang(l) {
+  if (!Object.hasOwn(T, l)) l = 'en';   // 없는 언어는 모든 교구·영상에서 영어로
+  lang = l; const u = T[l]; document.documentElement.lang = l === 'ko-easy' ? 'ko' : l; document.title = u.title;
+  $('ask').innerHTML = rich(u.ask); $('againT').textContent = u.again; $('again').setAttribute('aria-label', u.again); $('again').title = u.again;
+  $('poster').setAttribute('aria-label', u.play); $('seek').setAttribute('aria-label', u.seek); svg.setAttribute('aria-label', u.title);
+  document.querySelectorAll('.tabs button').forEach((b, i) => b.textContent = u.step[i]);
+  shownCap = ''; buttons(); if (box) draw();
+}
+addEventListener('message', e => {
+  const m = e.data; if (!m || typeof m !== 'object') return;
+  if (m.type === 'set-lang') setLang(m.lang);
+  if (m.type === 'set-cvd') document.documentElement.classList.toggle('cvd-mode', !!m.enabled);
+});
+setLang('ko'); new ResizeObserver(layout).observe($('stage')); layout();
+document.fonts?.ready.then(() => { known.clear(); layout(); });
+if (parent !== window) parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>

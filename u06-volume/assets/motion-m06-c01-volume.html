@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>직육면체의 부피</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@600;700;800&family=Noto+Sans+Thai:wght@600;700;800&display=swap">
+<style>
+:root { --sea: #0369A1; --sea-deep: #075985; --sea-pastel: #E0F2FE; --sea-soft: #F0F9FF; --navy: #2B4C7E; --ink: #2a2230; --line: #b9dcf0;
+  --cmp: #0369A1; --base: #2B4C7E; --fill: #38A8E0; --da: #C2410C; --db: #047857; --dh: #6D28D9; --hot: #FFC36B; --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; --disp: "NanumSquareRound", var(--font); --n: "Outfit", "NanumSquareRound", "Segoe UI", sans-serif; }
+/* 색약 모드: Okabe-Ito */
+.cvd-mode { --cmp: #0072B2; --da: #B34700; --db: #007A59; --dh: #0072B2; --hot: #E69F00; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: clamp(10px, min(2.96vw, 4.21vh), 27px); }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+body { font-family: var(--font); color: var(--ink); background: #FCFEFF; word-break: keep-all; user-select: none; display: flex; flex-direction: column; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: .18rem solid var(--navy); outline-offset: .1rem; }
+.i { width: 1.15em; height: 1.15em; flex: none; }
+.bar { flex: none; padding: .42rem .6rem .1rem; background: var(--sea-soft); border-bottom: 1px solid var(--line); }
+.row { display: flex; gap: .35rem; align-items: center; }
+.row button { height: 1.95rem; padding: 0 .62rem; border-radius: .55rem; border: 1px solid #8cc4e4; background: #fff; color: var(--sea-deep); font-size: .84rem; font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; }
+.row button:hover { background: var(--sea-pastel); }
+.row #play { background: var(--sea); border-color: var(--sea); color: #fff; min-width: 9.2rem; }
+.row #play:hover { background: #075985; }
+.tabs { display: flex; gap: .3rem; margin-inline: auto; }
+.tabs button[aria-current=step] { background: var(--sea-deep); border-color: var(--sea-deep); color: #fff; }
+.track { position: relative; height: 1.15rem; display: flex; align-items: center; }
+.track input { -webkit-appearance: none; appearance: none; width: 100%; height: .42rem; border-radius: 1rem; cursor: pointer; background: linear-gradient(90deg, var(--sea) var(--v, 0%), #c4e2f3 var(--v, 0%)); }
+.track input::-webkit-slider-thumb { -webkit-appearance: none; width: .95rem; height: .95rem; border-radius: 50%; background: #fff; border: .2rem solid var(--sea); }
+.track input::-moz-range-thumb { width: .6rem; height: .6rem; border-radius: 50%; background: #fff; border: .2rem solid var(--sea); }
+.track i { position: absolute; width: .16rem; height: .42rem; background: #fff; pointer-events: none; }
+.stage { position: relative; flex: 1; min-height: 0; background-color: #FCFEFF; background-image: linear-gradient(#e3eff8 1px, transparent 1px), linear-gradient(90deg, #e3eff8 1px, transparent 1px); background-size: 1.5rem 1.5rem; background-position: center; }
+.stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+svg text { font-family: var(--font); }
+.cap { flex: none; height: 3.7rem; padding: 0 .9rem; background: #fff; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 1.04rem; font-weight: 700; line-height: 1.5; text-wrap: balance; }
+.fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font: 700 .86em/1.12 var(--n); margin: 0 .12em; color: var(--sea-deep); }
+.fr b { font-weight: 700; padding: 0 .2em; } .fr b + b { border-top: .11em solid; }
+.eq { font-family: var(--n); color: var(--sea-deep); white-space: nowrap; }
+.poster { position: absolute; inset: 0; width: 100%; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7rem; background: #F5FBFF; color: var(--sea-deep); }
+.poster[hidden] { display: none; }
+.poster strong { font: 800 1.55rem/1.7 var(--disp); padding: 0 1rem; }
+.poster .go { width: 3.7rem; height: 3.7rem; border-radius: 50%; background: var(--sea); color: #fff; display: grid; place-items: center; box-shadow: 0 .4rem 1.2rem rgba(7, 89, 133, .3); }
+.poster .go svg { width: 1.7rem; height: 1.7rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-aspect-ratio: 11/10) { html { font-size: clamp(9.5px, min(3.3vw, 3.3vh), 26px); } .cap { height: 4.6rem; } #again span { display: none; } }
+@media (max-width: 430px) { .row { gap: .25rem; } .row button { padding: 0 .45rem; font-size: .98rem; } .row #play { min-width: 8.6rem; } #again span { display: none; } }
+.stage:has(.poster:not([hidden])) > svg { visibility: hidden; }
+
+html:lang(zh){--font:"Pretendard Variable","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;--disp:var(--font)}
+html:lang(ja){--font:"Yu Gothic UI","Hiragino Sans","Noto Sans JP","Meiryo",sans-serif;--disp:var(--font)}
+html:lang(th){--font:"Noto Sans Thai","Leelawadee UI",sans-serif;--disp:var(--font)}
+html:lang(km){--font:"Noto Sans Khmer","Leelawadee UI","Khmer UI",sans-serif;--disp:var(--font)}
+html:lang(ru),html:lang(mn),html:lang(vi),html:lang(uz){--disp:var(--font)}
+html:lang(th) .cap, html:lang(km) .cap { font-size: .98rem; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.200v13.600a1 1 0 0 0 1.500.9l11-6.800a1 1 0 0 0 0-1.800l-11-6.800A1 1 0 0 0 8 5.200Z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.500" width="4.500" height="15" rx="1.500" fill="currentColor"/><rect x="13.500" y="4.500" width="4.500" height="15" rx="1.500" fill="currentColor"/></symbol>
+  <symbol id="i-again" viewBox="0 0 24 24"><path d="M5 12a7.500 7.500 0 1 0 2.400-5.500M7 2.800v4.200h4.200" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<div class="bar">
+  <div class="row">
+    <button type="button" id="play"><svg class="i" aria-hidden="true"><use id="playI" href="#i-play"></use></svg><span id="playT"></span></button>
+    <div class="tabs"><button type="button"></button><button type="button"></button><button type="button"></button></div>
+    <button type="button" id="again"><svg class="i" aria-hidden="true"><use href="#i-again"></use></svg><span id="againT"></span></button>
+  </div>
+  <div class="track"><input type="range" id="seek" min="0" step="any" value="0"><i></i><i></i></div>
+</div>
+<div class="stage" id="stage">
+  <svg id="scene" role="img"></svg>
+  <button type="button" class="poster" id="poster"><strong id="ask"></strong><span class="go"><svg aria-hidden="true"><use href="#i-play"></use></svg></span></button>
+</div>
+<div class="cap" id="cap" aria-live="polite"><p></p></div>
+<script>
+const DUR = [11.5, 11, 14], CUE = [[0, 4, 8.2], [0, 4, 7.6], [0, 4.2, 9.4]];
+const T = {
+ "ko": {
+  "ui": [
+   "자동 설명 보기",
+   "일시정지",
+   "다시 보기",
+   "재생 위치",
+   "%단계"
+  ],
+  "title": "쌓기나무로 알아보는 직육면체의 부피",
+  "ask": "<가로 × 세로 × 높이>로|왜 부피를 구할 수 있을까요?",
+  "d": [
+   "가로",
+   "세로",
+   "높이"
+  ],
+  "n": [
+   "1층의 개수",
+   "층수"
+  ],
+  "cap": [
+   [
+    "한 모서리가 1 cm인 쌓기나무 1개의 부피는 1 cm³예요.",
+    "상자 바닥에 가로로 4개씩, 세로로 3줄 놓아요.",
+    "1층에는 쌓기나무가 <4 × 3 = 12>개 있어요."
+   ],
+   [
+    "똑같은 층을 하나 더 쌓아요. 2층까지 <12 × 2 = 24>개예요.",
+    "3층까지 쌓으면 <12 × 3 = 36>개예요.",
+    "1층의 개수에 층수를 곱하면 전체 개수를 알 수 있어요."
+   ],
+   [
+    "1 cm³ 쌓기나무가 36개이니까 부피는 36 cm³예요.",
+    "가로 4개는 4 cm, 세로 3줄은 3 cm, 3층은 높이 3 cm와 같아요.",
+    "그래서 직육면체의 부피는 <가로 × 세로 × 높이>로 구해요."
+   ]
+  ]
+ },
+ "ko-easy": {
+  "ui": [
+   "설명 보기",
+   "잠깐 멈춤",
+   "다시 보기",
+   "재생 위치",
+   "%단계"
+  ],
+  "title": "쌓기나무로 부피 구하기",
+  "ask": "상자의 부피는|어떻게 구할까요?",
+  "d": [
+   "가로",
+   "세로",
+   "높이"
+  ],
+  "n": [
+   "1층의 개수",
+   "층수"
+  ],
+  "cap": [
+   [
+    "이 쌓기나무 1개의 부피는 1 cm³예요.",
+    "가로로 4개씩, 세로로 3줄 놓아요.",
+    "1층에 <4 × 3 = 12>개가 있어요."
+   ],
+   [
+    "한 층을 더 쌓아요. <12 × 2 = 24>개예요.",
+    "3층까지 쌓아요. <12 × 3 = 36>개예요.",
+    "1층의 개수에 층수를 곱해요."
+   ],
+   [
+    "쌓기나무가 36개예요. 부피는 36 cm³예요.",
+    "가로는 4 cm, 세로는 3 cm, 높이는 3 cm예요.",
+    "부피는 <가로 × 세로 × 높이>예요."
+   ]
+  ]
+ },
+ "en": {
+  "ui": [
+   "Play all",
+   "Pause",
+   "Replay",
+   "Playback position",
+   "Step %"
+  ],
+  "title": "Volume of a box with 1 cm³ cubes",
+  "ask": "Why is volume|<length × width × height>?",
+  "d": [
+   "length",
+   "width",
+   "height"
+  ],
+  "n": [
+   "cubes in one layer",
+   "layers"
+  ],
+  "cap": [
+   [
+    "A cube with edges of 1 cm has a volume of 1 cm³.",
+    "Place 4 cubes along the length, in 3 rows.",
+    "The first layer has <4 × 3 = 12> cubes."
+   ],
+   [
+    "Add another layer just like it: <12 × 2 = 24> cubes.",
+    "With 3 layers there are <12 × 3 = 36> cubes.",
+    "Cubes in one layer times the number of layers gives them all."
+   ],
+   [
+    "There are 36 cubes of 1 cm³, so the volume is 36 cm³.",
+    "4 cubes long is 4 cm, 3 rows is 3 cm, and 3 layers is 3 cm high.",
+    "So the volume of a box is <length × width × height>."
+   ]
+  ]
+ },
+ "zh": {
+  "ui": [
+   "自动讲解",
+   "暂停",
+   "重播",
+   "播放位置",
+   "第%步"
+  ],
+  "title": "用小正方体认识长方体的体积",
+  "ask": "为什么体积是|<长 × 宽 × 高>？",
+  "d": [
+   "长",
+   "宽",
+   "高"
+  ],
+  "n": [
+   "一层的个数",
+   "层数"
+  ],
+  "cap": [
+   [
+    "棱长1 cm的小正方体，体积是1 cm³。",
+    "沿着长摆4个，沿着宽摆3排。",
+    "第一层有 <4 × 3 = 12> 个。"
+   ],
+   [
+    "再放同样的一层，两层共 <12 × 2 = 24> 个。",
+    "放到三层，共 <12 × 3 = 36> 个。",
+    "一层的个数乘层数，就是总个数。"
+   ],
+   [
+    "有36个1 cm³的小正方体，所以体积是36 cm³。",
+    "4个就是长4 cm，3排就是宽3 cm，3层就是高3 cm。",
+    "所以长方体的体积是 <长 × 宽 × 高>。"
+   ]
+  ]
+ },
+ "vi": {
+  "ui": [
+   "Xem tự động",
+   "Tạm dừng",
+   "Xem lại",
+   "Vị trí phát",
+   "Bước %"
+  ],
+  "title": "Thể tích hình hộp chữ nhật",
+  "ask": "Vì sao thể tích là|<dài × rộng × cao>?",
+  "d": [
+   "dài",
+   "rộng",
+   "cao"
+  ],
+  "n": [
+   "số khối một lớp",
+   "số lớp"
+  ],
+  "cap": [
+   [
+    "Khối lập phương cạnh 1 cm có thể tích 1 cm³.",
+    "Xếp 4 khối theo chiều dài, thành 3 hàng.",
+    "Lớp thứ nhất có <4 × 3 = 12> khối."
+   ],
+   [
+    "Xếp thêm một lớp nữa: <12 × 2 = 24> khối.",
+    "Xếp đến 3 lớp thì có <12 × 3 = 36> khối.",
+    "Lấy số khối một lớp nhân với số lớp."
+   ],
+   [
+    "Có 36 khối 1 cm³ nên thể tích là 36 cm³.",
+    "4 khối là dài 4 cm, 3 hàng là rộng 3 cm, 3 lớp là cao 3 cm.",
+    "Vậy thể tích hình hộp là <dài × rộng × cao>."
+   ]
+  ]
+ },
+ "ja": {
+  "ui": [
+   "自動で見る",
+   "一時停止",
+   "もう一度",
+   "再生位置",
+   "ステップ%"
+  ],
+  "title": "積み木で考える直方体の体積",
+  "ask": "体積はなぜ|<横 × 縦 × 高さ> なの？",
+  "d": [
+   "横",
+   "縦",
+   "高さ"
+  ],
+  "n": [
+   "1段の数",
+   "段の数"
+  ],
+  "cap": [
+   [
+    "1辺が1 cmの積み木1この体積は1 cm³です。",
+    "横に4こずつ、縦に3列ならべます。",
+    "1段目には <4 × 3 = 12> こあります。"
+   ],
+   [
+    "同じ段をもう1段積みます。<12 × 2 = 24> こです。",
+    "3段まで積むと <12 × 3 = 36> こです。",
+    "1段の数に段の数をかけると、全部の数がわかります。"
+   ],
+   [
+    "1 cm³の積み木が36こなので、体積は36 cm³です。",
+    "4こは横4 cm、3列は縦3 cm、3段は高さ3 cmです。",
+    "だから直方体の体積は <横 × 縦 × 高さ> です。"
+   ]
+  ]
+ },
+ "ru": {
+  "ui": [
+   "Смотреть всё",
+   "Пауза",
+   "Заново",
+   "Позиция",
+   "Шаг %"
+  ],
+  "title": "Объём коробки из кубиков",
+  "ask": "Почему объём — это|<длина × ширина × высота>?",
+  "d": [
+   "длина",
+   "ширина",
+   "высота"
+  ],
+  "n": [
+   "кубиков в слое",
+   "слоёв"
+  ],
+  "cap": [
+   [
+    "Объём кубика с ребром 1 см равен 1 см³.",
+    "Кладём 4 кубика в длину, всего 3 ряда.",
+    "В первом слое <4 × 3 = 12> кубиков."
+   ],
+   [
+    "Кладём ещё один такой слой: <12 × 2 = 24> кубика.",
+    "В трёх слоях <12 × 3 = 36> кубиков.",
+    "Число кубиков в слое умножаем на число слоёв."
+   ],
+   [
+    "36 кубиков по 1 см³, значит, объём равен 36 см³.",
+    "4 кубика — длина 4 см, 3 ряда — ширина 3 см, 3 слоя — высота 3 см.",
+    "Объём коробки: <длина × ширина × высота>."
+   ]
+  ]
+ },
+ "th": {
+  "ui": [
+   "เล่นทั้งหมด",
+   "หยุดชั่วคราว",
+   "ดูอีกครั้ง",
+   "ตำแหน่ง",
+   "ขั้นที่ %"
+  ],
+  "title": "ปริมาตรของกล่องจากลูกบาศก์",
+  "ask": "ทำไมปริมาตรคือ|<ยาว × กว้าง × สูง>",
+  "d": [
+   "ยาว",
+   "กว้าง",
+   "สูง"
+  ],
+  "n": [
+   "จำนวนในหนึ่งชั้น",
+   "จำนวนชั้น"
+  ],
+  "cap": [
+   [
+    "ลูกบาศก์ที่มีด้านยาว 1 cm มีปริมาตร 1 cm³",
+    "วางตามความยาว 4 ลูก จำนวน 3 แถว",
+    "ชั้นแรกมี <4 × 3 = 12> ลูก"
+   ],
+   [
+    "วางอีกหนึ่งชั้น รวม <12 × 2 = 24> ลูก",
+    "วางถึง 3 ชั้น รวม <12 × 3 = 36> ลูก",
+    "จำนวนในหนึ่งชั้นคูณจำนวนชั้นได้จำนวนทั้งหมด"
+   ],
+   [
+    "มีลูกบาศก์ 1 cm³ อยู่ 36 ลูก ปริมาตรจึงเป็น 36 cm³",
+    "4 ลูกคือยาว 4 cm 3 แถวคือกว้าง 3 cm 3 ชั้นคือสูง 3 cm",
+    "ปริมาตรของกล่องจึงเป็น <ยาว × กว้าง × สูง>"
+   ]
+  ]
+ },
+ "tl": {
+  "ui": [
+   "I-play lahat",
+   "I-pause",
+   "Ulitin",
+   "Posisyon",
+   "Hakbang %"
+  ],
+  "title": "Volume ng kahon gamit ang mga cube",
+  "ask": "Bakit ang volume ay|<haba × lapad × taas>?",
+  "d": [
+   "haba",
+   "lapad",
+   "taas"
+  ],
+  "n": [
+   "cube sa isang patong",
+   "bilang ng patong"
+  ],
+  "cap": [
+   [
+    "Ang cube na 1 cm ang gilid ay may volume na 1 cm³.",
+    "Maglagay ng 4 na cube sa haba, sa 3 hanay.",
+    "May <4 × 3 = 12> cube sa unang patong."
+   ],
+   [
+    "Magdagdag ng isa pang patong: <12 × 2 = 24> cube.",
+    "Sa 3 patong, may <12 × 3 = 36> cube.",
+    "I-multiply ang cube sa isang patong sa bilang ng patong."
+   ],
+   [
+    "May 36 na cube na 1 cm³, kaya 36 cm³ ang volume.",
+    "4 na cube ay 4 cm, 3 hanay ay 3 cm, at 3 patong ay 3 cm.",
+    "Kaya ang volume ng kahon ay <haba × lapad × taas>."
+   ]
+  ]
+ },
+ "km": {
+  "ui": [
+   "មើលទាំងអស់",
+   "ផ្អាក",
+   "មើលម្ដងទៀត",
+   "ទីតាំង",
+   "ជំហាន %"
+  ],
+  "title": "មាឌប្រអប់ដោយប្រើគូប",
+  "ask": "ហេតុអ្វីមាឌស្មើ|<បណ្ដោយ × ទទឹង × កម្ពស់>?",
+  "d": [
+   "បណ្ដោយ",
+   "ទទឹង",
+   "កម្ពស់"
+  ],
+  "n": [
+   "ចំនួនគូបមួយជាន់",
+   "ចំនួនជាន់"
+  ],
+  "cap": [
+   [
+    "គូបដែលមានទ្រនុង 1 cm មានមាឌ 1 cm³។",
+    "ដាក់ 4 គូបតាមបណ្ដោយ ចំនួន 3 ជួរ។",
+    "ជាន់ទីមួយមាន <4 × 3 = 12> គូប។"
+   ],
+   [
+    "ដាក់មួយជាន់ទៀត បាន <12 × 2 = 24> គូប។",
+    "ដាក់ដល់ 3 ជាន់ បាន <12 × 3 = 36> គូប។",
+    "យកចំនួនគូបមួយជាន់ គុណនឹងចំនួនជាន់។"
+   ],
+   [
+    "មានគូប 1 cm³ ចំនួន 36 ដូច្នេះមាឌគឺ 36 cm³។",
+    "4 គូបគឺ 4 cm, 3 ជួរគឺ 3 cm, 3 ជាន់គឺ 3 cm។",
+    "ដូច្នេះមាឌ គឺ <បណ្ដោយ × ទទឹង × កម្ពស់>។"
+   ]
+  ]
+ },
+ "mn": {
+  "ui": [
+   "Бүгдийг үзэх",
+   "Түр зогсоох",
+   "Дахин үзэх",
+   "Байрлал",
+   "%-р алхам"
+  ],
+  "title": "Шоогоор хайрцгийн эзлэхүүн олох",
+  "ask": "Эзлэхүүн яагаад|<урт × өргөн × өндөр> вэ?",
+  "d": [
+   "урт",
+   "өргөн",
+   "өндөр"
+  ],
+  "n": [
+   "нэг давхрын шоо",
+   "давхрын тоо"
+  ],
+  "cap": [
+   [
+    "1 см ирмэгтэй шооны эзлэхүүн 1 см³.",
+    "Уртын дагуу 4 шоо, 3 эгнээ тавина.",
+    "Нэгдүгээр давхарт <4 × 3 = 12> шоо байна."
+   ],
+   [
+    "Ижил давхар нэмбэл <12 × 2 = 24> шоо болно.",
+    "3 давхар өрвөл <12 × 3 = 36> шоо болно.",
+    "Нэг давхрын шоог давхрын тоогоор үржүүлнэ."
+   ],
+   [
+    "1 см³ шоо 36 байгаа тул эзлэхүүн 36 см³.",
+    "4 шоо нь 4 см урт, 3 эгнээ нь 3 см өргөн, 3 давхар нь 3 см өндөр.",
+    "Иймд эзлэхүүн нь <урт × өргөн × өндөр>."
+   ]
+  ]
+ },
+ "uz": {
+  "ui": [
+   "Ko‘rish",
+   "To‘xtatish",
+   "Qayta",
+   "Joyi",
+   "%-qadam"
+  ],
+  "title": "Kubchalar yordamida quti hajmi",
+  "ask": "Nega hajm|<bo‘yi × eni × balandligi>?",
+  "d": [
+   "bo‘yi",
+   "eni",
+   "balandligi"
+  ],
+  "n": [
+   "bir qavatdagi kubchalar",
+   "qavatlar soni"
+  ],
+  "cap": [
+   [
+    "Qirrasi 1 cm bo‘lgan kubchaning hajmi 1 cm³.",
+    "Bo‘yiga 4 tadan, 3 qator qo‘yamiz.",
+    "Birinchi qavatda <4 × 3 = 12> ta kubcha bor."
+   ],
+   [
+    "Yana bir qavat qo‘shamiz: <12 × 2 = 24> ta.",
+    "3 qavat bo‘lsa, <12 × 3 = 36> ta kubcha.",
+    "Bir qavatdagi sonni qavatlar soniga ko‘paytiramiz."
+   ],
+   [
+    "1 cm³ li 36 ta kubcha bor, demak hajm 36 cm³.",
+    "4 ta — bo‘yi 4 cm, 3 qator — eni 3 cm, 3 qavat — balandligi 3 cm.",
+    "Demak, quti hajmi: <bo‘yi × eni × balandligi>."
+   ]
+  ]
+ }
+};
+const DEFS = '', DA = 'var(--da)', DB = 'var(--db)', DH = 'var(--dh)', HUE = ['#8ED1F5', '#FFD28F', '#AFE0A8'];
+/* 비스듬히 본 입체: x는 오른쪽 아래, y는 왼쪽 아래, z는 위 */
+const P = (x, y, z, s) => [(x - y) * .866 * s, (x + y) * .5 * s - z * s];
+const pts = a => a.map(q => f(q[0]) + ' ' + f(q[1])).join('L');
+const CM = () => lang === 'ru' || lang === 'mn' ? 'см' : 'cm', M = () => lang === 'ru' || lang === 'mn' ? 'м' : 'm';
+const halo = (x, y, c, s, color, o = 1) => g(x, y, '<text y="' + f(s * .355) + '" text-anchor="middle" style="font-family:var(--n)" font-weight="700" font-size="' + s + '" fill="' + color + '" stroke="#FCFEFF" stroke-width="' + f(s * .28) + '" stroke-linejoin="round" paint-order="stroke">' + c + '</text>', o);
+const glow = (x, y, w, h, o, k = 0) => '<rect x="' + (x - w / 2) + '" y="' + (y - h / 2) + '" width="' + w + '" height="' + h + '" rx="12" fill="var(--sea-pastel)" stroke="var(--cmp)" stroke-width="' + f(1.6 + k * 2.500) + '" opacity="' + f(o) + '"/>';
+const sp = (c, s) => '<tspan fill="' + c + '">' + s + '</tspan>';
+
+const cube = (x, y, z, s, c) => { const q = (...v) => P(...v, s), top = [q(x, y, z + 1), q(x + 1, y, z + 1), q(x + 1, y + 1, z + 1), q(x, y + 1, z + 1)], left = [q(x, y + 1, z + 1), q(x + 1, y + 1, z + 1), q(x + 1, y + 1, z), q(x, y + 1, z)], right = [q(x + 1, y, z + 1), q(x + 1, y + 1, z + 1), q(x + 1, y + 1, z), q(x + 1, y, z)];
+  const one = (a, d) => '<path d="M' + pts(a) + 'Z" fill="' + c + '"/>' + (d ? '<path d="M' + pts(a) + 'Z" fill="#17324d" opacity="' + d + '"/>' : '') + '<path d="M' + pts(a) + 'Z" fill="none" stroke="#33536f" stroke-width="1.100" stroke-linejoin="round"/>';
+  return one(top, 0) + one(left, .1) + one(right, .2); };
+const S = 27, OX = 116, OY = 146;
+const layer = z => { let o = ''; for (let y = 0; y < 3; y++) for (let x = 0; x < 4; x++) o += cube(x, y, z, S, HUE[z]); return o; };
+const floor = () => '<path d="M' + pts([P(-.25, -.25, 0, S), P(4.25, -.25, 0, S), P(4.25, 3.25, 0, S), P(-.25, 3.25, 0, S)]) + 'Z" fill="#e6f3fb" stroke="#a9cfe6" stroke-width="1.200"/>';
+const dims = (o, unit, h) => { const a = P(2, 3, 0, S), b = P(4, 1.5, 0, S), c = P(4, 0, h / 2, S), t2 = n => n + (unit ? ' ' + CM() : ''); return halo(a[0] - 17, a[1] + 17, t2(4), 20, DA, o[0]) + halo(b[0] + 19, b[1] + 17, t2(3), 20, DB, o[1]) + halo(c[0] + (unit ? 27 : 17), c[1], t2(h), 20, DH, o[2]); };
+const tag = (y, n, c, x, o) => g(24, y, '<circle r="13" fill="' + c + '"/>' + num(n, 15, '#fff') + g(22, 0, label(x, 15, c, 'start')), o);
+const scenes = [
+  s => {
+    const m = p(s, 3.5, 4.2), big = mix(3, 1, m); let o = '', c0 = P(.5, .5, .5, S), c = P(.5, .5, .5, S);
+    for (let i = 0; i < 12; i++) { const k = i ? p(s, 4.4 + i * .24, 4.9 + i * .24) : m; if (i && k <= 0) continue; o += i ? g(0, -46 * (1 - k), cube(i % 4, i / 4 | 0, 0, S, HUE[0]), clamp(k * 3)) : k >= 1 ? cube(0, 0, 0, S, HUE[0]) : ''; }
+    const one = m < 1 ? g(mix(9, c0[0], m), mix(0, c0[1], m), g(-c[0] * big, -c[1] * big, cube(0, 0, 0, S * big, HUE[0]))) + g(0, 0, halo(-48, 77, '1 ' + CM(), 18, DA) + halo(66, 77, '1 ' + CM(), 18, DB) + halo(104, -4, '1 ' + CM(), 18, DH), 1 - p(s, 3.2, 3.5)) : '';
+    return [g(OX, OY, g(0, 0, floor(), p(s, 3.4, 4)) + o + one + dims([p(s, 7.6, 8), p(s, 8, 8.4), 0], 0, 1)),
+      g(125, 105, num('1 ' + CM() + '³', 54, 'var(--cmp)'), 1 - p(s, 7.6, 8.1), pop(s, .8)) + glow(125, 96, 226, 74, p(s, 8.6, 9), beat(s, 9, 10.6)) + g(125, 96, num(sp(DA, 4) + ' × ' + sp(DB, 3) + ' = 12', 42), 1, pop(s, 8.4)) + g(125, 158, label(T[lang].n[0], 17, 'var(--ink)'), p(s, 9, 9.5))];
+  },
+  s => {
+    const k1 = p(s, .5, 1.8), k2 = p(s, 4.2, 5.4), n = k2 > .97 ? 3 : k1 > .97 ? 2 : 1, z = p(s, 7.6, 8.1);
+    return [g(OX, OY, floor() + layer(0) + (k1 ? g(0, -60 * (1 - k1), layer(1), clamp(k1 * 3)) : '') + (k2 ? g(0, -60 * (1 - k2), layer(2), clamp(k2 * 3)) : '') + dims([1, 1, 1], 0, n)),
+      glow(125, 88, 236, 74, z, beat(s, 8, 9.8)) + g(125, 88, num('12 × ' + sp(DH, n) + ' = ' + 12 * n, 42)) + tag(158, 12, 'var(--cmp)', T[lang].n[0], p(s, 7.8, 8.4)) + tag(194, n, DH, T[lang].n[1], p(s, 8.4, 9))];
+  },
+  s => {
+    const u = T[lang], z = p(s, 9.4, 9.9), w = u.d.join(' × ').length, fs = Math.min(18, 372 / w);
+    return [g(OX, OY, floor() + layer(0) + layer(1) + layer(2) + dims([p(s, 4.4, 4.9), p(s, 5.6, 6.1), p(s, 6.8, 7.3)], 1, 3) + g(0, 0, dims([1, 1, 1], 0, 3), 1 - p(s, 4.1, 4.4))),
+      g(125, 42, num('36 ' + CM() + '³', 44, 'var(--cmp)'), 1, pop(s, .5)) + tag(92, 4, DA, u.d[0] + ' 4 ' + CM(), p(s, 4.4, 4.9)) + tag(124, 3, DB, u.d[1] + ' 3 ' + CM(), p(s, 5.6, 6.1)) + tag(156, 3, DH, u.d[2] + ' 3 ' + CM(), p(s, 6.8, 7.3)) +
+      glow(125, 218, 250, 76, z, beat(s, 10.2, 12.2)) + g(125, 203, label(u.d.map((x, i) => sp([DA, DB, DH][i], x)).join(' × '), fs), z) + g(125, 233, num(sp(DA, 4) + ' × ' + sp(DB, 3) + ' × ' + sp(DH, 3) + ' = 36', 26), z)];
+  }];
+const make = k => (s, b) => { const [l, r] = scenes[k](s); return b.wide ? g(0, 0, l) + g(272, 0, r) : g(50, 4, l) + g(45, 262, r); };
+const SCENE = [make(0), make(1), make(2)];
+
+const $ = id => document.getElementById(id), svg = $('scene'), TOTAL = DUR.reduce((a, b) => a + b), START = DUR.map((_, i) => DUR.slice(0, i).reduce((a, b) => a + b, 0));
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lang = 'ko', t = 0, stopAt = 0, playing = false, last = 0, box, shownCap = '';
+
+/* 그리기 도구: 모든 장면은 시각 t 하나로 정해진다 */
+const clamp = x => Math.min(1, Math.max(0, x)), mix = (a, b, k) => a + (b - a) * k, f = x => +x.toFixed(2);
+const p = (s, a, b) => { const k = clamp((s - a) / (b - a)); return k * k * (3 - 2 * k); };
+const pop = (s, a) => { const k = clamp((s - a) / .5); return k <= 0 ? 0 : k >= 1 ? 1 : 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2; };
+const beat = (s, a, b) => s > a && s < b ? Math.sin((s - a) / (b - a) * Math.PI) : 0;
+const g = (x, y, inner, o = 1, k = 1, r = 0) => o <= .004 || k <= .004 ? '' : `<g transform="translate(${f(x)} ${f(y)})${r ? ` rotate(${f(r)})` : ''}${k === 1 ? '' : ` scale(${f(k)})`}"${o < 1 ? ` opacity="${f(o)}"` : ''}>${inner}</g>`;
+/* 숫자·기호: (0, 0)이 글자 한가운데 */
+const num = (c, s, color = 'var(--ink)') => `<text y="${f(s * .355)}" text-anchor="middle" style="font-family:var(--n)" font-weight="700" font-size="${s}" fill="${color}">${c}</text>`;
+const label = (c, s, color = 'var(--ink)', anchor = 'middle', w = 700) => `<text y="${f(s * .35)}" text-anchor="${anchor}" font-weight="${w}" font-size="${s}" fill="${color}">${c}</text>`;
+const divide = (s, color = 'var(--ink)', dots = 1) => `<path d="M${f(-s * .27)} 0H${f(s * .27)}" stroke="${color}" stroke-width="${f(s * .1)}" stroke-linecap="round"/><g opacity="${f(dots)}" fill="${color}"><circle cy="${f(-s * .22)}" r="${f(s * .072)}"/><circle cy="${f(s * .22)}" r="${f(s * .072)}"/></g>`;
+const times = (s, color = 'var(--ink)') => `<path d="M${f(-s * .18)} ${f(-s * .18)}L${f(s * .18)} ${f(s * .18)}M${f(s * .18)} ${f(-s * .18)}L${f(-s * .18)} ${f(s * .18)}" stroke="${color}" stroke-width="${f(s * .1)}" stroke-linecap="round"/>`;
+const equal = (s, color = 'var(--ink)') => `<path d="M${f(-s * .23)} ${f(-s * .11)}H${f(s * .23)}M${f(-s * .23)} ${f(s * .11)}H${f(s * .23)}" stroke="${color}" stroke-width="${f(s * .095)}" stroke-linecap="round"/>`;
+const plus = (s, color = 'var(--ink)') => `<path d="M${f(-s * .23)} 0H${f(s * .23)}M0 ${f(-s * .23)}V${f(s * .23)}" stroke="${color}" stroke-width="${f(s * .095)}" stroke-linecap="round"/>`;
+const barW = (s, n) => s * (.5 + n * .42);
+const frac = (n, d, s, cn = 'var(--cmp)', cd = 'var(--base)', w = 1) => `<g>${g(0, -s * .58, num(n, s, cn))}<path d="M${f(-barW(s, w) / 2)} 0H${f(barW(s, w) / 2)}" stroke="var(--ink)" stroke-width="${f(s * .09)}" stroke-linecap="round"/>${g(0, s * .6, num(d, s, cd))}</g>`;
+
+/* 자막 속 {1/3} 은 세로 분수, <2 ÷ 3> 은 수식 */
+const readFr = (a, b) => lang.startsWith('ko') ? b + '분의 ' + a : lang === 'ja' ? b + '分の' + a : lang === 'zh' ? b + '分之' + a : a + '/' + b;
+const rich = s => s.replace(/(\d) (?=(cm|m|см|м)(?![a-zа-я]))/g, '$1' + String.fromCharCode(160)).replace('|', '\u0003').replace(/<([^>]+)>/g, (_, e) => '\u0001' + e + '\u0002').replace(/\{(\w+)\/(\w+)\}/g, (_, a, b) => `<span class="fr" role="img" aria-label="${readFr(a, b)}"><b>${a}</b><b>${b}</b></span>`).replace(/\u0001/g, '<span class="eq">').replace(/\u0002/g, '</span>').replace('\u0003', '<br>');
+
+const stepAt = s => s >= START[2] ? 2 : s >= START[1] ? 1 : 0;
+function draw() {
+  const k = stepAt(t), s = calm ? DUR[k] - .01 : t - START[k];
+  svg.innerHTML = DEFS + SCENE[k](s, box);
+  let c = 0; CUE[k].forEach((at, i) => { if (t - START[k] >= at) c = i; });
+  const text = T[lang].cap[k][c];
+  if (text !== shownCap) { shownCap = text; $('cap').firstElementChild.innerHTML = rich(text); }
+  document.querySelectorAll('.tabs button').forEach((b, i) => i === k ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
+  $('seek').value = t; $('seek').style.setProperty('--v', t / TOTAL * 100 + '%');
+  $('seek').setAttribute('aria-valuetext', T[lang].ui[4].replace('%', k + 1));
+}
+function buttons() {
+  const u = T[lang]; $('playT').textContent = playing ? u.ui[1] : u.ui[0]; $('playI').setAttribute('href', playing ? '#i-pause' : '#i-play');
+}
+function tick(now) {
+  if (!playing) return;
+  t += Math.min(.1, (now - last) / 1000); last = now;
+  if (t >= stopAt) { t = stopAt - .001; playing = false; buttons(); }
+  draw(); if (playing) requestAnimationFrame(tick);
+}
+function run(from, to) {
+  $('poster').hidden = true; t = from; stopAt = to; last = performance.now();
+  if (!playing) { playing = true; requestAnimationFrame(tick); }
+  buttons(); draw();
+}
+const pause = () => { playing = false; buttons(); };
+/* 자동 재생은 끝까지, 단계 버튼은 그 단계만 재생하고 멈춘다 */
+$('play').onclick = () => playing ? pause() : run(t >= TOTAL - .01 ? 0 : t, TOTAL);
+$('poster').onclick = () => { run(0, TOTAL); $('play').focus({ preventScroll: true }); };
+$('again').onclick = () => run(0, TOTAL);
+document.querySelectorAll('.tabs button').forEach((b, i) => b.onclick = () => run(START[i], START[i] + DUR[i]));
+$('seek').max = TOTAL - .001; $('seek').oninput = e => { pause(); $('poster').hidden = true; t = +e.target.value; draw(); };
+START.slice(1).forEach((s, i) => { document.querySelectorAll('.track i')[i].style.left = s / TOTAL * 100 + '%'; });
+
+/* 넓은 화면은 좌우, 긴 화면은 위아래로 배치 */
+function layout() {
+  const r = $('stage').getBoundingClientRect(); if (!r.width || !r.height) return;
+  const wide = Math.min(r.width / 540, r.height / 270) >= Math.min(r.width / 340, r.height / 530);
+  box = { wide, w: wide ? 540 : 340, h: wide ? 270 : 530 };
+  svg.setAttribute('viewBox', `0 0 ${box.w} ${box.h}`); draw();
+}
+function setLang(l) {
+  lang = Object.hasOwn(T, l) ? l : 'en';
+  const u = T[lang];
+  document.documentElement.lang = lang === 'ko-easy' ? 'ko' : lang; document.title = u.title;
+  $('ask').innerHTML = rich(u.ask); $('againT').textContent = u.ui[2]; $('again').title = u.ui[2]; $('again').setAttribute('aria-label', u.ui[2]);
+  $('poster').setAttribute('aria-label', u.ui[0]); $('seek').setAttribute('aria-label', u.ui[3]); svg.setAttribute('aria-label', u.title);
+  document.querySelectorAll('.tabs button').forEach((b, i) => b.textContent = u.ui[4].replace('%', i + 1));
+  shownCap = ''; buttons(); if (box) draw();
+}
+/* 방향키로 재생 위치를 옮길 때 책장이 넘어가지 않게 */
+$('seek').addEventListener('keydown', e => { if (e.key.startsWith('Arrow')) e.stopPropagation(); });
+addEventListener('message', e => {
+  const m = e.data; if (!m || typeof m !== 'object') return;
+  if (m.type === 'set-lang') setLang(m.lang);
+  if (m.type === 'set-cvd') document.documentElement.classList.toggle('cvd-mode', !!m.enabled);
+});
+setLang('ko'); new ResizeObserver(layout).observe($('stage')); layout();
+if (parent !== window) parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>

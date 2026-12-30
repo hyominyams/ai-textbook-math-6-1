@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>비와 비율</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@600;700;800&family=Noto+Sans+Thai:wght@600;700;800&display=swap">
+<style>
+:root { --teal: #0F766E; --teal-deep: #115E59; --teal-pastel: #CCFBF1; --teal-soft: #F0FDFA; --navy: #2B4C7E; --ink: #2a2230; --line: #b5ddd6;
+  --cmp: #0F766E; --base: #2B4C7E; --fill: #14A396; --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; --disp: "NanumSquareRound", var(--font); --n: "Outfit", "NanumSquareRound", "Segoe UI", sans-serif; }
+/* 색약 모드: Okabe-Ito */
+.cvd-mode { --cmp: #0072B2; --base: #B34700; --fill: #0072B2; --teal-pastel: #D6EBF7; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: clamp(10px, min(2.96vw, 4.21vh), 27px); }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+body { font-family: var(--font); color: var(--ink); background: #FCFFFE; word-break: keep-all; user-select: none; display: flex; flex-direction: column; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: .18rem solid var(--navy); outline-offset: .1rem; }
+.i { width: 1.15em; height: 1.15em; flex: none; }
+.bar { flex: none; padding: .42rem .6rem .1rem; background: var(--teal-soft); border-bottom: 1px solid var(--line); }
+.row { display: flex; gap: .35rem; align-items: center; }
+.row button { height: 1.95rem; padding: 0 .62rem; border-radius: .55rem; border: 1px solid #8cc9c0; background: #fff; color: var(--teal-deep); font-size: .84rem; font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; }
+.row button:hover { background: var(--teal-pastel); }
+.row #play { background: var(--teal); border-color: var(--teal); color: #fff; min-width: 9.2rem; }
+.row #play:hover { background: #115E59; }
+.tabs { display: flex; gap: .3rem; margin-inline: auto; }
+.tabs button[aria-current=step] { background: var(--teal-deep); border-color: var(--teal-deep); color: #fff; }
+.track { position: relative; height: 1.15rem; display: flex; align-items: center; }
+.track input { -webkit-appearance: none; appearance: none; width: 100%; height: .42rem; border-radius: 1rem; cursor: pointer; background: linear-gradient(90deg, var(--teal) var(--v, 0%), #c4e6e0 var(--v, 0%)); }
+.track input::-webkit-slider-thumb { -webkit-appearance: none; width: .95rem; height: .95rem; border-radius: 50%; background: #fff; border: .2rem solid var(--teal); }
+.track input::-moz-range-thumb { width: .6rem; height: .6rem; border-radius: 50%; background: #fff; border: .2rem solid var(--teal); }
+.track i { position: absolute; width: .16rem; height: .42rem; background: #fff; pointer-events: none; }
+.stage { position: relative; flex: 1; min-height: 0; background-color: #FCFFFE; background-image: linear-gradient(#e3f3f0 1px, transparent 1px), linear-gradient(90deg, #e3f3f0 1px, transparent 1px); background-size: 1.5rem 1.5rem; background-position: center; }
+.stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+svg text { font-family: var(--font); }
+.cap { flex: none; height: 3.7rem; padding: 0 .9rem; background: #fff; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 1.04rem; font-weight: 700; line-height: 1.5; text-wrap: balance; }
+.fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font: 700 .86em/1.12 var(--n); margin: 0 .12em; color: var(--teal-deep); }
+.fr b { font-weight: 700; padding: 0 .2em; } .fr b + b { border-top: .11em solid; }
+.eq { font-family: var(--n); color: var(--teal-deep); white-space: nowrap; }
+.poster { position: absolute; inset: 0; width: 100%; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7rem; background: #F6FEFC; color: var(--teal-deep); }
+.poster[hidden] { display: none; }
+.poster strong { font: 800 1.55rem/1.7 var(--disp); padding: 0 1rem; }
+.poster .go { width: 3.7rem; height: 3.7rem; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; box-shadow: 0 .4rem 1.2rem rgba(17, 94, 89, .3); }
+.poster .go svg { width: 1.7rem; height: 1.7rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-aspect-ratio: 11/10) { html { font-size: clamp(9.5px, min(3.3vw, 3.3vh), 26px); } .cap { height: 4.6rem; } #again span { display: none; } }
+@media (max-width: 430px) { .row { gap: .25rem; } .row button { padding: 0 .45rem; font-size: .98rem; } .row #play { min-width: 8.6rem; } #again span { display: none; } }
+.stage:has(.poster:not([hidden])) > svg { visibility: hidden; }
+
+html:lang(zh){--font:"Pretendard Variable","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;--disp:var(--font)}
+html:lang(ja){--font:"Yu Gothic UI","Hiragino Sans","Noto Sans JP","Meiryo",sans-serif;--disp:var(--font)}
+html:lang(th){--font:"Noto Sans Thai","Leelawadee UI",sans-serif;--disp:var(--font)}
+html:lang(km){--font:"Noto Sans Khmer","Leelawadee UI","Khmer UI",sans-serif;--disp:var(--font)}
+html:lang(ru),html:lang(mn),html:lang(vi),html:lang(uz){--disp:var(--font)}
+html:lang(th) .cap, html:lang(km) .cap { font-size: .98rem; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.200v13.600a1 1 0 0 0 1.500.9l11-6.800a1 1 0 0 0 0-1.800l-11-6.800A1 1 0 0 0 8 5.200Z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.500" width="4.500" height="15" rx="1.500" fill="currentColor"/><rect x="13.500" y="4.500" width="4.500" height="15" rx="1.500" fill="currentColor"/></symbol>
+  <symbol id="i-again" viewBox="0 0 24 24"><path d="M5 12a7.500 7.500 0 1 0 2.400-5.500M7 2.800v4.200h4.200" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<div class="bar">
+  <div class="row">
+    <button type="button" id="play"><svg class="i" aria-hidden="true"><use id="playI" href="#i-play"></use></svg><span id="playT"></span></button>
+    <div class="tabs"><button type="button"></button><button type="button"></button><button type="button"></button></div>
+    <button type="button" id="again"><svg class="i" aria-hidden="true"><use href="#i-again"></use></svg><span id="againT"></span></button>
+  </div>
+  <div class="track"><input type="range" id="seek" min="0" step="any" value="0"><i></i><i></i></div>
+</div>
+<div class="stage" id="stage">
+  <svg id="scene" role="img"></svg>
+  <button type="button" class="poster" id="poster"><strong id="ask"></strong><span class="go"><svg aria-hidden="true"><use href="#i-play"></use></svg></span></button>
+</div>
+<div class="cap" id="cap" aria-live="polite"><p></p></div>
+<script>
+const DUR = [11.5, 12.5, 15], CUE = [[0, 4, 7.6], [0, 4, 8.2], [0, 5.2, 9.8]];
+const T = {
+ "ko": {
+  "ui": [
+   "자동 설명 보기",
+   "일시정지",
+   "다시 보기",
+   "재생 위치",
+   "%단계"
+  ],
+  "title": "비 3 : 5를 비율과 백분율로",
+  "ask": "비 <3 : 5>는|어떻게 <60%>가 될까요?",
+  "cmp": "비교하는 양",
+  "base": "기준량",
+  "cap": [
+   [
+    "공을 5번 던졌어요. 기준이 되는 5번이 기준량이에요.",
+    "그중 3번 들어갔어요. 기준량과 견주어 보는 3번이 비교하는 양이에요.",
+    "비로 나타내면 <3 : 5>. 기호 : 의 오른쪽에 있는 수가 기준량이에요."
+   ],
+   [
+    "비율은 비교하는 양을 기준량으로 나눈 값이에요. <3 ÷ 5>",
+    "기준량 5는 분모로, 비교하는 양 3은 분자로 가서 {3/5}이 돼요.",
+    "3 ÷ 5를 계산하면 0.6이에요. {3/5}과 0.6은 같은 비율이에요."
+   ],
+   [
+    "기준량을 100으로 늘려요. 한 칸을 20칸으로 쪼개면 모두 100칸이에요.",
+    "색칠한 3칸은 60칸이 돼요. 분모와 분자에 똑같이 20을 곱했어요.",
+    "기준량을 100으로 할 때의 비율이 백분율이에요. <{3/5} = 0.6 = 60%>"
+   ]
+  ]
+ },
+ "ko-easy": {
+  "ui": [
+   "설명 보기",
+   "잠깐 멈춤",
+   "다시 보기",
+   "재생 위치",
+   "%단계"
+  ],
+  "title": "3 : 5를 %로 바꾸기",
+  "ask": "<3 : 5>를|<%>로 바꾸어 볼까요?",
+  "cmp": "비교하는 양",
+  "base": "기준량",
+  "cap": [
+   [
+    "공을 5번 던졌어요. 5가 기준량이에요.",
+    "3번 들어갔어요. 3이 비교하는 양이에요.",
+    "<3 : 5>라고 써요. 오른쪽 5가 기준량이에요."
+   ],
+   [
+    "비교하는 양을 기준량으로 나눠요. <3 ÷ 5>",
+    "기준량 5는 아래에, 3은 위에 써요. {3/5}이에요.",
+    "3 ÷ 5는 0.6이에요. {3/5}과 0.6은 같아요."
+   ],
+   [
+    "한 칸을 20칸으로 나눠요. 모두 100칸이 돼요.",
+    "색칠한 칸은 60칸이에요. 위와 아래에 20을 곱했어요.",
+    "100칸 중에서 60칸이에요. 그래서 <60%>예요."
+   ]
+  ]
+ },
+ "en": {
+  "ui": [
+   "Play all",
+   "Pause",
+   "Replay",
+   "Playback position",
+   "Step %"
+  ],
+  "title": "From the ratio 3 : 5 to a percentage",
+  "ask": "How does <3 : 5>|become <60%>?",
+  "cmp": "compared amount",
+  "base": "base amount",
+  "cap": [
+   [
+    "A ball is thrown 5 times. These 5 throws are the base amount.",
+    "3 throws go in. We compare 3 with the base, so 3 is the compared amount.",
+    "As a ratio, write <3 : 5>. The number to the right of : is the base."
+   ],
+   [
+    "Divide the compared amount by the base amount: <3 ÷ 5>.",
+    "The base 5 becomes the denominator and 3 the numerator: {3/5}.",
+    "3 ÷ 5 = 0.6, so {3/5} and 0.6 have the same value."
+   ],
+   [
+    "Make the base 100. Cut each part into 20, and there are 100 small parts.",
+    "The 3 shaded parts become 60. Top and bottom are both multiplied by 20.",
+    "A percentage uses 100 as the base. <{3/5} = 0.6 = 60%>"
+   ]
+  ]
+ },
+ "zh": {
+  "ui": [
+   "自动讲解",
+   "暂停",
+   "重播",
+   "播放位置",
+   "第%步"
+  ],
+  "title": "把比 3 : 5 化成百分率",
+  "ask": "比 <3 : 5>|怎样变成 <60%>？",
+  "cmp": "比较量",
+  "base": "基准量",
+  "cap": [
+   [
+    "投了5次球。作为标准的5次是基准量。",
+    "其中投进3次。和基准量相比的3次是比较量。",
+    "写成比是 <3 : 5>。符号 : 右边的数是基准量。"
+   ],
+   [
+    "比率是比较量除以基准量的值。<3 ÷ 5>",
+    "基准量5作分母，比较量3作分子，得到 {3/5}。",
+    "3 ÷ 5 = 0.6。{3/5} 和 0.6 是相等的比率。"
+   ],
+   [
+    "把基准量扩大到100。每格分成20小格，一共100小格。",
+    "涂色的3格变成60小格。分子和分母都乘20。",
+    "基准量为100时的比率叫百分率。<{3/5} = 0.6 = 60%>"
+   ]
+  ]
+ },
+ "vi": {
+  "ui": [
+   "Xem tự động",
+   "Tạm dừng",
+   "Xem lại",
+   "Vị trí phát",
+   "Bước %"
+  ],
+  "title": "Từ tỉ số 3 : 5 đến phần trăm",
+  "ask": "Tỉ số <3 : 5>|thành <60%> như thế nào?",
+  "cmp": "đại lượng so sánh",
+  "base": "đại lượng gốc",
+  "cap": [
+   [
+    "Ném bóng 5 lần. 5 lần dùng làm gốc là đại lượng gốc.",
+    "Có 3 lần bóng vào. 3 được so với gốc nên là đại lượng so sánh.",
+    "Viết tỉ số là <3 : 5>. Số bên phải dấu : là đại lượng gốc."
+   ],
+   [
+    "Lấy đại lượng so sánh chia cho đại lượng gốc: <3 ÷ 5>.",
+    "Số gốc 5 làm mẫu số, số 3 làm tử số, ta được {3/5}.",
+    "3 ÷ 5 = 0.6. Vậy {3/5} và 0.6 bằng nhau."
+   ],
+   [
+    "Đổi gốc thành 100. Chia mỗi phần thành 20 ô, có tất cả 100 ô.",
+    "3 phần tô màu thành 60 ô. Tử số và mẫu số cùng nhân với 20.",
+    "Phần trăm là tỉ số có gốc bằng 100. <{3/5} = 0.6 = 60%>"
+   ]
+  ]
+ },
+ "ja": {
+  "ui": [
+   "自動で見る",
+   "一時停止",
+   "もう一度",
+   "再生位置",
+   "ステップ%"
+  ],
+  "title": "比 3 : 5 を百分率で表そう",
+  "ask": "比 <3 : 5> は|どうして <60%> になるの？",
+  "cmp": "比べる量",
+  "base": "もとにする量",
+  "cap": [
+   [
+    "ボールを5回投げました。この5回が「もとにする量」です。",
+    "そのうち3回入りました。この3回が「比べる量」です。",
+    "比で表すと <3 : 5>。 : の右の数がもとにする量です。"
+   ],
+   [
+    "割合は、比べる量をもとにする量でわった値です。<3 ÷ 5>",
+    "もとにする量5は分母、比べる量3は分子で {3/5} です。",
+    "3 ÷ 5 = 0.6。{3/5} と 0.6 は同じ割合です。"
+   ],
+   [
+    "もとにする量を100にします。1つを20こに分けると全部で100ますです。",
+    "色のついた3つは60ますです。分母と分子に20をかけました。",
+    "もとにする量を100としたときの割合が百分率です。<{3/5} = 0.6 = 60%>"
+   ]
+  ]
+ },
+ "ru": {
+  "ui": [
+   "Смотреть всё",
+   "Пауза",
+   "Заново",
+   "Позиция",
+   "Шаг %"
+  ],
+  "title": "От отношения 3 : 5 к процентам",
+  "ask": "Как <3 : 5>|превращается в <60%>?",
+  "cmp": "сравниваемая величина",
+  "base": "основная величина",
+  "cap": [
+   [
+    "Мяч бросили 5 раз. Число 5 — основная величина.",
+    "Попали 3 раза. Число 3 сравниваем с основной величиной.",
+    "Запишем отношение <3 : 5>. Справа от знака : основная величина."
+   ],
+   [
+    "Делим сравниваемую величину на основную: <3 ÷ 5>.",
+    "Число 5 идёт в знаменатель, число 3 — в числитель: {3/5}.",
+    "3 ÷ 5 = 0.6. Значит, {3/5} и 0.6 равны."
+   ],
+   [
+    "Сделаем основную величину равной 100: каждую часть делим на 20 клеток.",
+    "3 закрашенные части — это 60 клеток. Верх и низ умножили на 20.",
+    "Процент — отношение, где основная величина 100. <{3/5} = 0.6 = 60%>"
+   ]
+  ]
+ },
+ "th": {
+  "ui": [
+   "เล่นทั้งหมด",
+   "หยุดชั่วคราว",
+   "ดูอีกครั้ง",
+   "ตำแหน่ง",
+   "ขั้นที่ %"
+  ],
+  "title": "จากอัตราส่วน 3 : 5 เป็นร้อยละ",
+  "ask": "<3 : 5>|กลายเป็น <60%> ได้อย่างไร",
+  "cmp": "ปริมาณที่เปรียบเทียบ",
+  "base": "ปริมาณฐาน",
+  "cap": [
+   [
+    "โยนลูกบอล 5 ครั้ง 5 ครั้งนี้คือปริมาณฐาน",
+    "ลงห่วง 3 ครั้ง 3 คือปริมาณที่นำมาเปรียบเทียบกับฐาน",
+    "เขียนเป็นอัตราส่วน <3 : 5> ตัวเลขทางขวาของ : คือปริมาณฐาน"
+   ],
+   [
+    "นำปริมาณที่เปรียบเทียบหารด้วยปริมาณฐาน <3 ÷ 5>",
+    "ฐาน 5 เป็นตัวส่วน และ 3 เป็นตัวเศษ ได้ {3/5}",
+    "3 ÷ 5 = 0.6 ดังนั้น {3/5} และ 0.6 มีค่าเท่ากัน"
+   ],
+   [
+    "ทำให้ฐานเป็น 100 แบ่งแต่ละส่วนเป็น 20 ช่อง รวม 100 ช่อง",
+    "3 ส่วนที่ระบายสีเป็น 60 ช่อง คูณทั้งเศษและส่วนด้วย 20",
+    "ร้อยละคืออัตราส่วนที่มีฐานเป็น 100 <{3/5} = 0.6 = 60%>"
+   ]
+  ]
+ },
+ "tl": {
+  "ui": [
+   "I-play lahat",
+   "I-pause",
+   "Ulitin",
+   "Posisyon",
+   "Hakbang %"
+  ],
+  "title": "Mula ratio na 3 : 5 hanggang porsiyento",
+  "ask": "Paano nagiging <60%>|ang <3 : 5>?",
+  "cmp": "inihahambing na dami",
+  "base": "batayang dami",
+  "cap": [
+   [
+    "Inihagis ang bola nang 5 beses. Ang 5 ang batayang dami.",
+    "Pumasok ang 3. Ang 3 ang dami na inihahambing sa batayan.",
+    "Isulat ang ratio na <3 : 5>. Batayan ang bilang sa kanan ng : ."
+   ],
+   [
+    "Hatiin ang inihahambing na dami sa batayang dami: <3 ÷ 5>.",
+    "Ang 5 ang denominator at ang 3 ang numerator: {3/5}.",
+    "3 ÷ 5 = 0.6. Magkapareho ang halaga ng {3/5} at 0.6."
+   ],
+   [
+    "Gawing 100 ang batayan. Hatiin sa 20 ang bawat bahagi: 100 lahat.",
+    "Ang 3 may-kulay na bahagi ay naging 60. Parehong minultiply sa 20.",
+    "Sa porsiyento, 100 ang batayan. <{3/5} = 0.6 = 60%>"
+   ]
+  ]
+ },
+ "km": {
+  "ui": [
+   "មើលទាំងអស់",
+   "ផ្អាក",
+   "មើលម្ដងទៀត",
+   "ទីតាំង",
+   "ជំហាន %"
+  ],
+  "title": "ពីផលធៀប 3 : 5 ទៅភាគរយ",
+  "ask": "<3 : 5>|ក្លាយជា <60%> ដោយរបៀបណា?",
+  "cmp": "បរិមាណប្រៀបធៀប",
+  "base": "បរិមាណគោល",
+  "cap": [
+   [
+    "បោះបាល់ 5 ដង។ 5 ដងនេះជាបរិមាណគោល។",
+    "ចូលបាន 3 ដង។ 3 ជាបរិមាណប្រៀបធៀបនឹងគោល។",
+    "សរសេរជាផលធៀប <3 : 5>។ លេខខាងស្ដាំ : ជាបរិមាណគោល។"
+   ],
+   [
+    "យកបរិមាណប្រៀបធៀបចែកនឹងបរិមាណគោល <3 ÷ 5>",
+    "គោល 5 ជាភាគបែង ហើយ 3 ជាភាគយក បាន {3/5}។",
+    "3 ÷ 5 = 0.6។ {3/5} និង 0.6 មានតម្លៃស្មើគ្នា។"
+   ],
+   [
+    "ធ្វើឱ្យគោលស្មើ 100។ ចែកមួយផ្នែកជា 20 ក្រឡា បាន 100 ក្រឡា។",
+    "3 ផ្នែកដែលមានពណ៌ក្លាយជា 60 ក្រឡា។ គុណលើនិងក្រោមនឹង 20។",
+    "ភាគរយ គឺផលធៀបដែលមានគោល 100។ <{3/5} = 0.6 = 60%>"
+   ]
+  ]
+ },
+ "mn": {
+  "ui": [
+   "Бүгдийг үзэх",
+   "Түр зогсоох",
+   "Дахин үзэх",
+   "Байрлал",
+   "%-р алхам"
+  ],
+  "title": "3 : 5 харьцаанаас хувь руу",
+  "ask": "<3 : 5> хэрхэн|<60%> болдог вэ?",
+  "cmp": "жиших хэмжээ",
+  "base": "суурь хэмжээ",
+  "cap": [
+   [
+    "Бөмбөгийг 5 удаа шидлээ. Энэ 5 бол суурь хэмжээ.",
+    "3 удаа оров. Суурьтай жишиж буй 3 бол жиших хэмжээ.",
+    "Харьцаагаар <3 : 5> гэж бичнэ. : тэмдгийн баруун талын тоо суурь."
+   ],
+   [
+    "Жиших хэмжээг суурь хэмжээнд хуваана. <3 ÷ 5>",
+    "Суурь 5 хуваарьт, 3 хүртвэрт очиж {3/5} болно.",
+    "3 ÷ 5 = 0.6. {3/5} ба 0.6 тэнцүү."
+   ],
+   [
+    "Суурийг 100 болгоё. Нэг хэсгийг 20 хуваавал нийт 100 нүд болно.",
+    "Будсан 3 хэсэг 60 нүд болно. Хүртвэр, хуваарийг 20-оор үржүүлэв.",
+    "Суурь нь 100 байх харьцааг хувь гэнэ. <{3/5} = 0.6 = 60%>"
+   ]
+  ]
+ },
+ "uz": {
+  "ui": [
+   "Ko‘rish",
+   "To‘xtatish",
+   "Qayta",
+   "Joyi",
+   "%-qadam"
+  ],
+  "title": "3 : 5 nisbatdan foizga",
+  "ask": "<3 : 5> qanday qilib|<60%> bo‘ladi?",
+  "cmp": "taqqoslanadigan miqdor",
+  "base": "asos miqdor",
+  "cap": [
+   [
+    "To‘p 5 marta tashlandi. Shu 5 — asos miqdor.",
+    "3 tasi tushdi. Asos bilan solishtiriladigan 3 — taqqoslanadigan miqdor.",
+    "Nisbat <3 : 5> deb yoziladi. : belgisining o‘ng tomonidagi son — asos."
+   ],
+   [
+    "Taqqoslanadigan miqdorni asos miqdorga bo‘lamiz: <3 ÷ 5>.",
+    "Asos 5 maxrajga, 3 esa suratga o‘tadi: {3/5}.",
+    "3 ÷ 5 = 0.6. {3/5} va 0.6 o‘zaro teng."
+   ],
+   [
+    "Asosni 100 qilamiz. Har bo‘lak 20 katakka bo‘linsa, jami 100 katak.",
+    "Bo‘yalgan 3 bo‘lak 60 katak bo‘ladi. Surat va maxraj 20 ga ko‘paydi.",
+    "Foiz — asosi 100 bo‘lgan nisbat. <{3/5} = 0.6 = 60%>"
+   ]
+  ]
+ }
+};
+const DEFS = '', CW = 38, X0 = 25, Y0 = 42, SQ = CW * 5, CMP = 'var(--cmp)', BASE = 'var(--base)';
+/* 왼쪽 그림: 5칸짜리 정사각형. 마지막 단계에서 한 칸이 2×10칸으로 쪼개져 10×10 = 100칸이 된다 */
+const ball = (o, miss) => '<circle r="14" fill="' + (miss ? '#fff' : '#F0A04B') + '" stroke="' + (miss ? '#7b8794' : '#9a5414') + '" stroke-width="1.800"' + (miss ? ' stroke-dasharray="4 3"' : '') + '/>' +
+  (miss ? '<path d="M-5-5L5 5M5-5L-5 5" stroke="#6b7785" stroke-width="2.600" stroke-linecap="round"/>' : '<path d="M-14 0H14M0-14V14M-10-10Q-3 0-10 10M10-10Q3 0 10 10" fill="none" stroke="#9a5414" stroke-width="1.300"/>');
+const brace = (x, y, w, up, c, o) => g(x, y, '<path d="M0 ' + (up ? 6 : -6) + 'V0H' + w + 'V' + (up ? 6 : -6) + '" fill="none" stroke="' + c + '" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round"/>', o);
+const board = (k, s) => {
+  let o = '', cut = k === 2 ? p(s, .8, 3.4) : 0;
+  for (let i = 0; i < 5; i++) {
+    const x = X0 + i * CW, on = i < 3 ? k ? 1 : p(s, 4.2 + i * .5, 4.7 + i * .5) : 0;
+    o += '<rect x="' + x + '" y="' + Y0 + '" width="' + CW + '" height="' + SQ + '" fill="#fff"/><rect x="' + x + '" y="' + Y0 + '" width="' + CW + '" height="' + SQ + '" fill="var(--fill)" opacity="' + f(on) + '"/>';
+    if (cut) { let d = 'M' + (x + CW / 2) + ' ' + Y0 + 'v' + f(SQ * cut); for (let j = 1; j < 10; j++) d += 'M' + x + ' ' + (Y0 + j * 19) + 'h' + f(CW * cut); o += '<path d="' + d + '" stroke="' + (i < 3 ? '#fff' : '#9fb0c4') + '" stroke-width="1.200"/>'; }
+    o += '<rect x="' + x + '" y="' + Y0 + '" width="' + CW + '" height="' + SQ + '" fill="none" stroke="var(--navy)" stroke-width="2"/>';
+    const fall = k ? 1 : p(s, .5 + i * .6, 1.1 + i * .6), miss = i > 2 && (k || s > 5.9);
+    o += g(x + CW / 2, mix(10, Y0 + SQ / 2, fall), ball(1, miss), (k ? 1 : clamp(fall * 4)) * (k === 2 ? 1 - p(s, 0, .7) : 1));
+  }
+  const a = k ? 1 : p(s, 5.8, 6.4), b = k ? 1 : p(s, 3.2, 3.8), n1 = k === 2 ? p(s, 3.4, 4) : 0, n3 = k === 2 ? p(s, 5.4, 6) : 0;
+  return o + brace(X0 + 2, Y0 - 7, CW * 3 - 4, 1, CMP, a) + g(X0 + CW * 1.5, 19, num(3, 22, CMP), a * (1 - n3)) + g(X0 + CW * 1.5, 19, num(60, 22, CMP), n3) +
+    brace(X0 + 2, Y0 + SQ + 7, SQ - 4, 0, BASE, b) + g(X0 + SQ / 2, 254, num(5, 22, BASE), b * (1 - n1)) + g(X0 + SQ / 2, 254, num(100, 22, BASE), n1);
+};
+const colon = (s, o = 1) => '<g fill="var(--ink)" opacity="' + f(o) + '"><circle cy="' + f(-s * .2) + '" r="' + f(s * .075) + '"/><circle cy="' + f(s * .2) + '" r="' + f(s * .075) + '"/></g>';
+const legend = (y, a, b) => { const u = T[lang], one = (n, c, x, o, yy) => g(0, yy, '<circle cx="12" r="11" fill="' + c + '"/>' + g(12, 0, num(n, 14, '#fff')) + g(30, 0, label(x, 15, c, 'start')), o); return one(3, CMP, u.cmp, a, y) + one(5, BASE, u.base, b, y + 28); };
+const glow = (x, y, w, h, o, k = 0) => '<rect x="' + (x - w / 2) + '" y="' + (y - h / 2) + '" width="' + w + '" height="' + h + '" rx="12" fill="var(--teal-pastel)" stroke="var(--cmp)" stroke-width="' + f(1.6 + k * 2.500) + '" opacity="' + f(o) + '"/>';
+const arc = (x1, x2, y, up, o) => { const h = up ? -10 : 10; return g(0, 0, '<path d="M' + x1 + ' ' + y + 'Q' + (x1 + x2) / 2 + ' ' + (y + h * 2) + ' ' + x2 + ' ' + y + 'm-7 ' + (up ? -5 : 5) + 'l7 ' + (up ? 5 : -5) + 'm-1 ' + (up ? -9 : 9) + 'l1 ' + (up ? 9 : -9) + '" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round"/>' + g((x1 + x2) / 2, y + h * 1.9, times(13, '#B45309') + g(15, 0, num(20, 15, '#B45309'))), o); };
+const right = [
+  s => glow(125, 94, 200, 88, p(s, 7.6, 8.1), beat(s, 8, 9.6)) + g(70, 94, num(3, 60, CMP), 1, pop(s, 6.4)) + g(125, 94, colon(60), p(s, 7.6, 8)) + g(180, 94, num(5, 60, BASE), 1, pop(s, 3.8)) + legend(182, p(s, 6.6, 7.1), p(s, 3.9, 4.4)),
+  s => {
+    /* 비의 기호 : 사이에 선을 그으면 ÷ */
+    const m = p(s, .5, 1.4), S = mix(60, 34, m), y = mix(94, 34, m), dx = mix(55, 42, m), go = p(s, 4.2, 5.4), F = 40, fy = 116;
+    return glow(125, 94, 200, 88, 1 - p(s, 0, .4)) + glow(125, fy, 230, 104, p(s, 8.8, 9.3), beat(s, 9.2, 10.8)) + g(125 - dx, y, num(3, S, CMP)) + g(125, y, m < .6 ? colon(S) : divide(S)) + g(125 + dx, y, num(5, S, BASE)) +
+      g(mix(83, 65, go), mix(34, fy - F * .58, go), num(3, mix(34, F, go), CMP), s > 4.2 ? 1 : 0) + g(mix(167, 65, go), mix(34, fy + F * .6, go), num(5, mix(34, F, go), BASE), s > 4.2 ? 1 : 0) +
+      g(65, fy, '<path d="M-20 0H20" stroke="var(--ink)" stroke-width="3.600" stroke-linecap="round"/>', p(s, 5.2, 5.7)) + g(120, fy, equal(34), p(s, 8.2, 8.7)) + g(183, fy, num('0.6', 42, 'var(--ink)'), 1, pop(s, 8.5)) + legend(194, 1, 1);
+  },
+  s => {
+    const A = 25, y = 58, z = p(s, 9.8, 10.4), Y = 160;
+    return g(45, y, frac(3, 5, A, CMP, BASE)) + g(98, y, equal(26), p(s, 3.4, 3.9)) + g(158, y, '<path d="M-22 0H22" stroke="var(--ink)" stroke-width="2.300" stroke-linecap="round"/>' + g(0, A * .6, num(100, A, BASE)), p(s, 3.6, 4.1)) + g(158, y - A * .58, num(60, A, CMP), 1, pop(s, 6.2)) +
+      arc(54, 146, y + 29, 0, p(s, 3.2, 3.8)) + arc(54, 146, y - 29, 1, p(s, 5.6, 6.1)) +
+      glow(125, Y, 250, 58, z, beat(s, 10.6, 12.4)) + g(28, Y, frac(3, 5, 23, CMP, BASE), z) + g(62, Y, equal(24), z) + g(101, Y, num('0.6', 28), z) + g(141, Y, equal(24), z) + g(199, Y, num('60%', 38, CMP), 1, pop(s, 10.8)) + legend(206, 1, 1);
+  }];
+const make = k => (s, b) => b.wide ? g(0, 0, board(k, s)) + g(265, 0, right[k](s)) : g(50, 0, board(k, s)) + g(45, 282, right[k](s));
+const SCENE = [make(0), make(1), make(2)];
+
+const $ = id => document.getElementById(id), svg = $('scene'), TOTAL = DUR.reduce((a, b) => a + b), START = DUR.map((_, i) => DUR.slice(0, i).reduce((a, b) => a + b, 0));
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lang = 'ko', t = 0, stopAt = 0, playing = false, last = 0, box, shownCap = '';
+
+/* 그리기 도구: 모든 장면은 시각 t 하나로 정해진다 */
+const clamp = x => Math.min(1, Math.max(0, x)), mix = (a, b, k) => a + (b - a) * k, f = x => +x.toFixed(2);
+const p = (s, a, b) => { const k = clamp((s - a) / (b - a)); return k * k * (3 - 2 * k); };
+const pop = (s, a) => { const k = clamp((s - a) / .5); return k <= 0 ? 0 : k >= 1 ? 1 : 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2; };
+const beat = (s, a, b) => s > a && s < b ? Math.sin((s - a) / (b - a) * Math.PI) : 0;
+const g = (x, y, inner, o = 1, k = 1, r = 0) => o <= .004 || k <= .004 ? '' : `<g transform="translate(${f(x)} ${f(y)})${r ? ` rotate(${f(r)})` : ''}${k === 1 ? '' : ` scale(${f(k)})`}"${o < 1 ? ` opacity="${f(o)}"` : ''}>${inner}</g>`;
+/* 숫자·기호: (0, 0)이 글자 한가운데 */
+const num = (c, s, color = 'var(--ink)') => `<text y="${f(s * .355)}" text-anchor="middle" style="font-family:var(--n)" font-weight="700" font-size="${s}" fill="${color}">${c}</text>`;
+const label = (c, s, color = 'var(--ink)', anchor = 'middle', w = 700) => `<text y="${f(s * .35)}" text-anchor="${anchor}" font-weight="${w}" font-size="${s}" fill="${color}">${c}</text>`;
+const divide = (s, color = 'var(--ink)', dots = 1) => `<path d="M${f(-s * .27)} 0H${f(s * .27)}" stroke="${color}" stroke-width="${f(s * .1)}" stroke-linecap="round"/><g opacity="${f(dots)}" fill="${color}"><circle cy="${f(-s * .22)}" r="${f(s * .072)}"/><circle cy="${f(s * .22)}" r="${f(s * .072)}"/></g>`;
+const times = (s, color = 'var(--ink)') => `<path d="M${f(-s * .18)} ${f(-s * .18)}L${f(s * .18)} ${f(s * .18)}M${f(s * .18)} ${f(-s * .18)}L${f(-s * .18)} ${f(s * .18)}" stroke="${color}" stroke-width="${f(s * .1)}" stroke-linecap="round"/>`;
+const equal = (s, color = 'var(--ink)') => `<path d="M${f(-s * .23)} ${f(-s * .11)}H${f(s * .23)}M${f(-s * .23)} ${f(s * .11)}H${f(s * .23)}" stroke="${color}" stroke-width="${f(s * .095)}" stroke-linecap="round"/>`;
+const plus = (s, color = 'var(--ink)') => `<path d="M${f(-s * .23)} 0H${f(s * .23)}M0 ${f(-s * .23)}V${f(s * .23)}" stroke="${color}" stroke-width="${f(s * .095)}" stroke-linecap="round"/>`;
+const barW = (s, n) => s * (.5 + n * .42);
+const frac = (n, d, s, cn = 'var(--cmp)', cd = 'var(--base)', w = 1) => `<g>${g(0, -s * .58, num(n, s, cn))}<path d="M${f(-barW(s, w) / 2)} 0H${f(barW(s, w) / 2)}" stroke="var(--ink)" stroke-width="${f(s * .09)}" stroke-linecap="round"/>${g(0, s * .6, num(d, s, cd))}</g>`;
+
+/* 자막 속 {1/3} 은 세로 분수, <2 ÷ 3> 은 수식 */
+const readFr = (a, b) => lang.startsWith('ko') ? b + '분의 ' + a : lang === 'ja' ? b + '分の' + a : lang === 'zh' ? b + '分之' + a : a + '/' + b;
+const rich = s => s.replace('|', '\u0003').replace(/<([^>]+)>/g, (_, e) => '\u0001' + e + '\u0002').replace(/\{(\w+)\/(\w+)\}/g, (_, a, b) => `<span class="fr" role="img" aria-label="${readFr(a, b)}"><b>${a}</b><b>${b}</b></span>`).replace(/\u0001/g, '<span class="eq">').replace(/\u0002/g, '</span>').replace('\u0003', '<br>');
+
+const stepAt = s => s >= START[2] ? 2 : s >= START[1] ? 1 : 0;
+function draw() {
+  const k = stepAt(t), s = calm ? DUR[k] - .01 : t - START[k];
+  svg.innerHTML = DEFS + SCENE[k](s, box);
+  let c = 0; CUE[k].forEach((at, i) => { if (t - START[k] >= at) c = i; });
+  const text = T[lang].cap[k][c];
+  if (text !== shownCap) { shownCap = text; $('cap').firstElementChild.innerHTML = rich(text); }
+  document.querySelectorAll('.tabs button').forEach((b, i) => i === k ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
+  $('seek').value = t; $('seek').style.setProperty('--v', t / TOTAL * 100 + '%');
+  $('seek').setAttribute('aria-valuetext', T[lang].ui[4].replace('%', k + 1));
+}
+function buttons() {
+  const u = T[lang]; $('playT').textContent = playing ? u.ui[1] : u.ui[0]; $('playI').setAttribute('href', playing ? '#i-pause' : '#i-play');
+}
+function tick(now) {
+  if (!playing) return;
+  t += Math.min(.1, (now - last) / 1000); last = now;
+  if (t >= stopAt) { t = stopAt - .001; playing = false; buttons(); }
+  draw(); if (playing) requestAnimationFrame(tick);
+}
+function run(from, to) {
+  $('poster').hidden = true; t = from; stopAt = to; last = performance.now();
+  if (!playing) { playing = true; requestAnimationFrame(tick); }
+  buttons(); draw();
+}
+const pause = () => { playing = false; buttons(); };
+/* 자동 재생은 끝까지, 단계 버튼은 그 단계만 재생하고 멈춘다 */
+$('play').onclick = () => playing ? pause() : run(t >= TOTAL - .01 ? 0 : t, TOTAL);
+$('poster').onclick = () => { run(0, TOTAL); $('play').focus({ preventScroll: true }); };
+$('again').onclick = () => run(0, TOTAL);
+document.querySelectorAll('.tabs button').forEach((b, i) => b.onclick = () => run(START[i], START[i] + DUR[i]));
+$('seek').max = TOTAL - .001; $('seek').oninput = e => { pause(); $('poster').hidden = true; t = +e.target.value; draw(); };
+START.slice(1).forEach((s, i) => { document.querySelectorAll('.track i')[i].style.left = s / TOTAL * 100 + '%'; });
+
+/* 넓은 화면은 좌우, 긴 화면은 위아래로 배치 */
+function layout() {
+  const r = $('stage').getBoundingClientRect(); if (!r.width || !r.height) return;
+  const wide = Math.min(r.width / 540, r.height / 270) >= Math.min(r.width / 340, r.height / 530);
+  box = { wide, w: wide ? 540 : 340, h: wide ? 270 : 530 };
+  svg.setAttribute('viewBox', `0 0 ${box.w} ${box.h}`); draw();
+}
+function setLang(l) {
+  lang = Object.hasOwn(T, l) ? l : 'en';
+  const u = T[lang];
+  document.documentElement.lang = lang === 'ko-easy' ? 'ko' : lang; document.title = u.title;
+  $('ask').innerHTML = rich(u.ask); $('againT').textContent = u.ui[2]; $('again').title = u.ui[2]; $('again').setAttribute('aria-label', u.ui[2]);
+  $('poster').setAttribute('aria-label', u.ui[0]); $('seek').setAttribute('aria-label', u.ui[3]); svg.setAttribute('aria-label', u.title);
+  document.querySelectorAll('.tabs button').forEach((b, i) => b.textContent = u.ui[4].replace('%', i + 1));
+  shownCap = ''; buttons(); if (box) draw();
+}
+/* 방향키로 재생 위치를 옮길 때 책장이 넘어가지 않게 */
+$('seek').addEventListener('keydown', e => { if (e.key.startsWith('Arrow')) e.stopPropagation(); });
+addEventListener('message', e => {
+  const m = e.data; if (!m || typeof m !== 'object') return;
+  if (m.type === 'set-lang') setLang(m.lang);
+  if (m.type === 'set-cvd') document.documentElement.classList.toggle('cvd-mode', !!m.enabled);
+});
+setLang('ko'); new ResizeObserver(layout).observe($('stage')); layout();
+if (parent !== window) parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>

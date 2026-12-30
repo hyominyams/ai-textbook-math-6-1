@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이중 수직선 & 분수·소수·백분율 변환기</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@600;700;800&family=Noto+Sans+Thai:wght@600;700;800&display=swap">
+<style>
+  :root{--teal:#0F766E;--teal-deep:#115E59;--teal-mid:#5EC4B8;--teal-pastel:#CCFBF1;--teal-soft:#F0FDFA;--navy:#2B4C7E;--navy-deep:#1d3557;--ink:#25304a;--muted:#5b6478;--line:#b5ddd6;--good:#0f7a55;--good-bg:#e8f8f0;--bad:#dc2626;--bad-bg:#fff0f0;
+    --font:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;--disp:"NanumSquareRound",var(--font);--num:"Outfit",var(--font)}
+  body.cvd-mode{--teal:#0072B2;--teal-deep:#004a75;--teal-mid:#8cc6e8;--teal-pastel:#d6ebf7;--teal-soft:#eef7fc;--line:#9cc7e0;--good:#0072B2;--good-bg:#e0f1fb;--bad:#C24E00;--bad-bg:#fff0e2}
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html{font-size:min(calc(100vw / 56),calc(100vh / 41),24px);height:100%}
+  body{height:100%;overflow:hidden;font-family:var(--font);font-size:1.35rem;line-height:1.4;color:var(--ink);word-break:keep-all;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent;
+    background:radial-gradient(circle at 20% 0,#fbfffe,#effaf7 60%,#dcf2ed)}
+  .ico{width:1.3em;height:1.3em;flex:none;--ico:var(--teal-pastel)}
+  .lab{height:100%;padding:.8rem 1rem;display:flex;flex-direction:column;gap:.7rem}
+  header{display:flex;align-items:center;gap:.8rem;flex:none;min-height:3.4rem}
+  h1{font:800 1.85rem/1.2 var(--disp);color:var(--navy-deep);display:flex;align-items:center;gap:.6rem;flex:1;min-width:0;letter-spacing:-.02em}
+  h1 .ico{color:var(--teal)}
+  .rule{font-size:1.4rem;color:var(--teal-deep);white-space:nowrap;display:inline-flex;align-items:center;gap:.3em}
+  button{font:700 1.4rem/1.2 var(--font);color:var(--navy);background:#fff;border:1px solid #b9c6d8;border-radius:.9rem;cursor:pointer;min-height:3.4rem;padding:.3rem 1.1rem;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;touch-action:manipulation}
+  button:hover:not(:disabled){background:#f3f7fc}
+  button:disabled{opacity:.38;cursor:default}
+  button.main{background:var(--teal);border-color:var(--teal);color:#fff;font-size:1.5rem}
+  button.main .ico{--ico:rgba(255,255,255,.28)}
+  button.main:hover:not(:disabled){background:var(--teal-deep)}
+  :focus-visible{outline:.25rem solid #f59e0b;outline-offset:.1rem}
+  .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 17.500rem;gap:.8rem}
+  .stage{position:relative;min-height:0;border-radius:1.1rem;overflow:hidden;border:1px solid #cf9f6e;
+    background:linear-gradient(115deg,rgba(255,255,255,.34),transparent 45%,rgba(110,60,20,.14)),
+      repeating-linear-gradient(178deg,rgba(140,84,36,.09) 0 1px,transparent 1px 7px),
+      repeating-linear-gradient(0deg,rgba(120,70,30,.24) 0 1px,transparent 1px 5.200rem),
+      linear-gradient(#f1d2a8,#e6bd8a)}
+  .stage>svg{position:absolute;inset:0;width:100%;height:100%}
+  .panel{min-height:0;background:#fbfffe;border:1px solid var(--line);border-radius:1.1rem;padding:.9rem 1rem;display:flex;flex-direction:column;justify-content:safe center;gap:.6rem;text-align:center}
+  .panel small{font-size:1.25rem;font-weight:700;color:var(--muted)}
+  .controls{flex:none;display:flex;align-items:flex-end;gap:1rem}
+  .controls .main{flex:1;min-height:3.8rem}
+  .stepper{display:flex;flex-direction:column;gap:.2rem;font-size:1.25rem;font-weight:700;color:var(--navy-deep);text-align:center}
+  .stepper div{display:flex;align-items:center;background:#fff;border:1px solid #b9c6d8;border-radius:.9rem;overflow:hidden}
+  .stepper button{border:0;border-radius:0;width:3.600rem;min-height:3.600rem;padding:0;font:800 2.2rem/1 var(--num);color:var(--teal-deep);background:var(--teal-soft)}
+  .stepper button:focus-visible{outline-offset:-.3rem}
+  .stepper output{width:3.200rem;font:800 2rem/1 var(--num);color:var(--navy-deep)}
+  .note{flex:none;display:flex;align-items:center;gap:.7rem;min-height:3.8rem;padding:.5rem 1rem;border-radius:.9rem;background:#fff;border:1px dashed var(--teal-mid);font-size:1.35rem;font-weight:600;line-height:1.35}
+  .note .ico{color:var(--teal);width:1.9rem;height:1.9rem}
+  .note.win{background:var(--good-bg);border:1px solid var(--good);color:var(--good)}
+  .note.win .ico{color:var(--good);--ico:#fff}
+  .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-family:var(--num);font-weight:800;line-height:1.12;text-align:center}
+  .fr>span{padding:0 .22em}
+  .fr>span:first-child{border-bottom:.09em solid currentColor;min-width:1.1em}
+  .mx{display:inline-flex;align-items:center;gap:.14em;vertical-align:middle;font-family:var(--num);font-weight:800}
+  .mx>b{font-size:1.35em;line-height:1;font-weight:800}
+  .ex{display:flex;align-items:center;justify-content:center;gap:.4em;font-family:var(--num);font-weight:800;color:var(--navy-deep);font-size:2rem}
+  .note .fr,.t .fr{font-size:.95em}
+  .hot{color:var(--teal-deep)}
+  @media (max-aspect-ratio:1/1){
+    html{font-size:min(calc(100vw / 36),calc(100vh / 62),22px)}
+    .body{grid-template-columns:none;grid-template-rows:minmax(0,1fr) auto}
+    h1{font-size:1.7rem}
+    .rule{font-size:1.25rem}
+    .controls{flex-wrap:wrap;justify-content:space-between}
+    .controls .main{flex:1 1 100%;min-height:4.400rem}
+    .stepper button{min-height:4rem;width:3.700rem}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+  html:lang(zh){--font:"Pretendard Variable","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;--disp:var(--font)}
+  html:lang(ja){--font:"Yu Gothic UI","Hiragino Sans","Noto Sans JP","Meiryo",sans-serif;--disp:var(--font)}
+  html:lang(th){--font:"Noto Sans Thai","Leelawadee UI",sans-serif;--disp:var(--font)}
+  html:lang(km){--font:"Noto Sans Khmer","Leelawadee UI","Khmer UI",sans-serif;--disp:var(--font)}
+  html:lang(ru),html:lang(mn),html:lang(vi),html:lang(uz){--disp:var(--font)}
+
+  html:lang(th) .note,html:lang(km) .note{line-height:1.45}
+  .tabs{display:flex;gap:.4rem;flex:none}
+  .tabs button{white-space:nowrap}
+  .tabs [aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+  .tabs button[aria-pressed=true]:hover:not(:disabled){background:var(--teal-deep)}
+  .tabs [aria-pressed=true] .ico{--ico:rgba(255,255,255,.28)}
+  .note.err{background:var(--bad-bg);border:1.500px solid var(--bad);color:var(--bad)}
+  .note.err .ico{color:var(--bad);--ico:#fff}
+
+  .line{flex:1;border-color:var(--line);background:#fff;touch-action:none}
+  .line.drag{cursor:ew-resize}
+  .line text{font-family:var(--num);font-weight:700}
+  .line .nm{font-family:var(--font)}
+  .area{flex:none;height:14.600rem;display:flex;flex-direction:column;justify-content:center;gap:.7rem}
+  .pick{display:flex;align-items:center;gap:1rem}
+  .grp{display:flex;flex-direction:column;gap:.2rem;font-size:1.250rem;font-weight:700;color:var(--navy-deep);flex:1;min-width:0}
+  .grp>div{display:flex;gap:.4rem}
+  .grp button{flex:1;font:800 1.600rem/1 var(--num);padding:.2rem}
+  .grp [aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+  .grp button[aria-pressed=true]:hover:not(:disabled){background:var(--navy-deep)}
+  .stepper{flex:none}.stepper output{flex:1}
+  .cards{display:grid;grid-template-columns:1fr 1.500fr 1fr 1fr;gap:.6rem}
+  .cards>div{background:#fbfffe;border:1px solid var(--line);border-radius:.9rem;text-align:center;padding:.4rem .3rem;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:.2rem;min-width:0}
+  .cards small{font-size:1.200rem;font-weight:700;color:var(--muted);line-height:1.250}
+  .cards b{font:800 2.200rem/1 var(--num);color:var(--navy-deep);min-height:4rem;display:flex;align-items:center;gap:.3em;white-space:nowrap}
+  .cards .fr{font-size:1.650rem}
+  .cards .big{border:2px solid var(--teal);background:var(--teal-soft)}
+  .cards .big b{color:var(--teal-deep);font-size:2.700rem}
+  .q{display:flex;align-items:center;justify-content:center;gap:1rem;font:800 2.800rem/1 var(--num);color:var(--navy-deep);min-height:7rem;background:#fbfffe;border:1px solid var(--line);border-radius:1rem}
+  .q small{font:700 1.300rem/1.2 var(--font);color:var(--muted)}
+  .q input{width:7rem;height:4rem;border:2px solid #7f9cc0;border-radius:.7rem;background:#fff;text-align:center;font:800 2.300rem/1 var(--num);color:var(--navy-deep)}
+  .q .fr{font-size:2.500rem}.q .fr input{height:3.300rem;width:5.600rem;margin-bottom:.3rem;font-size:2.100rem}
+  .q input.good{border-color:var(--good);background:var(--good-bg);color:var(--good);-webkit-text-fill-color:var(--good);opacity:1}
+  .q input.bad{border:2.500px dashed var(--bad);background:var(--bad-bg)}
+  .act{display:flex;align-items:center;gap:.8rem}
+  .act .main{flex:1;min-height:3.800rem}.act #new{min-height:3.800rem}
+  .count{font:700 1.400rem/1.2 var(--font);color:var(--teal-deep);white-space:nowrap}
+  .count b{font:800 1.900rem/1 var(--num)}
+  .note{min-height:4.600rem}
+  @media (max-aspect-ratio:1/1){
+    header{flex-direction:column;align-items:stretch;gap:.5rem}.tabs button{flex:1;min-height:3.800rem}
+    .area{height:22rem}.pick{flex-direction:column;align-items:stretch;gap:.7rem}.grp button{min-height:3.800rem}
+    .stepper{flex-direction:row;align-items:center;justify-content:space-between}.stepper button{width:5rem}.stepper output{width:4.500rem}
+    .cards{grid-template-columns:.8fr 1.500fr .8fr 1.100fr;gap:.4rem}.cards b{font-size:1.900rem}.cards .big b{font-size:2.300rem}.cards .fr{font-size:1.450rem}.cards small{font-size:1.150rem}
+    .q{min-height:9rem}.act .main,.act #new{min-height:4.400rem}.note{min-height:6.800rem}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-pie" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico,#CCFBF1)"/><path d="M12 12V3M12 12l7.8 4.5M12 12l-7.8 4.5"/></symbol><symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5" fill="var(--ico,#CCFBF1)"/><path d="M9 4v16M15 4v16M3 12h18"/></symbol><symbol id="i-steps" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V15h5v-5h5V5h6v15z" fill="var(--ico,#CCFBF1)"/></symbol><symbol id="i-cut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6" fill="var(--ico,#CCFBF1)"/><circle cx="6" cy="18" r="2.6" fill="var(--ico,#CCFBF1)"/><path d="M8.2 7.5 20 17M8.2 16.5 20 7"/></symbol><symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.6h4.6"/></symbol><symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4M6 4h12l-3 4 3 4H6" fill="var(--ico,#CCFBF1)"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17c0-2-3-3.600-3-7a6 6 0 0 1 12 0c0 3.400-3 5-3 7z" fill="var(--ico,#CCFBF1)"/><path d="M9.500 20.500h5"/></symbol><symbol id="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico,#CCFBF1)"/><path d="m7.500 12.300 3 3 6-6.500"/></symbol><symbol id="i-no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico,#CCFBF1)"/><path d="m8.500 8.500 7 7m0-7-7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.700 5.700 6.300.800-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.800z" fill="var(--ico,#CCFBF1)"/></symbol><symbol id="i-blocks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="10" height="10" fill="var(--ico,#CCFBF1)"/><path d="M8 4v10M3 9h10M17 4v16M20.500 4v16M17 4h3.500M17 9h3.500M17 14.500h3.500M17 20h3.500M4 18h3v3H4zM10 18h3v3h-3z"/></symbol><symbol id="i-div" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5c3 3 3 9 0 14M8 5h13" /><circle cx="12" cy="15.500" r="1.200" fill="currentColor"/><path d="M15.500 11v7M19 11v7"/></symbol><symbol id="i-dice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 3.500V8h-4.500M20 15a8 8 0 0 1-14 3l-2-2M4 20.500V16h4.500"/></symbol><symbol id="i-rule" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18M3 16h18M3 5v6M9 6.500v3M15 6.500v3M21 5v6M3 13v6M12 14.500v3M21 13v6"/></symbol><symbol id="i-juice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14l-1.800 15H6.800z" fill="var(--ico,#CCFBF1)"/><path d="M5.700 11h12.600M12 11l2-9h3"/></symbol><symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 7z" fill="var(--ico,#CCFBF1)"/><circle cx="7.500" cy="8" r="1.300"/></symbol></defs></svg>
+<main class="lab">
+  <header><h1><svg class="ico " aria-hidden="true"><use href="#i-rule"/></svg><span data-t="title"></span></h1><div class="tabs"><button type="button" data-m="0" data-t="explore"></button><button type="button" data-m="1" data-t="quiz"></button></div></header>
+  <div class="stage line" id="stage"><svg id="scene" role="img"></svg></div>
+  <section class="area" id="ex">
+    <div class="pick"><div class="grp"><span data-t="base"></span><div id="bases" role="group" data-a="base"><button type="button" data-b="4">4</button><button type="button" data-b="5">5</button><button type="button" data-b="10">10</button><button type="button" data-b="20">20</button><button type="button" data-b="25">25</button><button type="button" data-b="50">50</button></div></div>
+    <div class="stepper"><span data-t="cmp"></span><div role="group" data-a="cmp"><button type="button" id="dn" aria-label="−1">−</button><output id="cv"></output><button type="button" id="up" aria-label="+1">+</button></div></div></div>
+    <div class="cards"><div><small data-t="ratio"></small><b id="r0"></b></div><div><small data-t="frac"></small><b id="r1"></b></div><div><small data-t="dec"></small><b id="r2"></b></div><div class="big"><small data-t="pct"></small><b id="r3"></b></div></div>
+  </section>
+  <section class="area" id="qz" hidden>
+    <div class="q" id="q"></div>
+    <div class="act"><span class="count" id="count"></span><button type="button" class="main" id="check"><span data-t="check"></span></button><button type="button" id="new"><svg class="ico " aria-hidden="true"><use href="#i-dice"/></svg><span data-t="change"></span></button></div>
+  </section>
+  <p class="note" id="note" aria-live="polite"></p>
+</main>
+<script>
+  const I18N = {
+    "ko": {
+      "title": "이중 수직선 & 분수·소수·백분율 변환기",
+      "explore": "살펴보기",
+      "quiz": "퀴즈 도전",
+      "base": "기준량",
+      "cmp": "비교하는 양",
+      "ratio": "비",
+      "frac": "분수",
+      "dec": "소수",
+      "pct": "백분율",
+      "n1": "{b}에 {k:을/를} 곱하면 100이에요. {c}에도 {k:을/를} 곱하면 {p}! 그래서 {p}%예요.",
+      "n2": "비교하는 양과 기준량이 같으면 비율은 1, 백분율은 100%예요.",
+      "check": "확인",
+      "change": "문제 바꾸기",
+      "solved": "맞힌 문제 <b>{k}</b>",
+      "answer": "빈칸 답",
+      "ask": "빈칸에 알맞은 수를 쓰세요. 이중 수직선의 물음표 자리예요.",
+      "empty": "빈칸에 수를 먼저 써 주세요.",
+      "same": "{c:은/는} 기준량이 {b}일 때의 수예요. 기준량을 100으로 바꾸면 얼마가 될까요?",
+      "h0": "다시 해 볼까요? {b} × {k} = 100이니까 {c}에도 {k:을/를} 곱해요.",
+      "h1": "다시 해 볼까요? 소수에 100을 곱하면 백분율이 돼요. {d} × 100",
+      "h2": "다시 해 볼까요? {p}%는 [{p}/100]이에요. {p} ÷ 100을 소수로 나타내요.",
+      "h3": "다시 해 볼까요? {p}%는 [{p}/100]이에요. 분모와 분자를 {k:으로/로} 나누어 분모를 {b:으로/로} 만들어요.",
+      "win": "정답이에요! [{c}/{b}] = {d} = {p}%"
+    },
+    "ko-easy": {
+      "title": "수직선으로 % 알아보기",
+      "explore": "살펴보기",
+      "quiz": "퀴즈 풀기",
+      "base": "기준량",
+      "cmp": "비교하는 양",
+      "ratio": "비",
+      "frac": "분수",
+      "dec": "소수",
+      "pct": "백분율(%)",
+      "n1": "{b}에 {k:을/를} 곱하면 100이에요. {c}에도 {k:을/를} 곱해요. {p}%예요.",
+      "n2": "두 수가 같으면 1이고, 100%예요.",
+      "check": "확인",
+      "change": "문제 바꾸기",
+      "solved": "맞힌 문제 <b>{k}</b>",
+      "answer": "빈칸 답",
+      "ask": "빈칸에 수를 쓰세요. 그림의 물음표를 보세요.",
+      "empty": "빈칸에 수를 쓰세요.",
+      "same": "{c:은/는} {b} 중의 수예요. 100 중에서는 얼마일까요?",
+      "h0": "다시 해 봐요. {b} × {k} = 100이에요. {c}에도 {k:을/를} 곱해요.",
+      "h1": "다시 해 봐요. {d}에 100을 곱해요.",
+      "h2": "다시 해 봐요. {p:을/를} 100으로 나눠요.",
+      "h3": "다시 해 봐요. {p}%는 [{p}/100]이에요. 위와 아래를 {k:으로/로} 나눠요.",
+      "win": "맞았어요! [{c}/{b}] = {d} = {p}%"
+    },
+    "en": {
+      "title": "Double Number Line Converter",
+      "explore": "Explore",
+      "quiz": "Quiz",
+      "base": "Base amount",
+      "cmp": "Compared amount",
+      "ratio": "Ratio",
+      "frac": "Fraction",
+      "dec": "Decimal",
+      "pct": "Percentage",
+      "n1": "{b} × {k} = 100, so multiply {c} by {k} too: {p}. That is {p}%.",
+      "n2": "When the two amounts are equal, the value is 1, or 100%.",
+      "check": "Check",
+      "change": "New problem",
+      "solved": "Solved <b>{k}</b>",
+      "answer": "Answer",
+      "ask": "Write the missing number. It is the question mark on the number line.",
+      "empty": "Write a number first.",
+      "same": "{c} is out of {b}. How many would it be out of 100?",
+      "h0": "Try again. {b} × {k} = 100, so multiply {c} by {k} too.",
+      "h1": "Try again. Multiply the decimal by 100: {d} × 100",
+      "h2": "Try again. {p}% is [{p}/100]. Write {p} ÷ 100 as a decimal.",
+      "h3": "Try again. {p}% is [{p}/100]. Divide top and bottom by {k} to get {b} below.",
+      "win": "Correct! [{c}/{b}] = {d} = {p}%"
+    },
+    "zh": {
+      "title": "双数轴：分数·小数·百分率",
+      "explore": "探索",
+      "quiz": "挑战",
+      "base": "基准量",
+      "cmp": "比较量",
+      "ratio": "比",
+      "frac": "分数",
+      "dec": "小数",
+      "pct": "百分率",
+      "n1": "{b} × {k} = 100，所以 {c} 也乘 {k} 得 {p}，就是 {p}%。",
+      "n2": "比较量和基准量相等时，比率是 1，也就是 100%。",
+      "check": "检查",
+      "change": "换一题",
+      "solved": "答对 <b>{k}</b>",
+      "answer": "答案",
+      "ask": "在空格里填上合适的数，就是数轴上问号的位置。",
+      "empty": "请先填一个数。",
+      "same": "{c} 是基准量为 {b} 时的数。基准量变成 100 时是多少？",
+      "h0": "再试试。{b} × {k} = 100，所以 {c} 也要乘 {k}。",
+      "h1": "再试试。小数乘 100 就是百分率：{d} × 100",
+      "h2": "再试试。{p}% 是 [{p}/100]。把 {p} ÷ 100 写成小数。",
+      "h3": "再试试。{p}% 是 [{p}/100]。分子分母都除以 {k}，使分母为 {b}。",
+      "win": "答对了！[{c}/{b}] = {d} = {p}%"
+    },
+    "vi": {
+      "title": "Tia số kép: phân số, số thập phân, %",
+      "explore": "Khám phá",
+      "quiz": "Câu đố",
+      "base": "Đại lượng gốc",
+      "cmp": "Đại lượng so sánh",
+      "ratio": "Tỉ số",
+      "frac": "Phân số",
+      "dec": "Số thập phân",
+      "pct": "Phần trăm",
+      "n1": "{b} × {k} = 100, nên cũng nhân {c} với {k} được {p}. Đó là {p}%.",
+      "n2": "Khi hai đại lượng bằng nhau, tỉ số là 1, tức 100%.",
+      "check": "Kiểm tra",
+      "change": "Đổi bài",
+      "solved": "Đúng <b>{k}</b>",
+      "answer": "Câu trả lời",
+      "ask": "Điền số còn thiếu. Đó là dấu hỏi trên tia số.",
+      "empty": "Hãy viết một số trước.",
+      "same": "{c} là trên {b}. Nếu trên 100 thì là bao nhiêu?",
+      "h0": "Thử lại nhé. {b} × {k} = 100, nên cũng nhân {c} với {k}.",
+      "h1": "Thử lại nhé. Nhân số thập phân với 100: {d} × 100",
+      "h2": "Thử lại nhé. {p}% là [{p}/100]. Viết {p} ÷ 100 dưới dạng số thập phân.",
+      "h3": "Thử lại nhé. {p}% là [{p}/100]. Chia cả tử và mẫu cho {k} để mẫu là {b}.",
+      "win": "Đúng rồi! [{c}/{b}] = {d} = {p}%"
+    },
+    "ja": {
+      "title": "二重数直線：分数・小数・百分率",
+      "explore": "調べる",
+      "quiz": "クイズ",
+      "base": "もとにする量",
+      "cmp": "比べる量",
+      "ratio": "比",
+      "frac": "分数",
+      "dec": "小数",
+      "pct": "百分率",
+      "n1": "{b} × {k} = 100。{c} にも {k} をかけると {p}。だから {p}% です。",
+      "n2": "比べる量ともとにする量が同じとき、割合は 1、百分率は 100% です。",
+      "check": "確かめる",
+      "change": "別の問題",
+      "solved": "正解 <b>{k}</b>",
+      "answer": "答え",
+      "ask": "空らんに合う数を書きましょう。数直線の「?」の数です。",
+      "empty": "先に数を書いてください。",
+      "same": "{c} はもとにする量が {b} のときの数です。100 にするといくつでしょう？",
+      "h0": "もう一度。{b} × {k} = 100 なので、{c} にも {k} をかけます。",
+      "h1": "もう一度。小数に100をかけると百分率です。{d} × 100",
+      "h2": "もう一度。{p}% は [{p}/100]。{p} ÷ 100 を小数で表します。",
+      "h3": "もう一度。{p}% は [{p}/100]。分母と分子を {k} でわって、分母を {b} にします。",
+      "win": "正解です！[{c}/{b}] = {d} = {p}%"
+    },
+    "ru": {
+      "title": "Двойная шкала: дроби и проценты",
+      "explore": "Изучать",
+      "quiz": "Тест",
+      "base": "Основная величина",
+      "cmp": "Сравниваемая величина",
+      "ratio": "Отношение",
+      "frac": "Дробь",
+      "dec": "Дес. дробь",
+      "pct": "Проценты",
+      "n1": "{b} × {k} = 100, поэтому и {c} умножаем на {k}: {p}. Это {p}%.",
+      "n2": "Если величины равны, отношение равно 1, то есть 100%.",
+      "check": "Проверить",
+      "change": "Новая задача",
+      "solved": "Решено <b>{k}</b>",
+      "answer": "Ответ",
+      "ask": "Впиши число. На шкале оно отмечено знаком вопроса.",
+      "empty": "Сначала впиши число.",
+      "same": "{c} — это из {b}. А сколько будет из 100?",
+      "h0": "Попробуй ещё. {b} × {k} = 100, значит, и {c} умножь на {k}.",
+      "h1": "Попробуй ещё. Умножь на 100: {d} × 100",
+      "h2": "Попробуй ещё. {p}% — это [{p}/100]. Запиши {p} ÷ 100 десятичной дробью.",
+      "h3": "Попробуй ещё. {p}% — это [{p}/100]. Раздели верх и низ на {k}, чтобы внизу было {b}.",
+      "win": "Верно! [{c}/{b}] = {d} = {p}%"
+    },
+    "th": {
+      "title": "เส้นจำนวนคู่: เศษส่วน ทศนิยม ร้อยละ",
+      "explore": "สำรวจ",
+      "quiz": "ควิซ",
+      "base": "ปริมาณฐาน",
+      "cmp": "ปริมาณที่เปรียบเทียบ",
+      "ratio": "อัตราส่วน",
+      "frac": "เศษส่วน",
+      "dec": "ทศนิยม",
+      "pct": "ร้อยละ",
+      "n1": "{b} × {k} = 100 จึงคูณ {c} ด้วย {k} ได้ {p} คือ {p}%",
+      "n2": "เมื่อสองปริมาณเท่ากัน ค่าคือ 1 หรือ 100%",
+      "check": "ตรวจ",
+      "change": "เปลี่ยนโจทย์",
+      "solved": "ถูก <b>{k}</b>",
+      "answer": "คำตอบ",
+      "ask": "เติมตัวเลขในช่องว่าง คือจุดเครื่องหมายคำถามบนเส้นจำนวน",
+      "empty": "เขียนตัวเลขก่อน",
+      "same": "{c} คือจาก {b} ถ้าจาก 100 จะเป็นเท่าไร",
+      "h0": "ลองอีกครั้ง {b} × {k} = 100 จึงคูณ {c} ด้วย {k}",
+      "h1": "ลองอีกครั้ง คูณทศนิยมด้วย 100: {d} × 100",
+      "h2": "ลองอีกครั้ง {p}% คือ [{p}/100] เขียน {p} ÷ 100 เป็นทศนิยม",
+      "h3": "ลองอีกครั้ง {p}% คือ [{p}/100] หารทั้งเศษและส่วนด้วย {k} ให้ส่วนเป็น {b}",
+      "win": "ถูกต้อง! [{c}/{b}] = {d} = {p}%"
+    },
+    "tl": {
+      "title": "Dobleng Number Line",
+      "explore": "Tuklasin",
+      "quiz": "Quiz",
+      "base": "Batayang dami",
+      "cmp": "Inihahambing na dami",
+      "ratio": "Ratio",
+      "frac": "Fraction",
+      "dec": "Decimal",
+      "pct": "Porsiyento",
+      "n1": "{b} × {k} = 100, kaya i-multiply din ang {c} sa {k}: {p}. Ito ay {p}%.",
+      "n2": "Kapag magkapareho ang dalawang dami, 1 o 100% ito.",
+      "check": "Suriin",
+      "change": "Bagong tanong",
+      "solved": "Tama <b>{k}</b>",
+      "answer": "Sagot",
+      "ask": "Isulat ang nawawalang bilang. Ito ang tandang pananong sa linya.",
+      "empty": "Magsulat muna ng bilang.",
+      "same": "Ang {c} ay mula sa {b}. Ilan ito kung mula sa 100?",
+      "h0": "Subukan muli. {b} × {k} = 100, kaya i-multiply din ang {c} sa {k}.",
+      "h1": "Subukan muli. I-multiply sa 100: {d} × 100",
+      "h2": "Subukan muli. Ang {p}% ay [{p}/100]. Isulat ang {p} ÷ 100 bilang decimal.",
+      "h3": "Subukan muli. Ang {p}% ay [{p}/100]. Hatiin ang taas at baba sa {k} para maging {b} ang ibaba.",
+      "win": "Tama! [{c}/{b}] = {d} = {p}%"
+    },
+    "km": {
+      "title": "បន្ទាត់ចំនួនទ្វេ និងភាគរយ",
+      "explore": "ស្វែងយល់",
+      "quiz": "សំណួរ",
+      "base": "បរិមាណគោល",
+      "cmp": "បរិមាណប្រៀបធៀប",
+      "ratio": "ផលធៀប",
+      "frac": "ប្រភាគ",
+      "dec": "ទសភាគ",
+      "pct": "ភាគរយ",
+      "n1": "{b} × {k} = 100 ដូច្នេះគុណ {c} នឹង {k} ដែរ បាន {p} គឺ {p}%។",
+      "n2": "ពេលបរិមាណទាំងពីរស្មើគ្នា តម្លៃគឺ 1 ឬ 100%។",
+      "check": "ពិនិត្យ",
+      "change": "ប្ដូរសំណួរ",
+      "solved": "ត្រូវ <b>{k}</b>",
+      "answer": "ចម្លើយ",
+      "ask": "បំពេញលេខក្នុងប្រអប់ គឺកន្លែងសញ្ញាសួរលើបន្ទាត់។",
+      "empty": "សូមសរសេរលេខជាមុន។",
+      "same": "{c} គឺក្នុង {b}។ បើក្នុង 100 តើស្មើប៉ុន្មាន?",
+      "h0": "សាកម្ដងទៀត។ {b} × {k} = 100 ដូច្នេះគុណ {c} នឹង {k} ដែរ។",
+      "h1": "សាកម្ដងទៀត។ គុណទសភាគនឹង 100៖ {d} × 100",
+      "h2": "សាកម្ដងទៀត។ {p}% គឺ [{p}/100]។ សរសេរ {p} ÷ 100 ជាទសភាគ។",
+      "h3": "សាកម្ដងទៀត។ {p}% គឺ [{p}/100]។ ចែកលើនិងក្រោមនឹង {k} ឱ្យភាគបែងស្មើ {b}។",
+      "win": "ត្រឹមត្រូវ! [{c}/{b}] = {d} = {p}%"
+    },
+    "mn": {
+      "title": "Давхар тоон шулуун",
+      "explore": "Судлах",
+      "quiz": "Асуулт",
+      "base": "Суурь хэмжээ",
+      "cmp": "Жиших хэмжээ",
+      "ratio": "Харьцаа",
+      "frac": "Бутархай",
+      "dec": "Аравтын бутархай",
+      "pct": "Хувь",
+      "n1": "{b} × {k} = 100 тул {c}-г мөн {k}-аар үржүүлбэл {p}. Энэ нь {p}%.",
+      "n2": "Хоёр хэмжээ тэнцүү бол 1 буюу 100% байна.",
+      "check": "Шалгах",
+      "change": "Өөр бодлого",
+      "solved": "Зөв <b>{k}</b>",
+      "answer": "Хариу",
+      "ask": "Дутуу тоог бич. Шулуун дээрх асуултын тэмдэг.",
+      "empty": "Эхлээд тоо бич.",
+      "same": "{c} бол {b}-аас. 100-аас бол хэд вэ?",
+      "h0": "Дахин оролд. {b} × {k} = 100 тул {c}-г мөн {k}-аар үржүүл.",
+      "h1": "Дахин оролд. 100-аар үржүүл: {d} × 100",
+      "h2": "Дахин оролд. {p}% бол [{p}/100]. {p} ÷ 100-г аравтын бутархайгаар бич.",
+      "h3": "Дахин оролд. {p}% бол [{p}/100]. Дээд, доод тоог {k}-д хувааж хуваарийг {b} болго.",
+      "win": "Зөв! [{c}/{b}] = {d} = {p}%"
+    },
+    "uz": {
+      "title": "Qo‘sh sonlar o‘qi",
+      "explore": "O‘rganish",
+      "quiz": "Viktorina",
+      "base": "Asos miqdor",
+      "cmp": "Taqqoslanadigan miqdor",
+      "ratio": "Nisbat",
+      "frac": "Kasr",
+      "dec": "O‘nli kasr",
+      "pct": "Foiz",
+      "n1": "{b} × {k} = 100, shuning uchun {c} ni ham {k} ga ko‘paytiramiz: {p}. Bu {p}%.",
+      "n2": "Ikki miqdor teng bo‘lsa, nisbat 1, ya’ni 100%.",
+      "check": "Tekshirish",
+      "change": "Yangi masala",
+      "solved": "To‘g‘ri <b>{k}</b>",
+      "answer": "Javob",
+      "ask": "Tushib qolgan sonni yozing. U o‘qdagi so‘roq belgisi.",
+      "empty": "Avval son yozing.",
+      "same": "{c} — {b} tadan. 100 tadan nechta bo‘ladi?",
+      "h0": "Yana urinib ko‘ring. {b} × {k} = 100, demak {c} ni ham {k} ga ko‘paytiring.",
+      "h1": "Yana urinib ko‘ring. 100 ga ko‘paytiring: {d} × 100",
+      "h2": "Yana urinib ko‘ring. {p}% — bu [{p}/100]. {p} ÷ 100 ni o‘nli kasrda yozing.",
+      "h3": "Yana urinib ko‘ring. {p}% — bu [{p}/100]. Surat va maxrajni {k} ga bo‘ling, maxraj {b} bo‘lsin.",
+      "win": "To‘g‘ri! [{c}/{b}] = {d} = {p}%"
+    }
+  };
+
+  const $ = id => document.getElementById(id);
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const fr = (a, b) => '<span class="fr" role="img" aria-label="' + a + '/' + b + '"><span>' + a + '</span><span>' + b + '</span></span>';
+  const mx = (w, a, b) => '<span class="mx"><b>' + w + '</b>' + fr(a, b) + '</span>';
+  let lang = 'ko';
+  // 문장 속 {이름}은 값으로, [a/b]와 [w a/b]는 세로 분수로 바꾼다
+  function t(key, v = {}) {
+    const s = (I18N[lang][key] ?? I18N.en[key])
+      .replace(/\{(\w+):(\S+?)\/(\S+?)\}/g, (_, k, end, open) => v[k] + ((end === '으로' ? '036' : '013678').includes(String(v[k]).at(-1)) ? end : open))   // {n:은/는} 받침 있는 수 / 없는 수
+      .replace(/\{(\w+)\}/g, (_, k) => v[k])
+      .replace(/([÷×]) /g, '$1&nbsp;');
+    return s.replace(/\[(?:(\d+) )?(\d+)\/(\d+)\]/g, (_, w, a, b) => w ? mx(w, a, b) : fr(a, b));
+  }
+  function applyLang(next) {
+    lang = Object.hasOwn(I18N, next) ? next : 'en';
+    document.documentElement.lang = lang === 'ko-easy' ? 'ko' : lang;
+    document.title = t('title');
+    document.querySelectorAll('[data-t]').forEach(el => { el.innerHTML = t(el.dataset.t); });
+    document.querySelectorAll('[data-a]').forEach(el => el.setAttribute('aria-label', t(el.dataset.a)));
+    render();
+  }
+  window.addEventListener('message', e => {
+    if (e.data?.type === 'set-lang') applyLang(e.data.lang);
+    if (e.data?.type === 'set-cvd') document.body.classList.toggle('cvd-mode', !!e.data.enabled);
+  });
+
+  const BASES = [4, 5, 10, 20, 25, 50], rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), plain = x => String(+x.toFixed(2));
+  let mode = 0, b = 5, c = 3, Q = null, msg = 'ask', score = 0, bag = [], last = '', tall = false;
+  /* 위: 0~최댓값, 아래: 0~100%. 두 눈금이 같은 자리에서 끝난다 */
+  function lines(max, pos, top, bottom) {
+    const W = tall ? 340 : 540, H = tall ? 190 : 142, x0 = tall ? 24 : 30, L = W - x0 * 2, y1 = tall ? 62 : 55, y2 = tall ? 122 : 91, X = r => +(x0 + L * r).toFixed(1), fs = 13, near = r => Math.abs(r - pos) * L < (tall ? 22 : 24);   // 표시선과 겹치는 눈금 숫자는 숨긴다
+    const step = max === 1 ? tall ? .2 : .1 : max <= 10 ? 1 : max === 20 ? tall ? 4 : 2 : max === 50 && tall ? 10 : 5;
+    let s = '<rect x="' + x0 + '" y="' + y1 + '" width="' + L + '" height="' + (y2 - y1) + '" fill="#eef3f8"/><rect x="' + x0 + '" y="' + y1 + '" width="' + (L * pos) + '" height="' + (y2 - y1) + '" fill="var(--teal-mid)" opacity=".62"/>';
+    const n = max === 1 ? 10 : max; let d = '';
+    for (let i = 0; i <= n; i++) { const big = Math.abs((i * max / n) / step - Math.round((i * max / n) / step)) < 1e-6; d += 'M' + X(i / n) + ' ' + (y1 - (big ? 8 : 5)) + 'V' + (y1 + (big ? 5 : 0)); if (big && !near(i / n)) s += '<text x="' + X(i / n) + '" y="' + (y1 - 12) + '" text-anchor="middle" font-size="' + fs + '" fill="#2B4C7E">' + plain(i * max / n) + '</text>'; }
+    for (let i = 0; i <= 20; i++) { const big = i % (tall ? 4 : 2) === 0; d += 'M' + X(i / 20) + ' ' + (y2 - (big ? 5 : 0)) + 'V' + (y2 + (big ? 8 : 5)); if (big && !near(i / 20)) s += '<text x="' + X(i / 20) + '" y="' + (y2 + 20) + '" text-anchor="middle" font-size="' + fs + '" fill="var(--teal-deep)">' + i * 5 + '%</text>'; }
+    const tip = (y, txt, col, up) => { const w = Math.max(30, String(txt).length * 11 + 12), x = Math.min(W - w / 2 - 2, Math.max(w / 2 + 2, X(pos))); return '<rect x="' + (x - w / 2) + '" y="' + (y - 13) + '" width="' + w + '" height="26" rx="8" fill="' + col + '"/><text x="' + x + '" y="' + (y + 6.500) + '" text-anchor="middle" font-size="18" fill="#fff">' + txt + '</text>'; };
+    const yt = y1 - 41, yb = y2 + 37, nm = (y, k, col) => '<text class="nm" x="' + (pos > .5 ? x0 + 8 : x0 + L - 8) + '" y="' + y + '" text-anchor="' + (pos > .5 ? 'start' : 'end') + '" font-size="' + (tall && t(k).length > 18 ? 11.2 : 12.5) + '" fill="' + col + '">' + t(k) + '</text>';
+    s += '<path d="' + d + '" stroke="#1d3557" stroke-width="1.500"/><path d="M' + x0 + ' ' + y1 + 'h' + L + 'M' + x0 + ' ' + y2 + 'h' + L + '" stroke="#1d3557" stroke-width="2.400" stroke-linecap="round"/>' +
+      nm(y1 + (tall ? 20 : 15), max === 1 ? 'dec' : 'cmp', '#1d3557') + nm(y2 - (tall ? 10 : 6), 'pct', 'var(--teal-deep)') +
+      '<path d="M' + X(pos) + ' ' + (yt + 12) + 'V' + (yb - 12) + '" stroke="#B4371E" stroke-width="2.600"/>' + tip(yt, top, 'var(--navy)') + tip(yb, bottom, 'var(--teal)');
+    if (!mode) s += '<circle cx="' + X(pos) + '" cy="' + (y1 + y2) / 2 + '" r="10" fill="#fff" stroke="#B4371E" stroke-width="3"/><path d="M' + (X(pos) - 3) + ' ' + ((y1 + y2) / 2 - 4) + 'l-4 4 4 4m6-8l4 4-4 4" fill="none" stroke="#B4371E" stroke-width="2" stroke-linecap="round"/>';
+    $('scene').setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    $('scene').setAttribute('aria-label', t(max === 1 ? 'dec' : 'cmp') + ' ' + top + ', ' + t('pct') + ' ' + bottom);
+    $('scene').innerHTML = s;
+  }
+  function make() {
+    if (!bag.length) bag = [0, 1, 2, 3].sort(() => Math.random() - .5);
+    const type = bag.pop();
+    for (;;) {
+      const B = BASES[rnd(0, 5)], viaBase = type === 0 || type === 3, C = viaBase ? rnd(1, B - 1) : 0, P = viaBase ? C * 100 / B : rnd(1, 99), g = gcd(P, 100);
+      const q = viaBase ? { type, b: B, c: C, p: P } : { type, b: 100 / g, c: P / g, p: P }, key = q.p + '/' + q.b;
+      if (key === last) continue;
+      last = key;
+      return { ...q, k: 100 / q.b, d: plain(P / 100), ans: [P, P, P / 100, C][type], val: '', done: false, bad: false };
+    }
+  }
+  function render() {
+    document.querySelectorAll('.tabs button').forEach((x, i) => x.setAttribute('aria-pressed', i === mode));
+    $('ex').hidden = !!mode; $('qz').hidden = !mode; $('stage').classList.toggle('drag', !mode);
+    let html, kind = '';
+    if (!mode) {
+      const p = c * 100 / b;
+      lines(b, c / b, c, p + '%');
+      document.querySelectorAll('#bases button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.b === b));
+      $('cv').textContent = c; $('dn').disabled = c <= 1; $('up').disabled = c >= b;
+      $('r0').textContent = c + ' : ' + b; $('r1').innerHTML = fr(c, b) + '<span>=</span>' + fr(p, 100); $('r2').textContent = plain(p / 100); $('r3').textContent = p + '%';
+      html = c === b ? t('n2') : t('n1', { b, c, p, k: 100 / b });
+    } else {
+      const { type, p, d, done } = Q, box = '<input id="in" type="text" inputmode="' + (type === 2 ? 'decimal' : 'numeric') + '" maxlength="5" autocomplete="off" aria-label="' + t('answer') + '" value="' + Q.val + '" class="' + (done ? 'good' : Q.bad ? 'bad' : '') + '"' + (done ? ' disabled' : '') + '>';
+      const viaBase = type === 0 || type === 3;
+      lines(viaBase ? Q.b : 1, p / 100, type < 2 || done ? viaBase ? Q.c : d : '?', type > 1 || done ? p + '%' : '?');
+      $('q').innerHTML = [fr(Q.c, Q.b) + '<span>=</span>' + box + '<span>%</span>', '<span>' + d + '</span><span>=</span>' + box + '<span>%</span>', '<span>' + p + '%</span><span>=</span>' + box + '<small>(' + t('dec') + ')</small>', '<span>' + p + '%</span><span>=</span><span class="fr"><span>' + box + '</span><span>' + Q.b + '</span></span>'][type];
+      $('count').innerHTML = t('solved', { k: score }); $('check').disabled = done;
+      html = t(msg, Q); kind = done ? ' win' : Q.bad ? ' err' : '';
+    }
+    $('note').className = 'note' + kind;
+    $('note').innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-' + (kind === ' win' ? 'ok' : kind ? 'no' : 'bulb') + '"/></svg><span>' + html + '</span>';
+  }
+  const setC = v => { c = Math.min(b, Math.max(1, v)); render(); };
+  function next() { Q = make(); msg = 'ask'; render(); }
+  function check() {
+    if (Q.done) return;
+    const v = Q.val.normalize('NFKC').replace(',', '.').replace(/[%\s]/g, '');
+    if (!/^(\d+\.?\d*|\.\d+)$/.test(v)) { msg = 'empty'; Q.bad = true; }
+    else if (Math.abs(+v - Q.ans) < 1e-9) { Q.done = true; Q.bad = false; score++; msg = 'win'; }
+    else { Q.bad = true; msg = Q.type === 0 && +v === Q.c ? 'same' : 'h' + Q.type; }
+    render();
+    if (Q.done) $('new').focus({ preventScroll: true }); else { $('in').focus({ preventScroll: true }); $('in').select(); }
+  }
+  document.querySelector('.tabs').addEventListener('click', e => { const x = e.target.closest('button'); if (!x) return; mode = +x.dataset.m; if (mode && !Q) next(); else render(); });
+  $('bases').addEventListener('click', e => { const x = e.target.closest('button'); if (!x) return; const r = c / b; b = +x.dataset.b; setC(Math.round(r * b)); });
+  $('dn').onclick = () => setC(c - 1); $('up').onclick = () => setC(c + 1);
+  $('check').onclick = check; $('new').onclick = () => { next(); $('in').focus({ preventScroll: true }); };
+  $('q').addEventListener('input', e => { Q.val = e.target.value.replace(/["<>&]/g, ''); e.target.classList.remove('bad'); });
+  $('q').addEventListener('keydown', e => { if (e.key.startsWith('Arrow')) e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); check(); } });
+  const drag = e => { if (mode) return; const m = $('scene').getScreenCTM(), x = (e.clientX - m.e) / m.a, x0 = tall ? 24 : 30, L = (tall ? 340 : 540) - x0 * 2; setC(Math.round((x - x0) / L * b)); };
+  $('stage').addEventListener('pointerdown', e => { if (mode) return; $('stage').setPointerCapture(e.pointerId); drag(e); });
+  $('stage').addEventListener('pointermove', e => { if ($('stage').hasPointerCapture(e.pointerId)) drag(e); });
+  const fit = () => { const now = innerWidth <= innerHeight; if (now !== tall) { tall = now; render(); } };
+  tall = innerWidth <= innerHeight;
+  addEventListener('resize', fit);
+
+  applyLang('ko');
+  if (parent !== window) parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>

@@ -6,7 +6,7 @@
 <title>분수 넓이 모델 쪼개기 실험실</title>
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&family=Noto+Sans+Thai:wght@500;700;800&family=Noto+Sans+Khmer:wght@500;700;800&display=swap">
 <style>
   :root{--rose:#E11D48;--rose-deep:#9F1239;--rose-mid:#FDA4AF;--rose-pastel:#FFE4E6;--rose-soft:#FFF1F2;--navy:#2B4C7E;--navy-deep:#1d3557;--ink:#25304a;--muted:#5b6478;--line:#ecc9cd;--good:#0f7a55;--good-bg:#e8f8f0;--bad:#dc2626;--bad-bg:#fff0f0;
     --font:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;--disp:"NanumSquareRound",var(--font);--num:"Outfit",var(--font)}
@@ -89,6 +89,15 @@
   .up{font-size:.8em;color:var(--rose-deep);margin-left:.3em}
   .t{font-size:1.3rem;font-weight:600}
   @media (max-aspect-ratio:1/1){.panel{min-height:18rem;flex-flow:row wrap;justify-content:center;align-content:center;align-items:center;gap:.6rem .8rem}.panel .t,.panel>small{flex-basis:100%}.cancel{padding:.6rem 1.600rem}.controls{gap:.5rem}}
+
+  /* 한국어 밖의 언어: 낱말 단위 줄바꿈을 풀고 태국어·크메르어는 글꼴과 줄 간격을 넉넉하게 */
+  html:not(:lang(ko)) body{word-break:normal}
+  :lang(th){--font:"Noto Sans Thai","Leelawadee UI",Pretendard,sans-serif;--disp:var(--font)}
+  :lang(km){--font:"Noto Sans Khmer","Khmer UI","Leelawadee UI",Pretendard,sans-serif;--disp:var(--font)}
+  h1{font-size:calc(1.85rem*var(--k,1))} .note{font-size:calc(1.35rem*var(--k,1))} .t{font-size:calc(1.3rem*var(--k,1))} .panel small{font-size:calc(1.25rem*var(--k,1))}
+  button{font-size:calc(1.4rem*var(--k,1))} button.main{font-size:calc(1.5rem*var(--k,1))} .stepper{font-size:calc(1.25rem*var(--k,1))} .stepper button{font-size:2.2rem} header button{white-space:nowrap}
+  :is(:lang(th),:lang(km)) :is(h1,.note,.t,button,.name,.hint){line-height:1.45}
+  @media (max-aspect-ratio:1/1){h1{font-size:calc(1.7rem*var(--k,1))}}
 </style>
 </head>
 <body>
@@ -159,6 +168,150 @@
       "tip1": "{a} of the {b} × {n} = {N} cells are dark. So ÷ {n} is the same as × [1/{n}].",
       "reduce": "Simplify: divide by {g}",
       "done": "Already in simplest form."
+    },
+    "zh": {
+      "title": "分数面积模型切分实验",
+      "reset": "重置",
+      "scene": "用长方形面积表示分数",
+      "numer": "分子",
+      "denom": "分母",
+      "divisor": "除数",
+      "minus": "减少一个",
+      "plus": "增加一个",
+      "cut": "横切成 {n} 等份",
+      "ask": "把涂色部分平均分成 {n} 份，一份是多少？",
+      "tip0": "竖着平均分成 {b} 列，涂了 {a} 列。现在横着平均切成 {n} 份吧。",
+      "tip1": "一共 {b} × {n} = {N} 格，深色有 {a} 格。所以 ÷ {n} 和 × [1/{n}] 相同。",
+      "reduce": "约分：同除以 {g}",
+      "done": "已经是最简分数。"
+    },
+    "vi": {
+      "title": "Chia nhỏ mô hình diện tích",
+      "reset": "Làm lại",
+      "scene": "Hình chữ nhật biểu diễn phân số",
+      "numer": "Tử số",
+      "denom": "Mẫu số",
+      "divisor": "Số chia",
+      "minus": "Bớt một",
+      "plus": "Thêm một",
+      "cut": "Cắt thành {n} phần",
+      "ask": "Chia đều phần tô màu thành {n} phần. Một phần là bao nhiêu?",
+      "tip0": "Có {b} cột bằng nhau, đã tô {a} cột. Hãy cắt ngang thành {n} phần bằng nhau.",
+      "tip1": "{a} trong {b} × {n} = {N} ô có màu đậm. Vậy ÷ {n} cũng là × [1/{n}].",
+      "reduce": "Rút gọn: chia cho {g}",
+      "done": "Đã là phân số tối giản."
+    },
+    "ja": {
+      "title": "分数の面積モデルを切ろう",
+      "reset": "リセット",
+      "scene": "分数を表す長方形の面積モデル",
+      "numer": "分子",
+      "denom": "分母",
+      "divisor": "わる数",
+      "minus": "一つへらす",
+      "plus": "一つふやす",
+      "cut": "{n} 等分に切る",
+      "ask": "色のついた部分を {n} 等分すると、一つ分はいくつですか。",
+      "tip0": "たてに {b} 等分して {a} 列に色をぬりました。横に {n} 等分しましょう。",
+      "tip1": "全体 {b} × {n} = {N} マスのうち、こいマスは {a} マス。だから ÷ {n} は × [1/{n}] と同じです。",
+      "reduce": "約分：{g} でわる",
+      "done": "もう約分できません。"
+    },
+    "ru": {
+      "title": "Дробь как площадь: режем на части",
+      "reset": "Сброс",
+      "scene": "Прямоугольник, показывающий дробь",
+      "numer": "Числитель",
+      "denom": "Знаменатель",
+      "divisor": "Делитель",
+      "minus": "Меньше на 1",
+      "plus": "Больше на 1",
+      "cut": "Разрезать на {n}",
+      "ask": "Раздели закрашенное на {n} равные части. Чему равна одна часть?",
+      "tip0": "Равных столбцов: {b}, закрашено: {a}. Теперь разрежь поперёк, равных частей: {n}.",
+      "tip1": "Всего клеток {b} × {n} = {N}, тёмных: {a}. Значит, ÷ {n} — то же, что × [1/{n}].",
+      "reduce": "Сократи на {g}",
+      "done": "Дробь уже несократимая."
+    },
+    "th": {
+      "title": "ตัดแบบจำลองพื้นที่เศษส่วน",
+      "reset": "เริ่มใหม่",
+      "scene": "รูปสี่เหลี่ยมแสดงเศษส่วน",
+      "numer": "เศษ",
+      "denom": "ส่วน",
+      "divisor": "ตัวหาร",
+      "minus": "ลดหนึ่ง",
+      "plus": "เพิ่มหนึ่ง",
+      "cut": "ตัดเป็น {n} ส่วน",
+      "ask": "แบ่งส่วนที่ระบายสีเป็น {n} ส่วนเท่า ๆ กัน หนึ่งส่วนเป็นเท่าไร?",
+      "tip0": "แบ่งแนวตั้งเป็น {b} ช่อง ระบายสี {a} ช่อง ต่อไปตัดแนวนอนเป็น {n} ส่วนเท่า ๆ กัน",
+      "tip1": "ทั้งหมด {b} × {n} = {N} ช่อง สีเข้ม {a} ช่อง ดังนั้น ÷ {n} เท่ากับ × [1/{n}]",
+      "reduce": "ทอนด้วย {g}",
+      "done": "เป็นเศษส่วนอย่างต่ำแล้ว"
+    },
+    "tl": {
+      "title": "Paghati ng Area Model ng Fraction",
+      "reset": "I-reset",
+      "scene": "Parihabang nagpapakita ng fraction",
+      "numer": "Numerator",
+      "denom": "Denominator",
+      "divisor": "Divisor",
+      "minus": "Bawasan ng isa",
+      "plus": "Dagdagan ng isa",
+      "cut": "Hatiin sa {n}",
+      "ask": "Hatiin ang may kulay sa {n} pantay na bahagi. Gaano kalaki ang isa?",
+      "tip0": "May {b} pantay na hanay at {a} ang may kulay. Hatiin ngayon nang pahalang sa {n}.",
+      "tip1": "{a} sa {b} × {n} = {N} kahon ang matingkad. Kaya ang ÷ {n} ay kapareho ng × [1/{n}].",
+      "reduce": "Pasimplehin: hatiin sa {g}",
+      "done": "Pinakasimple na ito."
+    },
+    "km": {
+      "title": "កាត់គំរូផ្ទៃប្រភាគ",
+      "reset": "ចាប់ផ្តើមឡើងវិញ",
+      "scene": "ចតុកោណកែងបង្ហាញប្រភាគ",
+      "numer": "ភាគយក",
+      "denom": "ភាគបែង",
+      "divisor": "តួចែក",
+      "minus": "បន្ថយមួយ",
+      "plus": "បន្ថែមមួយ",
+      "cut": "កាត់ជា {n} ចំណែក",
+      "ask": "ចែកផ្នែកមានពណ៌ជា {n} ចំណែកស្មើគ្នា។ មួយចំណែកស្មើប៉ុន្មាន?",
+      "tip0": "មាន {b} ជួរឈរស្មើគ្នា លាបពណ៌ {a} ជួរ។ ឥឡូវកាត់ផ្តេកជា {n} ចំណែកស្មើគ្នា។",
+      "tip1": "សរុប {b} × {n} = {N} ក្រឡា ពណ៌ចាស់ {a} ក្រឡា។ ដូច្នេះ ÷ {n} ដូចគ្នានឹង × [1/{n}]។",
+      "reduce": "សម្រួល៖ ចែកនឹង {g}",
+      "done": "ជាប្រភាគសម្រួលរួចហើយ។"
+    },
+    "mn": {
+      "title": "Бутархайн талбайн загварыг хуваая",
+      "reset": "Дахин эхлэх",
+      "scene": "Бутархайг харуулсан тэгш өнцөгт",
+      "numer": "Хүртвэр",
+      "denom": "Хуваарь",
+      "divisor": "Хуваагч",
+      "minus": "Нэгээр хасах",
+      "plus": "Нэгээр нэмэх",
+      "cut": "{n} тэнцүү хуваах",
+      "ask": "Будсан хэсгийг {n} тэнцүү хуваавал нэг хэсэг нь хэд вэ?",
+      "tip0": "Босоогоор {b} тэнцүү хувааж, {a} баганыг будсан. Одоо хөндлөнгөөр {n} тэнцүү хуваагаарай.",
+      "tip1": "Нийт {b} × {n} = {N} нүднээс {a} нь бараан. Тэгэхээр ÷ {n} нь × [1/{n}]-тэй адил.",
+      "reduce": "Хураах: {g}-д хуваах",
+      "done": "Үл хураагдах бутархай боллоо."
+    },
+    "uz": {
+      "title": "Kasrning yuza modelini bo'lamiz",
+      "reset": "Qaytadan",
+      "scene": "Kasrni ko'rsatuvchi to'rtburchak",
+      "numer": "Surat",
+      "denom": "Maxraj",
+      "divisor": "Bo'luvchi",
+      "minus": "Bitta kam",
+      "plus": "Bitta ko'p",
+      "cut": "{n} ta teng bo'lakka kesish",
+      "ask": "Bo'yalgan qismni {n} ta teng qismga bo'lsak, bittasi qancha?",
+      "tip0": "Tikka {b} ta teng ustun bor, {a} tasi bo'yalgan. Endi ko'ndalang {n} ta teng qismga kes.",
+      "tip1": "Jami {b} × {n} = {N} katak, to'q rangli {a} ta. Demak, ÷ {n} bu × [1/{n}] bilan bir xil.",
+      "reduce": "Qisqartirish: {g} ga bo'lish",
+      "done": "Bu qisqarmas kasr."
     }
   };
 
@@ -170,20 +323,31 @@
   let lang = 'ko';
   // 문장 속 {이름}은 값으로, [a/b]와 [w a/b]는 세로 분수로 바꾼다
   function t(key, v = {}) {
-    const s = (I18N[lang][key] ?? I18N.ko[key])
+    const s = (I18N[lang][key] ?? I18N.en[key])
       .replace(/\{(\w+):(\S+?)\/(\S+?)\}/g, (_, k, end, open) => v[k] + ('013678'.includes(String(v[k]).at(-1)) ? end : open))   // {n:은/는} 받침 있는 수 / 없는 수
       .replace(/\{(\w+)\}/g, (_, k) => v[k])
       .replace(/([÷×]) /g, '$1&nbsp;');
     return s.replace(/\[(?:(\d+) )?(\d+)\/(\d+)\]/g, (_, w, a, b) => w ? mx(w, a, b) : fr(a, b));
   }
   function applyLang(next) {
-    lang = Object.hasOwn(I18N, next) ? next : 'ko';
+    lang = Object.hasOwn(I18N, next) ? next : 'en'   // 없는 언어는 모든 교구·영상에서 영어로;
     document.documentElement.lang = lang === 'ko-easy' ? 'ko' : lang;
     document.title = t('title');
     document.querySelectorAll('[data-t]').forEach(el => { el.innerHTML = t(el.dataset.t); });
     document.querySelectorAll('[data-a]').forEach(el => el.setAttribute('aria-label', t(el.dataset.a)));
     render();
   }
+  /* 글이 칸을 넘으면 그 칸의 글자를 84%까지 줄인다 */
+  const FIT = [['h1', (el, r) => el.offsetHeight > 4.6 * r || tooWide(el)], ['.controls', (el, r) => tooWide(el) || el.offsetHeight > (innerWidth > innerHeight ? 6.4 : 17) * r], ['.panel', el => tooTall(el) || tooWide(el)], ['.note', (el, r) => el.offsetHeight > 5.4 * r]];
+  function fit() {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    for (const [sel, full] of FIT) document.querySelectorAll(sel).forEach(el => {
+      for (let k = 1; ; k -= .04) { el.style.setProperty('--k', k); if (k <= .84 || !full(el, rem)) break; }
+    });
+  }
+  const tooWide = el => el.scrollWidth > el.clientWidth + 1, tooTall = el => el.scrollHeight > el.clientHeight + 1;
+  addEventListener('resize', () => fit());
+  document.fonts?.ready.then(() => fit());
   window.addEventListener('message', e => {
     if (e.data?.type === 'set-lang') applyLang(e.data.lang);
     if (e.data?.type === 'set-cvd') document.body.classList.toggle('cvd-mode', !!e.data.enabled);
@@ -229,6 +393,7 @@
         (g > 1 ? '<div class="cancel line"><small>' + t('reduce', v) + '</small><div class="ex"><span class="fr" role="img" aria-label="' + a + '/' + N + '"><span>' + cut(a, a / g) + '</span><span>' + cut(N, N / g) + '</span></span> = <span class="hot">' + fr(a / g, N / g) + '</span></div></div>' : '<small>' + t('done') + '</small>');
     }
     draw();
+    fit();
   }
   async function slice() {
     const id = ++run;

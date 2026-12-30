@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주스 진하기 & 매장 할인율 비율 실험실</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@600;700;800&family=Noto+Sans+Thai:wght@600;700;800&display=swap">
+<style>
+  :root{--teal:#0F766E;--teal-deep:#115E59;--teal-mid:#5EC4B8;--teal-pastel:#CCFBF1;--teal-soft:#F0FDFA;--navy:#2B4C7E;--navy-deep:#1d3557;--ink:#25304a;--muted:#5b6478;--line:#b5ddd6;--good:#0f7a55;--good-bg:#e8f8f0;--bad:#dc2626;--bad-bg:#fff0f0;
+    --font:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;--disp:"NanumSquareRound",var(--font);--num:"Outfit",var(--font)}
+  body.cvd-mode{--teal:#0072B2;--teal-deep:#004a75;--teal-mid:#8cc6e8;--teal-pastel:#d6ebf7;--teal-soft:#eef7fc;--line:#9cc7e0;--good:#0072B2;--good-bg:#e0f1fb;--bad:#C24E00;--bad-bg:#fff0e2}
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html{font-size:min(calc(100vw / 56),calc(100vh / 41),24px);height:100%}
+  body{height:100%;overflow:hidden;font-family:var(--font);font-size:1.35rem;line-height:1.4;color:var(--ink);word-break:keep-all;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent;
+    background:radial-gradient(circle at 20% 0,#fbfffe,#effaf7 60%,#dcf2ed)}
+  .ico{width:1.3em;height:1.3em;flex:none;--ico:var(--teal-pastel)}
+  .lab{height:100%;padding:.8rem 1rem;display:flex;flex-direction:column;gap:.7rem}
+  header{display:flex;align-items:center;gap:.8rem;flex:none;min-height:3.4rem}
+  h1{font:800 1.85rem/1.2 var(--disp);color:var(--navy-deep);display:flex;align-items:center;gap:.6rem;flex:1;min-width:0;letter-spacing:-.02em}
+  h1 .ico{color:var(--teal)}
+  .rule{font-size:1.4rem;color:var(--teal-deep);white-space:nowrap;display:inline-flex;align-items:center;gap:.3em}
+  button{font:700 1.4rem/1.2 var(--font);color:var(--navy);background:#fff;border:1px solid #b9c6d8;border-radius:.9rem;cursor:pointer;min-height:3.4rem;padding:.3rem 1.1rem;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;touch-action:manipulation}
+  button:hover:not(:disabled){background:#f3f7fc}
+  button:disabled{opacity:.38;cursor:default}
+  button.main{background:var(--teal);border-color:var(--teal);color:#fff;font-size:1.5rem}
+  button.main .ico{--ico:rgba(255,255,255,.28)}
+  button.main:hover:not(:disabled){background:var(--teal-deep)}
+  :focus-visible{outline:.25rem solid #f59e0b;outline-offset:.1rem}
+  .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 17.500rem;gap:.8rem}
+  .stage{position:relative;min-height:0;border-radius:1.1rem;overflow:hidden;border:1px solid #cf9f6e;
+    background:linear-gradient(115deg,rgba(255,255,255,.34),transparent 45%,rgba(110,60,20,.14)),
+      repeating-linear-gradient(178deg,rgba(140,84,36,.09) 0 1px,transparent 1px 7px),
+      repeating-linear-gradient(0deg,rgba(120,70,30,.24) 0 1px,transparent 1px 5.200rem),
+      linear-gradient(#f1d2a8,#e6bd8a)}
+  .stage>svg{position:absolute;inset:0;width:100%;height:100%}
+  .panel{min-height:0;background:#fbfffe;border:1px solid var(--line);border-radius:1.1rem;padding:.9rem 1rem;display:flex;flex-direction:column;justify-content:safe center;gap:.6rem;text-align:center}
+  .panel small{font-size:1.25rem;font-weight:700;color:var(--muted)}
+  .controls{flex:none;display:flex;align-items:flex-end;gap:1rem}
+  .controls .main{flex:1;min-height:3.8rem}
+  .stepper{display:flex;flex-direction:column;gap:.2rem;font-size:1.25rem;font-weight:700;color:var(--navy-deep);text-align:center}
+  .stepper div{display:flex;align-items:center;background:#fff;border:1px solid #b9c6d8;border-radius:.9rem;overflow:hidden}
+  .stepper button{border:0;border-radius:0;width:3.600rem;min-height:3.600rem;padding:0;font:800 2.2rem/1 var(--num);color:var(--teal-deep);background:var(--teal-soft)}
+  .stepper button:focus-visible{outline-offset:-.3rem}
+  .stepper output{width:3.200rem;font:800 2rem/1 var(--num);color:var(--navy-deep)}
+  .note{flex:none;display:flex;align-items:center;gap:.7rem;min-height:3.8rem;padding:.5rem 1rem;border-radius:.9rem;background:#fff;border:1px dashed var(--teal-mid);font-size:1.35rem;font-weight:600;line-height:1.35}
+  .note .ico{color:var(--teal);width:1.9rem;height:1.9rem}
+  .note.win{background:var(--good-bg);border:1px solid var(--good);color:var(--good)}
+  .note.win .ico{color:var(--good);--ico:#fff}
+  .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-family:var(--num);font-weight:800;line-height:1.12;text-align:center}
+  .fr>span{padding:0 .22em}
+  .fr>span:first-child{border-bottom:.09em solid currentColor;min-width:1.1em}
+  .mx{display:inline-flex;align-items:center;gap:.14em;vertical-align:middle;font-family:var(--num);font-weight:800}
+  .mx>b{font-size:1.35em;line-height:1;font-weight:800}
+  .ex{display:flex;align-items:center;justify-content:center;gap:.4em;font-family:var(--num);font-weight:800;color:var(--navy-deep);font-size:2rem}
+  .note .fr,.t .fr{font-size:.95em}
+  .hot{color:var(--teal-deep)}
+  @media (max-aspect-ratio:1/1){
+    html{font-size:min(calc(100vw / 36),calc(100vh / 62),22px)}
+    .body{grid-template-columns:none;grid-template-rows:minmax(0,1fr) auto}
+    h1{font-size:1.7rem}
+    .rule{font-size:1.25rem}
+    .controls{flex-wrap:wrap;justify-content:space-between}
+    .controls .main{flex:1 1 100%;min-height:4.400rem}
+    .stepper button{min-height:4rem;width:3.700rem}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+  html:lang(zh){--font:"Pretendard Variable","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;--disp:var(--font)}
+  html:lang(ja){--font:"Yu Gothic UI","Hiragino Sans","Noto Sans JP","Meiryo",sans-serif;--disp:var(--font)}
+  html:lang(th){--font:"Noto Sans Thai","Leelawadee UI",sans-serif;--disp:var(--font)}
+  html:lang(km){--font:"Noto Sans Khmer","Leelawadee UI","Khmer UI",sans-serif;--disp:var(--font)}
+  html:lang(ru),html:lang(mn),html:lang(vi),html:lang(uz){--disp:var(--font)}
+
+  html:lang(th) .note,html:lang(km) .note{line-height:1.45}
+  .tabs{display:flex;gap:.4rem;flex:none}
+  .tabs button{white-space:nowrap}
+  .tabs [aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+  .tabs button[aria-pressed=true]:hover:not(:disabled){background:var(--teal-deep)}
+  .tabs [aria-pressed=true] .ico{--ico:rgba(255,255,255,.28)}
+  .note.err{background:var(--bad-bg);border:1.500px solid var(--bad);color:var(--bad)}
+  .note.err .ico{color:var(--bad);--ico:#fff}
+
+  .bar{display:flex;gap:.6rem;flex:none}.bar .tabs{flex:1}.bar .tabs button{flex:1;padding:.3rem .5rem}
+  .two{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+  .card{min-height:0;background:#fbfffe;border:1px solid var(--line);border-radius:1.100rem;padding:.6rem .8rem;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,10rem) minmax(0,1fr);gap:.4rem .8rem}
+  .card.top{border:2.500px solid var(--teal);background:var(--teal-soft)}
+  .card h2{grid-column:1/-1;font:800 1.500rem/1.3 var(--disp);color:var(--navy-deep);display:flex;align-items:center;gap:.5rem}
+  .card h2 .ico{color:var(--teal)}
+  .vis{width:100%;height:100%;min-height:0}
+  .vis text{font-family:var(--num);font-weight:700}
+  .ctl{display:flex;flex-direction:column;justify-content:center;gap:.7rem}
+  .stepper output{flex:1;width:auto;font-size:1.750rem}
+  .stepper>span{line-height:1.250;font-size:1.200rem}
+  .res{grid-column:1/-1;text-align:center;border-top:1px dashed var(--teal-mid);padding-top:.4rem}
+  .res small{display:block;font-size:1.200rem;font-weight:700;color:var(--muted);line-height:1.3}
+  .res .ex{font-size:1.900rem;min-height:4.300rem}
+  .res .fr{font-size:1.600rem}
+  .res b{font-size:2.500rem;font-weight:800;color:var(--teal-deep)}
+  .note{min-height:4.600rem}
+  @media (max-aspect-ratio:1/1){
+    .bar .tabs{min-width:0}.bar .tabs button{white-space:normal;min-width:0}.bar .tabs .ico{display:none}#more{padding:.3rem .8rem}
+    html{font-size:min(calc(100vw / 36),calc(100vh / 66),22px)}
+    .two{grid-template-columns:none;grid-template-rows:1fr 1fr}.card{grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:.2rem .8rem;padding:.5rem .9rem}
+    .stepper button{width:4.200rem;min-height:3.800rem}.res .ex{min-height:3.900rem}.ctl{gap:.4rem}.bar button{min-height:3.800rem}.note{min-height:6.400rem}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-pie" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico,#CCFBF1)"/><path d="M12 12V3M12 12l7.8 4.5M12 12l-7.8 4.5"/></symbol><symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5" fill="var(--ico,#CCFBF1)"/><path d="M9 4v16M15 4v16M3 12h18"/></symbol><symbol id="i-steps" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V15h5v-5h5V5h6v15z" fill="var(--ico,#CCFBF1)"/></symbol><symbol id="i-cut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6" fill="var(--ico,#CCFBF1)"/><circle cx="6" cy="18" r="2.6" fill="var(--ico,#CCFBF1)"/><path d="M8.2 7.5 20 17M8.2 16.5 20 7"/></symbol><symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.6h4.6"/></symbol><symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4M6 4h12l-3 4 3 4H6" fill="var(--ico,#CCFBF1)"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17c0-2-3-3.600-3-7a6 6 0 0 1 12 0c0 3.400-3 5-3 7z" fill="var(--ico,#CCFBF1)"/><path d="M9.500 20.500h5"/></symbol><symbol id="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico,#CCFBF1)"/><path d="m7.500 12.300 3 3 6-6.500"/></symbol><symbol id="i-no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico,#CCFBF1)"/><path d="m8.500 8.500 7 7m0-7-7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.700 5.700 6.300.800-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.800z" fill="var(--ico,#CCFBF1)"/></symbol><symbol id="i-blocks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="10" height="10" fill="var(--ico,#CCFBF1)"/><path d="M8 4v10M3 9h10M17 4v16M20.500 4v16M17 4h3.500M17 9h3.500M17 14.500h3.500M17 20h3.500M4 18h3v3H4zM10 18h3v3h-3z"/></symbol><symbol id="i-div" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5c3 3 3 9 0 14M8 5h13" /><circle cx="12" cy="15.500" r="1.200" fill="currentColor"/><path d="M15.500 11v7M19 11v7"/></symbol><symbol id="i-dice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 3.500V8h-4.500M20 15a8 8 0 0 1-14 3l-2-2M4 20.500V16h4.500"/></symbol><symbol id="i-rule" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18M3 16h18M3 5v6M9 6.500v3M15 6.500v3M21 5v6M3 13v6M12 14.500v3M21 13v6"/></symbol><symbol id="i-juice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14l-1.800 15H6.800z" fill="var(--ico,#CCFBF1)"/><path d="M5.700 11h12.600M12 11l2-9h3"/></symbol><symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 7z" fill="var(--ico,#CCFBF1)"/><circle cx="7.500" cy="8" r="1.300"/></symbol></defs></svg>
+<main class="lab">
+  <header><h1><svg class="ico " aria-hidden="true"><use href="#i-juice"/></svg><span data-t="title"></span></h1><button type="button" id="reset"><svg class="ico " aria-hidden="true"><use href="#i-reset"/></svg><span data-t="reset"></span></button></header>
+  <div class="bar"><div class="tabs"><button type="button" data-m="j"><svg class="ico " aria-hidden="true"><use href="#i-juice"/></svg><span data-t="tabJ"></span></button><button type="button" data-m="d"><svg class="ico " aria-hidden="true"><use href="#i-tag"/></svg><span data-t="tabD"></span></button></div><button type="button" id="more"><svg class="ico " aria-hidden="true"><use href="#i-dice"/></svg><span data-t="more"></span></button></div>
+  <div class="two"><section class="card" id="c0"><h2></h2><svg class="vis" viewBox="0 0 122 170" role="img"></svg><div class="ctl"><div class="stepper"><span></span><div role="group"><button type="button" data-i="0" data-k="0" data-d="-1">−</button><output></output><button type="button" data-i="0" data-k="0" data-d="1">+</button></div></div><div class="stepper"><span></span><div role="group"><button type="button" data-i="0" data-k="1" data-d="-1">−</button><output></output><button type="button" data-i="0" data-k="1" data-d="1">+</button></div></div></div><div class="res"><small></small><div class="ex"></div></div></section><section class="card" id="c1"><h2></h2><svg class="vis" viewBox="0 0 122 170" role="img"></svg><div class="ctl"><div class="stepper"><span></span><div role="group"><button type="button" data-i="1" data-k="0" data-d="-1">−</button><output></output><button type="button" data-i="1" data-k="0" data-d="1">+</button></div></div><div class="stepper"><span></span><div role="group"><button type="button" data-i="1" data-k="1" data-d="-1">−</button><output></output><button type="button" data-i="1" data-k="1" data-d="1">+</button></div></div></div><div class="res"><small></small><div class="ex"></div></div></section></div>
+  <p class="note" id="note" aria-live="polite"></p>
+</main>
+<script>
+  const I18N = {
+    "ko": {
+      "title": "주스 진하기 & 매장 할인율 비율 실험실",
+      "reset": "초기화",
+      "tabJ": "주스 진하기 비교",
+      "tabD": "할인율 계산",
+      "more": "다른 예",
+      "j0": "가 컵",
+      "j1": "나 컵",
+      "d0": "가 가게",
+      "d1": "나 가게",
+      "jx": "원액 (mL)",
+      "jy": "물 (mL)",
+      "dx": "정가 (원)",
+      "dy": "할인가 (원)",
+      "jf": "원액 ÷ 주스 전체",
+      "df": "할인 금액 ÷ 정가",
+      "jw": "{a}이 더 진해요! {p} > {q}",
+      "jm": "원액이 더 많다고 언제나 더 진한 것은 아니에요. 전체 양과 견주어야 해요.",
+      "jt": "색이 진할수록 원액의 비율이 높아요. 양을 바꾸며 견주어 보세요.",
+      "je": "두 컵의 진하기가 같아요. 둘 다 {p}예요.",
+      "dw": "{a}의 할인율이 더 높아요! {p} > {q}",
+      "dm": "깎아 준 돈은 더 적지만, 정가와 견준 비율은 더 커요.",
+      "dt": "할인율은 정가를 100%로 볼 때 깎아 준 돈의 비율이에요.",
+      "de": "두 가게의 할인율이 같아요. 둘 다 {p}예요."
+    },
+    "ko-easy": {
+      "title": "주스 진하기와 할인율",
+      "reset": "처음으로",
+      "tabJ": "주스 비교",
+      "tabD": "할인율",
+      "more": "다른 예",
+      "j0": "가 컵",
+      "j1": "나 컵",
+      "d0": "가 가게",
+      "d1": "나 가게",
+      "jx": "원액 (mL)",
+      "jy": "물 (mL)",
+      "dx": "원래 가격 (원)",
+      "dy": "파는 가격 (원)",
+      "jf": "원액 ÷ 주스 전체",
+      "df": "깎은 돈 ÷ 원래 가격",
+      "jw": "{a}이 더 진해요! {p} > {q}",
+      "jm": "원액이 많아도 물이 더 많으면 연해요.",
+      "jt": "색이 진하면 원액의 비율이 높아요.",
+      "je": "두 컵이 똑같이 진해요. {p}예요.",
+      "dw": "{a}가 더 많이 할인해요! {p} > {q}",
+      "dm": "깎은 돈은 적어도 할인율은 더 높아요.",
+      "dt": "원래 가격이 100%예요. 깎은 돈이 몇 %인지 보세요.",
+      "de": "두 가게의 할인율이 같아요. {p}예요."
+    },
+    "en": {
+      "title": "Juice Strength & Discount Lab",
+      "reset": "Reset",
+      "tabJ": "Juice strength",
+      "tabD": "Discount rate",
+      "more": "Another",
+      "j0": "Cup A",
+      "j1": "Cup B",
+      "d0": "Shop A",
+      "d1": "Shop B",
+      "jx": "Concentrate (mL)",
+      "jy": "Water (mL)",
+      "dx": "Regular price (won)",
+      "dy": "Sale price (won)",
+      "jf": "concentrate ÷ whole drink",
+      "df": "money off ÷ regular price",
+      "jw": "{a} is stronger! {p} > {q}",
+      "jm": "More concentrate is not always stronger. Compare it with the whole drink.",
+      "jt": "A deeper colour means a higher share of concentrate. Change the amounts!",
+      "je": "Both cups are equally strong: {p}.",
+      "dw": "{a} has the higher discount rate! {p} > {q}",
+      "dm": "Less money is taken off, but it is a bigger part of the regular price.",
+      "dt": "The regular price is 100%. The rate shows what part is taken off.",
+      "de": "Both shops have the same rate: {p}."
+    },
+    "zh": {
+      "title": "果汁浓度与折扣率实验室",
+      "reset": "重置",
+      "tabJ": "比较浓度",
+      "tabD": "折扣率",
+      "more": "换个例子",
+      "j0": "A杯",
+      "j1": "B杯",
+      "d0": "A店",
+      "d1": "B店",
+      "jx": "原汁 (mL)",
+      "jy": "水 (mL)",
+      "dx": "原价 (韩元)",
+      "dy": "折后价 (韩元)",
+      "jf": "原汁 ÷ 果汁总量",
+      "df": "优惠金额 ÷ 原价",
+      "jw": "{a}更浓！{p} > {q}",
+      "jm": "原汁多不一定更浓，要和总量相比。",
+      "jt": "颜色越深，原汁所占比率越高。改变数量试试！",
+      "je": "两杯一样浓，都是 {p}。",
+      "dw": "{a}折扣率更高！{p} > {q}",
+      "dm": "优惠的钱较少，但占原价的比率更大。",
+      "dt": "把原价看作 100%，折扣率是优惠金额占的比率。",
+      "de": "两家店折扣率相同，都是 {p}。"
+    },
+    "vi": {
+      "title": "Độ đậm nước ép & giảm giá",
+      "reset": "Đặt lại",
+      "tabJ": "Độ đậm nước ép",
+      "tabD": "Tỉ lệ giảm giá",
+      "more": "Ví dụ khác",
+      "j0": "Cốc A",
+      "j1": "Cốc B",
+      "d0": "Cửa hàng A",
+      "d1": "Cửa hàng B",
+      "jx": "Nước cốt (mL)",
+      "jy": "Nước (mL)",
+      "dx": "Giá gốc (won)",
+      "dy": "Giá đã giảm (won)",
+      "jf": "nước cốt ÷ toàn bộ",
+      "df": "số tiền giảm ÷ giá gốc",
+      "jw": "{a} đậm hơn! {p} > {q}",
+      "jm": "Nhiều nước cốt hơn chưa chắc đậm hơn. Hãy so với toàn bộ.",
+      "jt": "Màu càng đậm, tỉ lệ nước cốt càng cao. Hãy thay đổi lượng!",
+      "je": "Hai cốc đậm như nhau: {p}.",
+      "dw": "{a} có tỉ lệ giảm cao hơn! {p} > {q}",
+      "dm": "Số tiền giảm ít hơn, nhưng tỉ lệ so với giá gốc lớn hơn.",
+      "dt": "Coi giá gốc là 100%. Tỉ lệ giảm là phần được bớt.",
+      "de": "Hai cửa hàng giảm như nhau: {p}."
+    },
+    "ja": {
+      "title": "ジュースのこさと割引率",
+      "reset": "はじめから",
+      "tabJ": "こさを比べる",
+      "tabD": "割引率",
+      "more": "別の例",
+      "j0": "コップA",
+      "j1": "コップB",
+      "d0": "店A",
+      "d1": "店B",
+      "jx": "原液 (mL)",
+      "jy": "水 (mL)",
+      "dx": "定価 (ウォン)",
+      "dy": "割引後 (ウォン)",
+      "jf": "原液 ÷ ジュース全体",
+      "df": "割引額 ÷ 定価",
+      "jw": "{a}のほうがこいです！{p} > {q}",
+      "jm": "原液が多くても、こいとはかぎりません。全体の量と比べましょう。",
+      "jt": "色がこいほど、原液の割合が高いです。量を変えてみましょう。",
+      "je": "2つのコップは同じこさです。どちらも {p}。",
+      "dw": "{a}のほうが割引率が高いです！{p} > {q}",
+      "dm": "割引額は少なくても、定価に対する割合は大きいです。",
+      "dt": "定価を100%としたとき、割引額の割合が割引率です。",
+      "de": "2つの店の割引率は同じです。どちらも {p}。"
+    },
+    "ru": {
+      "title": "Крепость сока и скидки",
+      "reset": "Сброс",
+      "tabJ": "Крепость сока",
+      "tabD": "Скидка",
+      "more": "Другой пример",
+      "j0": "Стакан А",
+      "j1": "Стакан Б",
+      "d0": "Магазин А",
+      "d1": "Магазин Б",
+      "jx": "Концентрат (мл)",
+      "jy": "Вода (мл)",
+      "dx": "Обычная цена (вон)",
+      "dy": "Со скидкой (вон)",
+      "jf": "концентрат ÷ весь напиток",
+      "df": "скидка ÷ обычная цена",
+      "jw": "{a}: напиток крепче! {p} > {q}",
+      "jm": "Больше концентрата — не всегда крепче. Сравни со всем напитком.",
+      "jt": "Чем темнее цвет, тем больше доля концентрата. Меняй количество!",
+      "je": "Крепость одинаковая: {p}.",
+      "dw": "{a}: скидка в процентах больше! {p} > {q}",
+      "dm": "Денег снято меньше, но доля от обычной цены больше.",
+      "dt": "Обычная цена — 100%. Скидка показывает, какую часть сняли.",
+      "de": "Скидка одинаковая: {p}."
+    },
+    "th": {
+      "title": "ความเข้มข้นน้ำผลไม้และส่วนลด",
+      "reset": "เริ่มใหม่",
+      "tabJ": "ความเข้มข้น",
+      "tabD": "อัตราส่วนลด",
+      "more": "ตัวอย่างอื่น",
+      "j0": "แก้ว A",
+      "j1": "แก้ว B",
+      "d0": "ร้าน A",
+      "d1": "ร้าน B",
+      "jx": "หัวน้ำผลไม้ (mL)",
+      "jy": "น้ำ (mL)",
+      "dx": "ราคาเต็ม (วอน)",
+      "dy": "ราคาลด (วอน)",
+      "jf": "หัวน้ำผลไม้ ÷ ทั้งหมด",
+      "df": "ส่วนที่ลด ÷ ราคาเต็ม",
+      "jw": "{a} เข้มข้นกว่า! {p} > {q}",
+      "jm": "หัวน้ำผลไม้มากกว่าไม่ได้แปลว่าเข้มข้นกว่า ต้องเทียบกับทั้งหมด",
+      "jt": "สียิ่งเข้ม สัดส่วนหัวน้ำผลไม้ยิ่งสูง ลองเปลี่ยนปริมาณดู",
+      "je": "สองแก้วเข้มข้นเท่ากัน: {p}",
+      "dw": "{a} มีอัตราส่วนลดสูงกว่า! {p} > {q}",
+      "dm": "เงินที่ลดน้อยกว่า แต่สัดส่วนต่อราคาเต็มมากกว่า",
+      "dt": "ให้ราคาเต็มเป็น 100% อัตราส่วนลดคือส่วนที่ลดไป",
+      "de": "สองร้านลดเท่ากัน: {p}"
+    },
+    "tl": {
+      "title": "Tapang ng Juice at Diskuwento",
+      "reset": "I-reset",
+      "tabJ": "Tapang ng juice",
+      "tabD": "Diskuwento",
+      "more": "Iba pa",
+      "j0": "Baso A",
+      "j1": "Baso B",
+      "d0": "Tindahan A",
+      "d1": "Tindahan B",
+      "jx": "Purong juice (mL)",
+      "jy": "Tubig (mL)",
+      "dx": "Orihinal na presyo (won)",
+      "dy": "Presyong may bawas (won)",
+      "jf": "purong juice ÷ kabuuan",
+      "df": "bawas ÷ orihinal na presyo",
+      "jw": "Mas matapang ang {a}! {p} > {q}",
+      "jm": "Hindi laging mas matapang ang mas maraming puro. Ihambing sa kabuuan.",
+      "jt": "Mas matingkad ang kulay, mas mataas ang bahagi ng puro. Baguhin ang dami!",
+      "je": "Magkasingtapang ang dalawang baso: {p}.",
+      "dw": "Mas mataas ang diskuwento ng {a}! {p} > {q}",
+      "dm": "Mas maliit ang bawas, pero mas malaking bahagi ng orihinal na presyo.",
+      "dt": "Ang orihinal na presyo ay 100%. Ito ang bahaging ibinawas.",
+      "de": "Pareho ang diskuwento ng dalawa: {p}."
+    },
+    "km": {
+      "title": "ភាពខាប់ទឹកផ្លែឈើ និងបញ្ចុះតម្លៃ",
+      "reset": "កំណត់ឡើងវិញ",
+      "tabJ": "ភាពខាប់",
+      "tabD": "អត្រាបញ្ចុះតម្លៃ",
+      "more": "ឧទាហរណ៍ផ្សេង",
+      "j0": "កែវ A",
+      "j1": "កែវ B",
+      "d0": "ហាង A",
+      "d1": "ហាង B",
+      "jx": "ទឹកខាប់ (mL)",
+      "jy": "ទឹក (mL)",
+      "dx": "តម្លៃដើម (វ៉ុន)",
+      "dy": "តម្លៃបញ្ចុះ (វ៉ុន)",
+      "jf": "ទឹកខាប់ ÷ ទាំងអស់",
+      "df": "ប្រាក់បញ្ចុះ ÷ តម្លៃដើម",
+      "jw": "{a} ខាប់ជាង! {p} > {q}",
+      "jm": "ទឹកខាប់ច្រើនជាង មិនប្រាកដថាខាប់ជាងទេ។ ត្រូវធៀបនឹងទាំងអស់។",
+      "jt": "ពណ៌កាន់តែដិត អត្រាទឹកខាប់កាន់តែខ្ពស់។ សាកប្ដូរបរិមាណ!",
+      "je": "កែវទាំងពីរខាប់ស្មើគ្នា៖ {p}។",
+      "dw": "{a} មានអត្រាបញ្ចុះខ្ពស់ជាង! {p} > {q}",
+      "dm": "ប្រាក់បញ្ចុះតិចជាង ប៉ុន្តែអត្រាធៀបនឹងតម្លៃដើមធំជាង។",
+      "dt": "តម្លៃដើមគឺ 100%។ អត្រាបង្ហាញផ្នែកដែលបានបញ្ចុះ។",
+      "de": "ហាងទាំងពីរបញ្ចុះស្មើគ្នា៖ {p}។"
+    },
+    "mn": {
+      "title": "Шүүсний өтгөн ба хямдрал",
+      "reset": "Дахин эхлэх",
+      "tabJ": "Шүүсний өтгөн",
+      "tabD": "Хямдрал",
+      "more": "Өөр жишээ",
+      "j0": "А аяга",
+      "j1": "Б аяга",
+      "d0": "А дэлгүүр",
+      "d1": "Б дэлгүүр",
+      "jx": "Өтгөн шүүс (мл)",
+      "jy": "Ус (мл)",
+      "dx": "Үндсэн үнэ (вон)",
+      "dy": "Хямдарсан үнэ (вон)",
+      "jf": "өтгөн шүүс ÷ нийт",
+      "df": "хямдруулсан дүн ÷ үндсэн үнэ",
+      "jw": "{a}: илүү өтгөн! {p} > {q}",
+      "jm": "Өтгөн шүүс их байх нь үргэлж өтгөн гэсэн үг биш. Нийттэй жиш.",
+      "jt": "Өнгө тод байх тусам шүүсний хувь өндөр. Хэмжээг өөрчил!",
+      "je": "Хоёр аяга ижил өтгөн: {p}.",
+      "dw": "{a}: хямдралын хувь өндөр! {p} > {q}",
+      "dm": "Хассан мөнгө бага ч үндсэн үнэд эзлэх хувь их.",
+      "dt": "Үндсэн үнэ 100%. Хямдрал нь хассан хэсгийг заана.",
+      "de": "Хоёр дэлгүүрийн хямдрал ижил: {p}."
+    },
+    "uz": {
+      "title": "Sharbat quyuqligi va chegirma",
+      "reset": "Qaytadan",
+      "tabJ": "Quyuqlik",
+      "tabD": "Chegirma",
+      "more": "Boshqa misol",
+      "j0": "A stakan",
+      "j1": "B stakan",
+      "d0": "A do‘kon",
+      "d1": "B do‘kon",
+      "jx": "Konsentrat (ml)",
+      "jy": "Suv (ml)",
+      "dx": "Asl narx (von)",
+      "dy": "Chegirma narxi (von)",
+      "jf": "konsentrat ÷ jami",
+      "df": "chegirma puli ÷ asl narx",
+      "jw": "{a}: quyuqroq! {p} > {q}",
+      "jm": "Konsentrat ko‘pligi doim quyuqroq degani emas. Jami bilan solishtiring.",
+      "jt": "Rang qancha to‘q bo‘lsa, ulush shuncha yuqori. Miqdorni o‘zgartiring!",
+      "je": "Ikkala stakan bir xil quyuq: {p}.",
+      "dw": "{a}: chegirma foizi yuqori! {p} > {q}",
+      "dm": "Chegirma puli kamroq, lekin asl narxdagi ulushi kattaroq.",
+      "dt": "Asl narx — 100%. Foiz qancha qismi kamayganini bildiradi.",
+      "de": "Ikkala do‘konda chegirma bir xil: {p}."
+    }
+  };
+
+  const $ = id => document.getElementById(id);
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const fr = (a, b) => '<span class="fr" role="img" aria-label="' + a + '/' + b + '"><span>' + a + '</span><span>' + b + '</span></span>';
+  const mx = (w, a, b) => '<span class="mx"><b>' + w + '</b>' + fr(a, b) + '</span>';
+  let lang = 'ko';
+  // 문장 속 {이름}은 값으로, [a/b]와 [w a/b]는 세로 분수로 바꾼다
+  function t(key, v = {}) {
+    const s = (I18N[lang][key] ?? I18N.en[key])
+      .replace(/\{(\w+):(\S+?)\/(\S+?)\}/g, (_, k, end, open) => v[k] + ((end === '으로' ? '036' : '013678').includes(String(v[k]).at(-1)) ? end : open))   // {n:은/는} 받침 있는 수 / 없는 수
+      .replace(/\{(\w+)\}/g, (_, k) => v[k])
+      .replace(/([÷×]) /g, '$1&nbsp;');
+    return s.replace(/\[(?:(\d+) )?(\d+)\/(\d+)\]/g, (_, w, a, b) => w ? mx(w, a, b) : fr(a, b));
+  }
+  function applyLang(next) {
+    lang = Object.hasOwn(I18N, next) ? next : 'en';
+    document.documentElement.lang = lang === 'ko-easy' ? 'ko' : lang;
+    document.title = t('title');
+    document.querySelectorAll('[data-t]').forEach(el => { el.innerHTML = t(el.dataset.t); });
+    document.querySelectorAll('[data-a]').forEach(el => el.setAttribute('aria-label', t(el.dataset.a)));
+    render();
+  }
+  window.addEventListener('message', e => {
+    if (e.data?.type === 'set-lang') applyLang(e.data.lang);
+    if (e.data?.type === 'set-cvd') document.body.classList.toggle('cvd-mode', !!e.data.enabled);
+  });
+
+  const START = { j: [[40, 60], [50, 200]], d: [[20000, 15000], [10000, 7000]] }, STEP = { j: [10, 10], d: [1000, 500] };
+  const copy = x => x.map(r => [...r]), rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), won = n => n.toLocaleString('en-US');
+  let m = 'j', V = { j: copy(START.j), d: copy(START.d) };
+  // 진하기: 원액 / 전체, 할인율: (정가 - 할인가) / 정가
+  const part = ([x, y]) => m === 'j' ? [x, x + y] : [x - y, x];
+  function names([a, b], [c, d]) {
+    const one = (n, w, k) => { const v = n / w * 100, e = Math.abs(v * 10 ** k - Math.round(v * 10 ** k)) < 1e-9; return (e ? '' : lang.startsWith('ko') ? '약 ' : '≈ ') + +v.toFixed(k) + '%'; };
+    const p = one(a, b, 1), q = one(c, d, 1);
+    return p === q && a * d !== b * c ? [one(a, b, 2), one(c, d, 2)] : [p, q];
+  }
+  const DOT = Array.from({ length: 60 }, (_, i) => [(.5 + i * .7549) % 1, (.5 + i * .5698) % 1]);
+  function cup([x, y]) {
+    const r = x / (x + y), h = (x + y) / 400 * 136, y0 = 160 - h, half = yy => 36 + (160 - yy) / 146 * 11, mixc = (a, b) => Math.round(a + (b - a) * r ** .7);
+    const col = 'rgb(' + mixc(255, 214) + ',' + mixc(247, 92) + ',' + mixc(226, 8) + ')', n = Math.round(r * h / 136 * 60);
+    let s = '<path d="M' + (60 - half(y0)) + ' ' + y0 + 'H' + (60 + half(y0)) + 'L96 160H24z" fill="' + col + '"/><ellipse cx="60" cy="' + y0 + '" rx="' + half(y0) + '" ry="4" fill="' + col + '" stroke="#a65a12" stroke-width=".8"/>';
+    s += '<g fill="#8a3d00" opacity=".6">' + DOT.slice(0, n).map(([a, b]) => { const yy = y0 + 8 + b * Math.max(0, h - 14); return '<circle cx="' + (60 + (a - .5) * 1.8 * (half(yy) - 5)).toFixed(1) + '" cy="' + yy.toFixed(1) + '" r="1.700"/>'; }).join('') + '</g>';
+    s += '<path d="M12 12L24 160H96L108 12" fill="none" stroke="#48617f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+    for (let k = 1; k < 4; k++) { const yy = 160 - k * 34; s += '<path d="M' + (60 + half(yy) - 11) + ' ' + yy + 'h11" stroke="#48617f" stroke-width="1.600"/><text x="' + (60 + half(yy) - 14) + '" y="' + (yy + 5) + '" text-anchor="end" font-size="14" fill="#1d3557" stroke="#fff" stroke-width="2.500" paint-order="stroke">' + k * 100 + '</text>'; }
+    return s;
+  }
+  function shop([x, y]) {
+    const r = (x - y) / x, H = 112, cut = H * r, y0 = 48;
+    let s = '<defs><pattern id="ht" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fff"/><rect width="3" height="7" fill="var(--teal)"/></pattern></defs>';
+    for (let i = 0; i < 6; i++) s += '<path d="M' + (12 + i * 16) + ' 8h16v18a8 8 0 0 1-16 0z" fill="' + (i % 2 ? '#fff' : 'var(--teal)') + '" stroke="#115E59" stroke-width="1.200"/>';
+    s += '<rect x="36" y="' + y0 + '" width="38" height="' + H + '" fill="#9db4d1"/><rect x="36" y="' + y0 + '" width="38" height="' + cut + '" fill="url(#ht)"/><rect x="36" y="' + y0 + '" width="38" height="' + H + '" fill="none" stroke="#1d3557" stroke-width="2"/>';
+    if (r > 0) s += '<path d="M77 ' + y0 + 'h5v' + cut + 'h-5" fill="none" stroke="var(--teal-deep)" stroke-width="2"/><text x="85" y="' + (y0 + cut / 2 + 5) + '" font-size="16" fill="var(--teal-deep)">' + Math.round(r * 100) + '%</text>';
+    return s + '<text x="34" y="' + (y0 + 5) + '" text-anchor="end" font-size="13" fill="#1d3557">100%</text><text x="34" y="' + (y0 + H) + '" text-anchor="end" font-size="13" fill="#1d3557">0%</text>';
+  }
+  function render() {
+    const P = V[m].map(part), nm = names(P[0], P[1]), diff = P[0][0] * P[1][1] - P[1][0] * P[0][1], w = diff > 0 ? 0 : diff < 0 ? 1 : -1;
+    document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
+    V[m].forEach((v, i) => {
+      const el = $('c' + i), num = m === 'j' ? String : won;
+      el.classList.toggle('top', i === w);
+      el.querySelector('h2').innerHTML = (i === w ? '<svg class="ico" aria-hidden="true"><use href="#i-ok"/></svg>' : '') + '<span>' + t(m + i) + '</span>';
+      el.querySelector('.vis').innerHTML = (m === 'j' ? cup : shop)(v); el.querySelector('.vis').setAttribute('aria-label', t(m + i) + ' ' + nm[i]);
+      el.querySelectorAll('.stepper').forEach((s, k) => {
+        const name = t(m + 'xy'[k]); s.firstElementChild.textContent = name; s.lastElementChild.setAttribute('aria-label', t(m + i) + ' ' + name);
+        s.querySelector('output').textContent = num(v[k]);
+        s.querySelectorAll('button').forEach(b => { b.setAttribute('aria-label', name + ' ' + b.textContent); b.disabled = !allowed(v, k, +b.dataset.d); });
+      });
+      el.querySelector('small').innerHTML = t(m + 'f');
+      el.querySelector('.ex').innerHTML = fr(num(P[i][0]), num(P[i][1])) + (nm[i][0] === '≈' ? '<b>' : '<span>=</span><b>') + nm[i] + '</b>';
+    });
+    const v = w < 0 ? { p: nm[0] } : { a: t(m + w), p: nm[w], q: nm[1 - w] }, tricky = w >= 0 && P[1 - w][0] > P[w][0];
+    $('note').className = 'note';
+    $('note').innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><span><b class="hot">' + t(m + (w < 0 ? 'e' : 'w'), v) + '</b> ' + t(m + (tricky ? 'm' : 't')) + '</span>';
+  }
+  function allowed(v, k, d) {
+    const n = v[k] + d * STEP[m][k];
+    if (m === 'j') return n >= (k ? 0 : 10) && n <= 200;
+    return k ? n >= 500 && n <= v[0] : n >= 1000 && n <= 50000;
+  }
+  document.querySelector('.two').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const v = V[m][b.dataset.i], k = +b.dataset.k, d = +b.dataset.d;
+    if (!allowed(v, k, d)) return;
+    v[k] += d * STEP[m][k]; if (m === 'd') v[1] = Math.min(v[1], v[0]);
+    render();
+  });
+  document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { m = b.dataset.m; render(); } });
+  // 백분율이 자연수로 나오는 두 경우를 고른다
+  function sample() {
+    for (;;) {
+      const v = m === 'j' ? [rnd(1, 20) * 10, rnd(1, 20) * 10] : (() => { const x = rnd(4, 40) * 1000; return [x, x - rnd(1, 7) * x / 10 + (Math.random() < .3 ? x / 20 : 0)]; })();
+      const [a, b] = part(v);
+      if (a > 0 && a * 100 % b === 0 && (m === 'j' || (v[1] % 500 === 0 && v[1] >= 500))) return v;
+    }
+  }
+  $('more').onclick = () => { const old = V[m].join(); let a, b, x, y; do { a = sample(); b = sample(); x = part(a); y = part(b); } while (x[0] * y[1] === y[0] * x[1] || a[0] === b[0] || [a, b].join() === old); V[m] = [a, b]; render(); };
+  $('reset').onclick = () => { V[m] = copy(START[m]); render(); };
+
+  applyLang('ko');
+  if (parent !== window) parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>

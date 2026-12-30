@@ -6,7 +6,7 @@
 <title>대분수 나눗셈 단계 연습기</title>
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&family=Noto+Sans+Thai:wght@500;700;800&family=Noto+Sans+Khmer:wght@500;700;800&display=swap">
 <style>
   :root{--rose:#E11D48;--rose-deep:#9F1239;--rose-mid:#FDA4AF;--rose-pastel:#FFE4E6;--rose-soft:#FFF1F2;--navy:#2B4C7E;--navy-deep:#1d3557;--ink:#25304a;--muted:#5b6478;--line:#ecc9cd;--good:#0f7a55;--good-bg:#e8f8f0;--bad:#dc2626;--bad-bg:#fff0f0;
     --font:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;--disp:"NanumSquareRound",var(--font);--num:"Outfit",var(--font)}
@@ -115,6 +115,17 @@
     .fin b,input{height:3.100rem}
     .controls{flex-wrap:nowrap} .controls .main{flex:1.300;min-height:4.200rem} .controls button{min-height:4.200rem;padding-inline:.7rem}
   }
+
+  /* 한국어 밖의 언어: 낱말 단위 줄바꿈을 풀고 태국어·크메르어는 글꼴과 줄 간격을 넉넉하게 */
+  html:not(:lang(ko)) body{word-break:normal}
+  :lang(th){--font:"Noto Sans Thai","Leelawadee UI",Pretendard,sans-serif;--disp:var(--font)}
+  :lang(km){--font:"Noto Sans Khmer","Khmer UI","Leelawadee UI",Pretendard,sans-serif;--disp:var(--font)}
+  h1{font-size:calc(1.85rem*var(--k,1))} .note{font-size:calc(1.35rem*var(--k,1))} .t{font-size:calc(1.3rem*var(--k,1))} .panel small{font-size:calc(1.25rem*var(--k,1))}
+  button{font-size:calc(1.4rem*var(--k,1))} button.main{font-size:calc(1.5rem*var(--k,1))} .stepper{font-size:calc(1.25rem*var(--k,1))} .stepper button{font-size:2.2rem} header button{white-space:nowrap}
+  :is(:lang(th),:lang(km)) :is(h1,.note,.t,button,.name,.hint){line-height:1.45}
+  @media (max-aspect-ratio:1/1){h1{font-size:calc(1.7rem*var(--k,1))}}
+  .name{font-size:calc(1.35rem*var(--k,1))} .name b{font-size:calc(1.3rem*var(--k,1))} .hint{font-size:calc(1.3rem*var(--k,1))} .hint>*{min-width:0} .hint .fr{vertical-align:middle}
+  .count.more .dots{display:none} .count.more{font:700 1.35rem/1.2 var(--font)}
 </style>
 </head>
 <body>
@@ -147,7 +158,6 @@
       "clear": "지우기",
       "check": "정답 확인",
       "next": "새 문제",
-      "again": "처음부터 다시",
       "h1": "자연수 × 분모 + 분자를 구해요.",
       "h2": "÷ {n:을/를} 곱셈으로 바꿔요.",
       "h3": "기약분수로 써요.",
@@ -162,7 +172,8 @@
       "note": "빈칸을 눌러 수를 쓰고 [정답 확인]을 눌러요. 틀린 단계만 고치면 돼요.",
       "fix": "표시된 단계의 힌트를 읽고 다시 고쳐 보세요.",
       "win": "정답은 {ans}이에요. [새 문제]로 이어서 풀어 보세요!",
-      "all": "다섯 문제를 모두 풀었어요! 정답은 {ans}이에요."
+      "all": "다섯 문제를 모두 풀었어요! 정답은 {ans}이에요. [새 문제]를 누르면 새로운 수가 나와요.",
+      "solved": "맞힌 문제 {k}개"
     },
     "ko-easy": {
       "title": "대분수 나눗셈 연습",
@@ -179,7 +190,6 @@
       "clear": "지우기",
       "check": "맞았는지 보기",
       "next": "새 문제",
-      "again": "처음부터 다시",
       "h1": "자연수 × 분모 + 분자를 계산해요.",
       "h2": "÷ {n:을/를} ×로 바꿔요.",
       "h3": "더 나눌 수 없을 때까지 약분해요.",
@@ -194,7 +204,8 @@
       "note": "빈칸에 수를 쓰고 [맞았는지 보기]를 누르세요.",
       "fix": "틀린 단계를 읽고 다시 써 보세요.",
       "win": "답은 {ans}이에요. [새 문제]를 눌러 보세요!",
-      "all": "다섯 문제를 다 풀었어요! 답은 {ans}이에요."
+      "all": "다섯 문제를 다 풀었어요! 답은 {ans}이에요. [새 문제]를 누르면 새 수가 나와요.",
+      "solved": "맞힌 문제 {k}개"
     },
     "en": {
       "title": "Mixed Number Division Steps",
@@ -211,7 +222,6 @@
       "clear": "Clear",
       "check": "Check",
       "next": "New question",
-      "again": "Start again",
       "h1": "Whole × denominator + numerator.",
       "h2": "Change ÷ {n} to multiplication.",
       "h3": "Use the simplest form.",
@@ -226,7 +236,296 @@
       "note": "Fill in the boxes, then press [Check]. Fix only the steps that are marked.",
       "fix": "Read the hint on each marked step and try again.",
       "win": "The answer is {ans}. Try a [New question]!",
-      "all": "You solved all five! The answer is {ans}."
+      "all": "You solved all five! The answer is {ans}. [New question] gives you new numbers.",
+      "solved": "Solved: {k}"
+    },
+    "zh": {
+      "title": "带分数除法分步练习",
+      "numer": "分子",
+      "denom": "分母",
+      "qno": "第 {i} 题",
+      "badge": "真棒！",
+      "s1": "第 1 步",
+      "s1t": "化成假分数",
+      "s2": "第 2 步",
+      "s2t": "改写成乘法",
+      "s3": "第 3 步",
+      "s3t": "约分写出答案",
+      "clear": "清除",
+      "check": "检查答案",
+      "next": "新题目",
+      "solved": "已做对 {k} 题",
+      "h1": "整数 × 分母 + 分子",
+      "h2": "把 ÷ {n} 改写成乘法。",
+      "h3": "写成最简分数。",
+      "ok": "正确！",
+      "empty": "请填满所有空格。",
+      "e1": "再算一算：整数 × 分母 + 分子！",
+      "e1d": "分母不变，还是 {q}。只有分子变！",
+      "e2": "÷ {n} 和 × [1/{n}] 相同。检查分母！",
+      "e2f": "照抄第 1 步的假分数！",
+      "e3": "分子乘分子，分母乘分母，再算一算！",
+      "e3r": "还可以继续约分！",
+      "note": "在空格里填数，再按 [检查答案]。只改做错的步骤就行。",
+      "fix": "看看标出步骤的提示，再改一改。",
+      "win": "答案是 {ans}。按 [新题目] 继续吧！",
+      "all": "五道题全做对了！答案是 {ans}。按 [新题目] 会出现新的数。"
+    },
+    "vi": {
+      "title": "Luyện chia hỗn số từng bước",
+      "numer": "Tử số",
+      "denom": "Mẫu số",
+      "qno": "Bài {i}",
+      "badge": "Giỏi lắm!",
+      "s1": "Bước 1",
+      "s1t": "Đổi hỗn số thành phân số",
+      "s2": "Bước 2",
+      "s2t": "Viết thành phép nhân",
+      "s3": "Bước 3",
+      "s3t": "Rút gọn đáp án",
+      "clear": "Xóa",
+      "check": "Kiểm tra",
+      "next": "Bài mới",
+      "solved": "Đã giải {k} bài",
+      "h1": "Phần nguyên × mẫu số + tử số",
+      "h2": "Đổi ÷ {n} thành phép nhân.",
+      "h3": "Viết phân số tối giản.",
+      "ok": "Đúng rồi!",
+      "empty": "Hãy điền hết các ô.",
+      "e1": "Tính lại: phần nguyên × mẫu số + tử số!",
+      "e1d": "Mẫu số vẫn là {q}. Chỉ tử số thay đổi!",
+      "e2": "÷ {n} cũng là × [1/{n}]. Xem lại mẫu số!",
+      "e2f": "Chép lại phân số ở Bước 1!",
+      "e3": "Nhân tử với tử, mẫu với mẫu rồi xem lại!",
+      "e3r": "Vẫn còn rút gọn được!",
+      "note": "Điền số vào ô rồi bấm [Kiểm tra]. Chỉ cần sửa bước sai.",
+      "fix": "Đọc gợi ý ở bước được đánh dấu rồi sửa lại nhé.",
+      "win": "Đáp án là {ans}. Bấm [Bài mới] để làm tiếp!",
+      "all": "Đã giải hết 5 bài! Đáp án là {ans}. [Bài mới] sẽ cho số mới."
+    },
+    "ja": {
+      "title": "帯分数のわり算 ステップ練習",
+      "numer": "分子",
+      "denom": "分母",
+      "qno": "問題 {i}",
+      "badge": "よくできました！",
+      "s1": "ステップ1",
+      "s1t": "仮分数に直す",
+      "s2": "ステップ2",
+      "s2t": "かけ算に直す",
+      "s3": "ステップ3",
+      "s3t": "約分して答えを書く",
+      "clear": "消す",
+      "check": "答え合わせ",
+      "next": "新しい問題",
+      "solved": "{k} 問正解",
+      "h1": "整数 × 分母 + 分子",
+      "h2": "÷ {n} をかけ算に直します。",
+      "h3": "約分した分数で書きます。",
+      "ok": "正解！",
+      "empty": "すべての欄に書きましょう。",
+      "e1": "整数 × 分母 + 分子をもう一度計算しよう！",
+      "e1d": "分母は {q} のまま。変わるのは分子だけ！",
+      "e2": "÷ {n} は × [1/{n}] と同じ。分母を見直そう！",
+      "e2f": "ステップ1の仮分数をそのまま書こう！",
+      "e3": "分子どうし、分母どうしのかけ算を見直そう！",
+      "e3r": "まだ約分できます！",
+      "note": "欄に数を書いて [答え合わせ] をおします。まちがえた段階だけ直しましょう。",
+      "fix": "印のついた段階のヒントを読んで直しましょう。",
+      "win": "答えは {ans} です。[新しい問題] に進もう！",
+      "all": "5問すべて正解！ 答えは {ans} です。[新しい問題] で新しい数が出ます。"
+    },
+    "ru": {
+      "title": "Деление смешанных чисел по шагам",
+      "numer": "Числитель",
+      "denom": "Знаменатель",
+      "qno": "Задача {i}",
+      "badge": "Молодец!",
+      "s1": "Шаг 1",
+      "s1t": "Запиши неправильную дробь",
+      "s2": "Шаг 2",
+      "s2t": "Замени умножением",
+      "s3": "Шаг 3",
+      "s3t": "Сократи ответ",
+      "clear": "Стереть",
+      "check": "Проверить",
+      "next": "Новая задача",
+      "solved": "Решено: {k}",
+      "h1": "Целое × знаменатель + числитель",
+      "h2": "Замени ÷ {n} умножением.",
+      "h3": "Запиши несократимую дробь.",
+      "ok": "Верно!",
+      "empty": "Заполни все поля.",
+      "e1": "Проверь: целое × знаменатель + числитель!",
+      "e1d": "Знаменатель остаётся {q}. Меняется только числитель!",
+      "e2": "÷ {n} — то же, что × [1/{n}]. Проверь знаменатель!",
+      "e2f": "Перепиши дробь из шага 1!",
+      "e3": "Перемножь числители и знаменатели ещё раз!",
+      "e3r": "Дробь ещё можно сократить!",
+      "note": "Впиши числа и нажми [Проверить]. Исправляй только отмеченные шаги.",
+      "fix": "Прочитай подсказку у отмеченного шага и исправь.",
+      "win": "Ответ: {ans}. Нажми [Новая задача]!",
+      "all": "Все 5 задач решены! Ответ: {ans}. Дальше — задачи с новыми числами."
+    },
+    "th": {
+      "title": "ฝึกหารจำนวนคละทีละขั้น",
+      "numer": "เศษ",
+      "denom": "ส่วน",
+      "qno": "ข้อ {i}",
+      "badge": "เก่งมาก!",
+      "s1": "ขั้นที่ 1",
+      "s1t": "เปลี่ยนเป็นเศษเกิน",
+      "s2": "ขั้นที่ 2",
+      "s2t": "เปลี่ยนเป็นการคูณ",
+      "s3": "ขั้นที่ 3",
+      "s3t": "ทอนแล้วเขียนคำตอบ",
+      "clear": "ลบ",
+      "check": "ตรวจคำตอบ",
+      "next": "ข้อใหม่",
+      "solved": "ทำถูก {k} ข้อ",
+      "h1": "จำนวนนับ × ส่วน + เศษ",
+      "h2": "เปลี่ยน ÷ {n} เป็นการคูณ",
+      "h3": "เขียนเป็นเศษส่วนอย่างต่ำ",
+      "ok": "ถูกต้อง!",
+      "empty": "เติมให้ครบทุกช่อง",
+      "e1": "คิดใหม่: จำนวนนับ × ส่วน + เศษ!",
+      "e1d": "ส่วนยังเป็น {q} เปลี่ยนแค่เศษ!",
+      "e2": "÷ {n} เท่ากับ × [1/{n}] ตรวจตัวส่วนอีกครั้ง!",
+      "e2f": "คัดลอกเศษเกินจากขั้นที่ 1!",
+      "e3": "คูณเศษกับเศษ ส่วนกับส่วน แล้วตรวจใหม่!",
+      "e3r": "ยังทอนได้อีก!",
+      "note": "เติมตัวเลขแล้วกด [ตรวจคำตอบ] แก้เฉพาะขั้นที่ผิด",
+      "fix": "อ่านคำใบ้ของขั้นที่ทำเครื่องหมายไว้แล้วแก้ใหม่",
+      "win": "คำตอบคือ {ans} กด [ข้อใหม่] เพื่อทำต่อ!",
+      "all": "ทำครบ 5 ข้อแล้ว! คำตอบคือ {ans} กด [ข้อใหม่] จะได้ตัวเลขใหม่"
+    },
+    "tl": {
+      "title": "Paghahati ng Mixed Number: Mga Hakbang",
+      "numer": "Numerator",
+      "denom": "Denominator",
+      "qno": "Tanong {i}",
+      "badge": "Ang galing!",
+      "s1": "Hakbang 1",
+      "s1t": "Gawing improper fraction",
+      "s2": "Hakbang 2",
+      "s2t": "Gawing multiplication",
+      "s3": "Hakbang 3",
+      "s3t": "Pasimplehin ang sagot",
+      "clear": "Burahin",
+      "check": "Suriin",
+      "next": "Bagong tanong",
+      "solved": "Nasagot: {k}",
+      "h1": "Buo × denominator + numerator",
+      "h2": "Gawing multiplication ang ÷ {n}.",
+      "h3": "Isulat sa pinakasimpleng anyo.",
+      "ok": "Tama!",
+      "empty": "Punan ang lahat ng kahon.",
+      "e1": "Suriin: buo × denominator + numerator!",
+      "e1d": "{q} pa rin ang denominator. Numerator lang ang nagbabago!",
+      "e2": "Ang ÷ {n} ay × [1/{n}]. Tingnan ang denominator!",
+      "e2f": "Kopyahin ang fraction sa Hakbang 1!",
+      "e3": "I-multiply muli ang mga numerator at denominator!",
+      "e3r": "Puwede pa itong pasimplehin!",
+      "note": "Punan ang mga kahon at pindutin ang [Suriin]. Ayusin lang ang maling hakbang.",
+      "fix": "Basahin ang hint sa may markang hakbang at subukan muli.",
+      "win": "Ang sagot ay {ans}. Pindutin ang [Bagong tanong]!",
+      "all": "Nasagot mo ang lima! Ang sagot ay {ans}. May bagong bilang sa [Bagong tanong]."
+    },
+    "km": {
+      "title": "ហាត់ចែកចំនួនចម្រុះតាមជំហាន",
+      "numer": "ភាគយក",
+      "denom": "ភាគបែង",
+      "qno": "លំហាត់ {i}",
+      "badge": "ល្អណាស់!",
+      "s1": "ជំហាន 1",
+      "s1t": "ប្តូរជាប្រភាគលើស",
+      "s2": "ជំហាន 2",
+      "s2t": "ប្តូរជាគុណ",
+      "s3": "ជំហាន 3",
+      "s3t": "សម្រួលចម្លើយ",
+      "clear": "លុប",
+      "check": "ពិនិត្យចម្លើយ",
+      "next": "លំហាត់ថ្មី",
+      "solved": "ធ្វើត្រូវ {k}",
+      "h1": "ចំនួនគត់ × ភាគបែង + ភាគយក",
+      "h2": "ប្តូរ ÷ {n} ជាគុណ។",
+      "h3": "សរសេរជាប្រភាគសម្រួល។",
+      "ok": "ត្រឹមត្រូវ!",
+      "empty": "សូមបំពេញគ្រប់ប្រអប់។",
+      "e1": "គណនាម្តងទៀត៖ ចំនួនគត់ × ភាគបែង + ភាគយក!",
+      "e1d": "ភាគបែងនៅតែ {q}។ ប្តូរតែភាគយក!",
+      "e2": "÷ {n} ដូចគ្នានឹង × [1/{n}]។ ពិនិត្យភាគបែង!",
+      "e2f": "ចម្លងប្រភាគពីជំហាន 1!",
+      "e3": "គុណភាគយក និងភាគបែងម្តងទៀត!",
+      "e3r": "នៅអាចសម្រួលបានទៀត!",
+      "note": "បំពេញលេខ ហើយចុច [ពិនិត្យចម្លើយ]។ កែតែជំហានខុស។",
+      "fix": "អានជំនួយនៅជំហានដែលបានសម្គាល់ ហើយកែម្តងទៀត។",
+      "win": "ចម្លើយគឺ {ans}។ ចុច [លំហាត់ថ្មី]!",
+      "all": "ធ្វើបានទាំង 5! ចម្លើយគឺ {ans}។ [លំហាត់ថ្មី] មានលេខថ្មី។"
+    },
+    "mn": {
+      "title": "Холимог бутархай хуваах дасгал",
+      "numer": "Хүртвэр",
+      "denom": "Хуваарь",
+      "qno": "Бодлого {i}",
+      "badge": "Маш сайн!",
+      "s1": "1-р алхам",
+      "s1t": "Засагдах бутархай болгох",
+      "s2": "2-р алхам",
+      "s2t": "Үржих үйлдэл болгох",
+      "s3": "3-р алхам",
+      "s3t": "Хурааж хариугаа бичих",
+      "clear": "Арилгах",
+      "check": "Шалгах",
+      "next": "Шинэ бодлого",
+      "solved": "Бодсон: {k}",
+      "h1": "Бүхэл × хуваарь + хүртвэр",
+      "h2": "÷ {n}-ийг үржих болгоно.",
+      "h3": "Үл хураагдах бутархайгаар бич.",
+      "ok": "Зөв!",
+      "empty": "Бүх нүдийг бөглөөрэй.",
+      "e1": "Дахин бод: бүхэл × хуваарь + хүртвэр!",
+      "e1d": "Хуваарь {q} хэвээр. Зөвхөн хүртвэр өөрчлөгдөнө!",
+      "e2": "÷ {n} нь × [1/{n}]-тэй адил. Хуваариа шалгаарай!",
+      "e2f": "1-р алхмын бутархайг хуулж бич!",
+      "e3": "Хүртвэр, хуваарийг дахин үржүүлээрэй!",
+      "e3r": "Дахиад хурааж болно!",
+      "note": "Тоогоо бичээд [Шалгах] дээр дар. Зөвхөн буруу алхмаа зас.",
+      "fix": "Тэмдэглэсэн алхмын зөвлөмжийг уншаад засаарай.",
+      "win": "Хариу нь {ans}. [Шинэ бодлого] дээр дараарай!",
+      "all": "5 бодлогыг бүгдийг бодлоо! Хариу нь {ans}. Дараа нь шинэ тоо гарна."
+    },
+    "uz": {
+      "title": "Aralash sonlarni bosqichma-bosqich bo'lish",
+      "numer": "Surat",
+      "denom": "Maxraj",
+      "qno": "{i}-masala",
+      "badge": "Barakalla!",
+      "s1": "1-qadam",
+      "s1t": "Noto'g'ri kasrga aylantir",
+      "s2": "2-qadam",
+      "s2t": "Ko'paytirishga aylantir",
+      "s3": "3-qadam",
+      "s3t": "Qisqartirib javobni yoz",
+      "clear": "O'chirish",
+      "check": "Tekshirish",
+      "next": "Yangi masala",
+      "solved": "Yechildi: {k}",
+      "h1": "Butun × maxraj + surat",
+      "h2": "÷ {n} ni ko'paytirishga aylantir.",
+      "h3": "Qisqarmas kasr yoz.",
+      "ok": "To'g'ri!",
+      "empty": "Hamma katakni to'ldir.",
+      "e1": "Qayta hisobla: butun × maxraj + surat!",
+      "e1d": "Maxraj {q} bo'lib qoladi. Faqat surat o'zgaradi!",
+      "e2": "÷ {n} bu × [1/{n}] bilan bir xil. Maxrajni tekshir!",
+      "e2f": "1-qadamdagi kasrni ko'chirib yoz!",
+      "e3": "Surat va maxrajlarni qayta ko'paytir!",
+      "e3r": "Yana qisqartirish mumkin!",
+      "note": "Sonlarni yozib, [Tekshirish] ni bos. Faqat xato qadamni tuzat.",
+      "fix": "Belgilangan qadamdagi maslahatni o'qib, tuzat.",
+      "win": "Javob: {ans}. [Yangi masala] ni bos!",
+      "all": "5 ta masala yechildi! Javob: {ans}. Endi yangi sonlar chiqadi."
     }
   };
 
@@ -238,20 +537,31 @@
   let lang = 'ko';
   // 문장 속 {이름}은 값으로, [a/b]와 [w a/b]는 세로 분수로 바꾼다
   function t(key, v = {}) {
-    const s = (I18N[lang][key] ?? I18N.ko[key])
+    const s = (I18N[lang][key] ?? I18N.en[key])
       .replace(/\{(\w+):(\S+?)\/(\S+?)\}/g, (_, k, end, open) => v[k] + ('013678'.includes(String(v[k]).at(-1)) ? end : open))   // {n:은/는} 받침 있는 수 / 없는 수
       .replace(/\{(\w+)\}/g, (_, k) => v[k])
       .replace(/([÷×]) /g, '$1&nbsp;');
     return s.replace(/\[(?:(\d+) )?(\d+)\/(\d+)\]/g, (_, w, a, b) => w ? mx(w, a, b) : fr(a, b));
   }
   function applyLang(next) {
-    lang = Object.hasOwn(I18N, next) ? next : 'ko';
+    lang = Object.hasOwn(I18N, next) ? next : 'en'   // 없는 언어는 모든 교구·영상에서 영어로;
     document.documentElement.lang = lang === 'ko-easy' ? 'ko' : lang;
     document.title = t('title');
     document.querySelectorAll('[data-t]').forEach(el => { el.innerHTML = t(el.dataset.t); });
     document.querySelectorAll('[data-a]').forEach(el => el.setAttribute('aria-label', t(el.dataset.a)));
     render();
   }
+  /* 글이 칸을 넘으면 그 칸의 글자를 84%까지 줄인다 */
+  const FIT = [['h1', (el, r) => el.offsetHeight > 4 * r || tooWide(el)], ['.controls button', el => tooWide(el) || el.offsetHeight > 46 && tooTall(el)], ['.name', (el, r) => tooWide(el) || el.offsetHeight > el.parentElement.clientHeight - .3 * r], ['.hint', (el, r) => tooWide(el) || el.offsetHeight > el.parentElement.clientHeight - .3 * r], ['.note', (el, r) => el.offsetHeight > 5.2 * r]];
+  function fit() {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    for (const [sel, full] of FIT) document.querySelectorAll(sel).forEach(el => {
+      for (let k = 1; ; k -= .04) { el.style.setProperty('--k', k); if (k <= .84 || !full(el, rem)) break; }
+    });
+  }
+  const tooWide = el => el.scrollWidth > el.clientWidth + 1, tooTall = el => el.scrollHeight > el.clientHeight + 1;
+  addEventListener('resize', () => fit());
+  document.fonts?.ready.then(() => fit());
   window.addEventListener('message', e => {
     if (e.data?.type === 'set-lang') applyLang(e.data.lang);
     if (e.data?.type === 'set-cvd') document.body.classList.toggle('cvd-mode', !!e.data.enabled);
@@ -259,6 +569,18 @@
 
   // [자연수, 분자, 분모, 나누는 자연수]
   const SET = [[1, 1, 2, 3], [2, 2, 5, 4], [2, 1, 3, 2], [3, 1, 4, 5], [1, 3, 4, 2]];
+  const FIRST = SET.length, seen = new Set(SET.map(String));
+  // 다섯 문제 뒤에는 (대분수) ÷ (자연수)를 끝없이 만든다. 두 번에 한 번은 약분이 필요한 문제를 낸다
+  function make() {
+    const pick = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1)), cut = SET.length % 2 === 1;
+    if (seen.size > 400) seen.clear();
+    for (;;) {
+      const q = pick(2, 9), p = pick(1, q - 1), w = pick(1, 4), n = pick(2, 9), next = [w, p, q, n];
+      if (gcd(p, q) > 1 || q * n > 60 || (gcd(w * q + p, n) > 1) !== cut || seen.has(String(next))) continue;
+      seen.add(String(next));
+      return next;
+    }
+  }
   const IDS = [['a1', 'b1'], ['a2', 'b2', 'c2'], ['a3', 'b3']];
   let now = 0, state = [null, null, null];   // 단계마다 null 또는 {ok, key, miss}
   const solved = new Set();
@@ -294,8 +616,10 @@
     $('problem').innerHTML = mx(f.w, f.p, f.q) + ' ÷ ' + f.n;
     document.querySelector('.dv').textContent = '÷ ' + f.n;
     $('qno').textContent = t('qno', { i: now + 1 });
-    $('count').textContent = solved.size + ' / ' + SET.length;
-    $('dots').innerHTML = SET.map((_, i) => '<i class="' + (solved.has(i) ? 'on ' : '') + (i === now ? 'now' : '') + '"></i>').join('');
+    const more = now >= FIRST;
+    $('count').textContent = more ? t('solved', { k: solved.size }) : solved.size + ' / ' + FIRST;
+    $('count').parentElement.classList.toggle('more', more);
+    $('dots').innerHTML = SET.slice(0, FIRST).map((_, i) => '<i class="' + (solved.has(i) ? 'on ' : '') + (i === now ? 'now' : '') + '"></i>').join('');
     $('badge').hidden = !done;
     $('quest').classList.toggle('done', done);
     state.forEach((s, i) => {
@@ -307,13 +631,14 @@
         $(id).readOnly = done;
       });
     });
-    const all = solved.size === SET.length;
+    const all = now < FIRST && solved.size === FIRST;
     $('check').disabled = $('clear').disabled = done;
-    $('nextLabel').textContent = t(done && all ? 'again' : 'next');
+    $('nextLabel').textContent = t('next');
     const key = done ? all ? 'all' : 'win' : state.some(s => s) ? 'fix' : 'note';
     $('note').className = 'note' + (done ? ' win' : '');
     // 답({ans})을 먼저 넣은 뒤 세로 분수로 바꾼다
     $('note').innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-' + (done ? 'ok' : 'bulb') + '"/></svg><span>' + t(key, { ans: answer() }) + '</span>';
+    fit();
   }
   function wipe() {
     IDS.flat().forEach(id => { $(id).value = ''; });
@@ -341,8 +666,9 @@
   }));
   $('clear').onclick = wipe;
   $('next').onclick = () => {
-    if (solved.size === SET.length) { solved.clear(); now = 0; }
-    else do now = (now + 1) % SET.length; while (solved.has(now));
+    if (solved.size < FIRST) do now = (now + 1) % FIRST; while (solved.has(now));
+    else if (now < FIRST || won()) now = SET.push(make()) - 1;
+    else SET[now] = make();   // 풀지 않고 넘기면 같은 번호에 다른 수
     wipe();
   };
 

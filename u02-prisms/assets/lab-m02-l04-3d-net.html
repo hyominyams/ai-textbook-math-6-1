@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D 각기둥 전개도 접기·펼치기</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Thai:wght@500;700;800&family=Noto+Sans+Khmer:wght@500;700;800&display=swap">
+<!-- 3D 엔진: 단독 실행, 단원 책, 통합 책(file:// 내장) 어디에서 열어도 찾는다 -->
+<script src="../../shared/three.min.js"></script>
+<script>for (const path of ['../shared/', 'shared/', 'dist-math/shared/']) document.write('<scr' + 'ipt>if (!window.THREE) document.write("<scr" + "ipt src='+ path +'three.min.js></scr" + "ipt>")</scr' + 'ipt>');</script>
+<style>
+:root { --in: #4F46E5; --in-deep: #3730A3; --in-pastel: #E0E7FF; --in-soft: #EEF2FF; --ink: #262445; --muted: #5a5878; --line: #c9cff5; --bad: #DC2626; --bad-bg: #FEF2F2;
+  --c-base: #F97316; --c-side: #0EA5E9; --c-edge: #E11D48; --c-vertex: #9333EA; --c-height: #059669; --glass: #a9b4fb; --edge: #312e81; --cut: #E1541B; --fold: #4F46E5; --paper: #dfe4ff; --lid: #ffe3c2; --inner: #f7f8ff;
+  --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; --disp: "NanumSquareRound", var(--font); --n: "Outfit", var(--font); }
+.cvd-mode { --c-base: #E69F00; --c-side: #56B4E9; --c-edge: #D55E00; --c-vertex: #CC79A7; --c-height: #009E73; --cut: #D55E00; --fold: #0072B2; --bad: #C24E00; --bad-bg: #fff0e2; }
+* { box-sizing: border-box; margin: 0; padding: 0; } [hidden] { display: none !important; }
+html { font-size: min(calc(100vw / 56), calc(100vh / 41), 24px); height: 100%; }
+body { height: 100%; overflow: hidden; font: 500 1.35rem/1.35 var(--font); color: var(--ink); word-break: keep-all; background: var(--in-soft); -webkit-tap-highlight-color: transparent; user-select: none; }
+button { font: 700 calc(1.35rem * var(--k, 1))/1.15 var(--font); color: var(--in-deep); background: #fff; border: .1rem solid var(--line); border-radius: .8rem; cursor: pointer; min-height: 3.2rem; padding: .2rem .9rem; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; }
+button:hover { background: var(--in-pastel); } :focus-visible { outline: .25rem solid #818cf8; outline-offset: .15rem; }
+.i { width: 1.25em; height: 1.25em; flex: none; }
+.lab { height: 100%; padding: .8rem; display: grid; gap: .7rem; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 19.4rem; }
+.top { grid-column: 1 / -1; display: flex; align-items: center; gap: .7rem; }
+h1 { flex: 1; min-width: 0; font: 800 calc(1.65rem * var(--k, 1))/1.15 var(--disp); color: var(--in-deep); letter-spacing: -.02em; text-wrap: balance; }
+.seg { display: inline-flex; background: #fff; border: .1rem solid var(--line); border-radius: .9rem; padding: .2rem; gap: .2rem; }
+.seg button { border: 0; min-height: 2.8rem; border-radius: .65rem; white-space: nowrap; background: none; }
+.seg button[aria-pressed=true] { background: var(--in); color: #fff; }
+.stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; border-radius: 1.2rem; border: .1rem solid var(--line); background: radial-gradient(ellipse 60% 14% at 50% 90%, #c8cdf0aa, transparent), linear-gradient(#ffffff, #f4f6ff 62%, #e6eafd); }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; } .stage canvas.held { cursor: grabbing; }
+.stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+.name { position: absolute; left: 1.1rem; top: .8rem; font: 800 calc(2.1rem * var(--k, 1))/1.2 var(--disp); color: var(--in-deep); pointer-events: none; }
+.hint { position: absolute; left: 1.1rem; bottom: .8rem; font-size: calc(1.2rem * var(--k, 1)); font-weight: 600; color: var(--muted); pointer-events: none; transition: opacity .4s; } .hint.gone { opacity: 0; }
+.home { position: absolute; right: .7rem; top: .7rem; min-height: 2.8rem; font-size: calc(1.2rem * var(--k, 1)); }
+.side { display: grid; gap: .5rem; min-height: 0; }
+.msg { grid-column: 1 / -1; min-height: 4.4rem; padding: .4rem 1.2rem; border-radius: .9rem; background: #fff; border: .1rem solid var(--line); display: flex; align-items: center; justify-content: center; text-align: center; font-size: calc(1.45rem * var(--k, 1)); font-weight: 700; text-wrap: balance; }
+.msg.bad { background: var(--bad-bg); border-color: var(--bad); color: #8f1d1d; } .cvd-mode .msg.bad { color: #7a3100; }
+.nogl { display: none; position: absolute; inset: 0; place-items: center; text-align: center; padding: 2rem; font-weight: 700; } .no-gl .nogl { display: grid; }
+@media (max-aspect-ratio: 1/1) {
+  html { font-size: min(calc(100vw / 38), calc(100vh / 62), 22px); }
+  .lab { grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); } .top { flex-wrap: wrap; justify-content: center; } h1 { flex: 1 0 100%; text-align: center; }
+}
+.lab { grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); }
+.top { flex-wrap: wrap; justify-content: space-between; row-gap: .5rem; } h1 { flex: 1 0 100%; text-align: center; } .top .seg button { padding-inline: 1.2rem; }
+.key { position: absolute; left: 1.1rem; top: .8rem; display: grid; gap: .25rem; font-size: calc(1.2rem * var(--k, 1)); font-weight: 700; pointer-events: none; } .key div { display: flex; align-items: center; gap: .6rem; } .key svg { width: 2.8rem; height: .8rem; } .key i { width: 1.4rem; height: 1.2rem; margin-inline: .7rem; border: .1rem solid #8b8fc0; border-radius: .25rem; background: var(--c); }
+.ctl { display: flex; align-items: center; gap: 1rem; } .key.shut path[stroke-dasharray] { stroke-dasharray: none; }
+.ctl span { font-size: calc(1.35rem * var(--k, 1)); font-weight: 700; white-space: nowrap; color: var(--in-deep); } #pc { font: 800 1.6rem/1 var(--n); min-width: 4.4rem; text-align: right; }
+#play { background: var(--in); border-color: var(--in); color: #fff; min-width: 13rem; } #play:hover { background: var(--in-deep); }
+input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 2.6rem; background: none; cursor: pointer; }
+input::-webkit-slider-runnable-track { height: .8rem; border-radius: 1rem; background: linear-gradient(90deg, var(--in) var(--v, 0%), #cdd3fa var(--v, 0%)); } input::-moz-range-track { height: .8rem; border-radius: 1rem; background: linear-gradient(90deg, var(--in) var(--v, 0%), #cdd3fa var(--v, 0%)); }
+input::-webkit-slider-thumb { -webkit-appearance: none; width: 2.2rem; height: 2.2rem; margin-top: -.7rem; border-radius: 50%; background: #fff; border: .4rem solid var(--in); } input::-moz-range-thumb { width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #fff; border: .4rem solid var(--in); }
+@media (max-aspect-ratio: 1/1) { #play { min-width: 0; } .top { justify-content: center; } .ctl { flex-wrap: wrap; justify-content: center; gap: .5rem 1rem; } #play { order: 1; } }
+/* 한국어 밖의 언어: 낱말 단위 줄바꿈을 풀고 태국어·크메르어는 글꼴과 줄 간격을 넉넉하게 */
+html:not(:lang(ko)) body { word-break: normal; }
+:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", Pretendard, sans-serif; --disp: var(--font); }
+:lang(km) { --font: "Noto Sans Khmer", "Khmer UI", "Leelawadee UI", Pretendard, sans-serif; --disp: var(--font); }
+:is(:lang(th), :lang(km)) :is(h1, button, .name, .msg) { line-height: 1.4; }
+:lang(th) .name { line-height: 1.55; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.200v13.600a1 1 0 0 0 1.500.9l11-6.800a1 1 0 0 0 0-1.800l-11-6.800A1 1 0 0 0 8 5.200Z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.500" width="4.500" height="15" rx="1.500" fill="currentColor"/><rect x="13.500" y="4.500" width="4.500" height="15" rx="1.500" fill="currentColor"/></symbol>
+  <symbol id="i-again" viewBox="0 0 24 24"><path d="M5 12a7.500 7.500 0 1 0 2.400-5.500M7 2.800v4.200h4.200" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<main class="lab">
+  <div class="top"><h1 id="title"></h1><div class="seg"><button type="button" data-shape="0"></button><button type="button" data-shape="1"></button><button type="button" data-shape="2"></button></div><div class="seg"><button type="button" data-mode="0"></button><button type="button" data-mode="1"></button></div></div>
+  <div class="stage"><canvas id="view" tabindex="0" role="img"></canvas><svg id="over" aria-hidden="true"></svg><div class="nogl" id="nogl"></div><div class="key"><div><svg viewBox="0 0 28 8" aria-hidden="true"><path d="M2 4H26" stroke="var(--cut)" stroke-width="4" stroke-linecap="round"/></svg><span id="k-cut"></span></div><div><svg viewBox="0 0 28 8" aria-hidden="true"><path d="M2 4H26" stroke="var(--fold)" stroke-width="3.500" stroke-dasharray="5.500 4"/></svg><span id="k-bend"></span></div><div><i style="--c:var(--lid)"></i><span id="k-bases"></span></div><div><i style="--c:var(--paper)"></i><span id="k-sides"></span></div></div><div class="hint" id="hint"></div><button type="button" class="home" id="home"><svg class="i" aria-hidden="true"><use href="#i-again"></use></svg><span id="homeT"></span></button></div>
+  <div class="ctl"><button type="button" id="play"><svg class="i" aria-hidden="true"><use id="playI" href="#i-play"></use></svg><span id="playT" style="color:inherit"></span></button><span id="openT"></span><input type="range" id="slide" min="0" max="100" value="0"><span id="shutT"></span><b id="pc"></b></div>
+  <div class="msg" id="msg" role="status"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id), V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
+const clamp = x => Math.min(1, Math.max(0, x)), mix = (a, b, k) => a + (b - a) * k, f = x => +x.toFixed(2);
+const p = (s, a, b) => { const k = clamp((s - a) / (b - a)); return k * k * (3 - 2 * k); };
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* 3D 무대: 필요할 때만 다시 그린다 */
+const world = (() => {
+  const canvas = $('view'), over = $('over'), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, .1, 200), root = new THREE.Group(), user = new THREE.Quaternion();
+  let gl, w = 0, h = 0, queued = false, onDraw = () => {}, unit = .01; const tubes = [], beads = [];
+  try { gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { document.documentElement.classList.add('no-gl'); }
+  scene.add(root, new THREE.HemisphereLight('#ffffff', '#dfe2fb', 2.5)); const sun = new THREE.DirectionalLight('#ffffff', 1.25); sun.position.set(-1.5, 6, 8); scene.add(sun);
+  const rod = new THREE.CylinderGeometry(1, 1, 1, 10), ball = new THREE.SphereGeometry(1, 20, 14), UP = V(0, 1);
+  const paint = () => { queued = false; if (!w || !h) return; onDraw(); if (gl) { gl.render(scene, cam); } };
+  const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
+  const size = () => { const r = canvas.parentElement.getBoundingClientRect(); w = Math.round(r.width); h = Math.round(r.height); if (!w || !h) return; gl?.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); gl?.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); paint(); };
+  const tube = (parent, a, b, px, mat, dash) => {
+    const len = a.distanceTo(b), dir = b.clone().sub(a).normalize(), g = new THREE.Group(), n = dash ? Math.max(3, Math.round(len / dash)) : 1, part = len / (dash ? n - .4 : 1);
+    for (let i = 0; i < n; i++) { const m = new THREE.Mesh(rod, mat), L = dash ? part * .6 : len; m.position.copy(a).addScaledVector(dir, dash ? i * part + L / 2 : len / 2); m.quaternion.setFromUnitVectors(UP, dir); m.scale.y = L; m.userData.px = px; tubes.push(m); g.add(m); }
+    g.userData = { a, b }; parent.add(g); return g;
+  };
+  const bead = (parent, at, px, mat) => { const m = new THREE.Mesh(ball, mat); m.position.copy(at); m.userData.px = px; beads.push(m); parent.add(m); return m; };
+  /* 선 굵기와 구슬 크기를 화면 픽셀로 맞춘다 */
+  const place = (dist, look = V(0, 0)) => {
+    cam.position.set(look.x, look.y, look.z + dist); cam.lookAt(look); cam.updateMatrixWorld(); root.updateMatrixWorld(true);
+    unit = 2 * Math.tan(cam.fov * Math.PI / 360) * dist / h * Math.max(1, Math.min(w, h) / 330);
+    for (const t of tubes) { t.scale.x = t.scale.z = t.userData.px * unit / 2; } for (const b of beads) b.scale.setScalar(b.userData.px * unit * (b.userData.k ?? 1));
+  };
+  /* 모든 점이 화면(여백 m)에 들어오는 거리 */
+  const fit = (pts, m = .84) => {
+    const box = new THREE.Box3().setFromPoints(pts), c = box.getCenter(V(0, 0)), t = Math.tan(cam.fov * Math.PI / 360) * m;
+    return [Math.max(...pts.map(q => Math.max(Math.abs(q.x - c.x) / (t * cam.aspect), Math.abs(q.y - c.y) / t) + q.z - c.z)), c];
+  };
+  const px = v => { const q = v.clone().project(cam); return [(q.x + 1) / 2 * w, (1 - q.y) / 2 * h]; };
+  const clear = () => { tubes.length = beads.length = 0; root.clear(); };
+  /* 끌어서 돌리기: 마우스, 터치, 방향키 */
+  const spin = (dx, dy) => { user.premultiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(dy, dx, 0))).normalize(); redraw(); };
+  const drag = () => {
+    let last = null, id = null;
+    canvas.addEventListener('pointerdown', e => { if (id !== null) return; id = e.pointerId; last = [e.clientX, e.clientY]; try { canvas.setPointerCapture(id); } catch {} canvas.classList.add('held'); $('hint')?.classList.add('gone'); });
+    canvas.addEventListener('pointermove', e => { if (e.pointerId !== id) return; const k = 4.2 / Math.min(w, h); spin((e.clientX - last[0]) * k, (e.clientY - last[1]) * k); last = [e.clientX, e.clientY]; });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => canvas.addEventListener(n, e => { if (e.pointerId === id) { id = null; canvas.classList.remove('held'); } }));
+    canvas.addEventListener('keydown', e => { const d = { ArrowLeft: [-.16, 0], ArrowRight: [.16, 0], ArrowUp: [0, -.16], ArrowDown: [0, .16] }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); spin(...d); } });
+  };
+  canvas.addEventListener('webglcontextrestored', redraw);
+  return { canvas, over, root, cam, user, redraw, size, tube, bead, place, fit, px, clear, drag, tubes, start: fn => { onDraw = fn; new ResizeObserver(size).observe(canvas.parentElement); size(); }, now: paint, get w() { return w; }, get h() { return h; } };
+})();
+const view34 = (pitch, yaw) => new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, 0));
+
+/* 시간에 따라 움직이기 */
+let motion = 0;
+function animate(ms, step, done) {
+  const me = ++motion, t0 = performance.now();
+  if (calm) { step(1); world.redraw(); done?.(); return; }
+  (function go(now) { if (me !== motion) return; const k = clamp((now - t0) / ms); step(k); world.redraw(); k < 1 ? requestAnimationFrame(go) : done?.(); })(t0);
+}
+/* 책과 연결 */
+function connect(setLang, setCvd) {
+  addEventListener('message', e => {
+    const m = e.data; if (!m || typeof m !== 'object') return;
+    if (m.type === 'set-lang') setLang(Object.hasOwn(T, m.lang) ? m.lang : 'en')   /* 없는 언어는 모든 교구·영상에서 영어로 */;
+    if (m.type === 'set-cvd') { document.documentElement.classList.toggle('cvd-mode', !!m.enabled); setCvd(); }
+  });
+  if (parent !== window) parent.postMessage({ type: 'module-ready' }, '*');
+}
+
+/* 전개도: 옆면은 띠로 이어지고 밑면은 옆면의 모서리에 경첩으로 달린다. fold 0 = 펼침, 1 = 입체 */
+const rad = d => d * Math.PI / 180;
+function polygon(sides, ext, from) { const q = [V(0, 0)]; let a = 0; for (let i = 0; i < sides.length - 1; i++) { const k = (from + i) % sides.length, l = q.at(-1); q.push(V(l.x + sides[k] * Math.cos(a), l.y + sides[k] * Math.sin(a))); a += rad(ext[k]); } return q; }
+function fan(pts) { const g = new THREE.BufferGeometry(), v = []; for (let i = 1; i < pts.length - 1; i++) v.push(...pts[0].toArray(), ...pts[i].toArray(), ...pts[i + 1].toArray()); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); return g; }
+/* sides: 밑면의 변, ext: 변 i와 i+1 사이의 바깥각, mid: 가운데 옆면, lids: [옆면 번호, 위(1)/아래(-1)] */
+function buildNet({ sides, ext, H, mid, lids }) {
+  const n = sides.length, group = new THREE.Group(), joints = [], panels = [], lidList = [], cuts = [], folds = [];
+  const seg = (list, g, a, b, key) => list.push({ g, a, b, key });
+  const skin = (g, pts, kind) => { const geo = fan(pts), front = new THREE.MeshLambertMaterial({ side: THREE.FrontSide, transparent: true }), back = new THREE.MeshLambertMaterial({ side: THREE.BackSide, transparent: true }); g.add(new THREE.Mesh(geo, front), new THREE.Mesh(geo, back)); const me = { g, pts, kind, front, back }; panels.push(me); return me; };
+  const spot = [];
+  const side = (g, x0, i) => { spot[i] = { g, x0 }; skin(g, [V(x0, 0), V(x0 + sides[i], 0), V(x0 + sides[i], H), V(x0, H)], 'side'); };
+  side(group, 0, mid);
+  for (let i = mid + 1, g = group, x = sides[mid]; i < n; i++) { const j = new THREE.Group(); j.position.x = x; g.add(j); joints.push([j, rad(ext[i - 1]), 'y']); seg(folds, g, V(x, 0), V(x, H)); side(j, 0, i); g = j; x = sides[i]; }
+  for (let i = mid - 1, g = group, x = 0; i >= 0; i--) { const j = new THREE.Group(); j.position.x = x; g.add(j); joints.push([j, -rad(ext[i]), 'y']); seg(folds, g, V(x, 0), V(x, H)); side(j, -sides[i], i); g = j; x = -sides[i]; }
+  lids.forEach(([i, up], q) => {
+    const { g, x0 } = spot[i], j = new THREE.Group(), y = up > 0 ? H : 0; j.position.set(x0, y, 0); g.add(j); joints.push([j, -up * Math.PI / 2, 'x', q]);
+    let pts = polygon(sides, ext, i).map(v => V(v.x, v.y * up)); if (up < 0) pts = [pts[0], ...pts.slice(1).reverse()];
+    lidList.push({ ...skin(j, pts, 'lid'), i, up }); seg(folds, g, V(x0, y), V(x0 + sides[i], y));
+    const c = polygon(sides, ext, i).map(v => V(v.x, v.y * up)); for (let k = 1; k < n; k++) seg(cuts, j, c[k], c[(k + 1) % n], up + ':' + (i + k) % n);
+  });
+  const has = (i, up) => lids.some(l => l[0] === i && l[1] === up);
+  for (let i = 0; i < n; i++) for (const up of [1, -1]) if (!has(i, up)) { const { g, x0 } = spot[i], y = up > 0 ? H : 0; seg(cuts, g, V(x0, y), V(x0 + sides[i], y), up + ':' + i); }
+  seg(cuts, spot[0].g, V(spot[0].x0, 0), V(spot[0].x0, H), 'seam'); const z = spot[n - 1]; seg(cuts, z.g, V(z.x0 + sides[n - 1], 0), V(z.x0 + sides[n - 1], H), 'seam');
+  const fold = k => { const wrap = p(k, 0, .62), shut = p(k, .46, 1); for (const [j, a, axis, q] of joints) j.rotation[axis] = axis === 'y' ? a * wrap : (a - Math.sign(a) * (q || 0) * .012) * shut; };
+  const points = () => { group.updateWorldMatrix(true, true); return panels.flatMap(q => q.pts.map(v => q.g.localToWorld(v.clone()))); };
+  return { group, panels, lids: lidList, cuts, folds, fold, points };
+}
+
+const T = {
+  ko: { title: '3D 각기둥 전개도 접기·펼치기', shape: ['삼각기둥', '사각기둥(직육면체)', '오각기둥'], mode: ['올바른 전개도', '안 되는 전개도'], hint: '끌어서 돌려 보세요', home: '처음 방향', nogl: '이 기기에서는 3D 화면을 열 수 없어요.', view: '3D 전개도. 방향키로 돌릴 수 있어요.', open: '펼침', shut: '완성', fold: '자동 접기', unfold: '자동 펼치기', stop: '멈춤', slide: '접은 정도', cut: '잘린 모서리', bend: '접는 선', bases: '밑면', sides: '옆면', unit: '개',
+    flat: (n, c, b) => `자른 모서리 ${c}개가 실선 ${2 * c}개로 나타나요. 점선 ${b}개는 접는 선이에요.`, half: '점선을 따라 접으면 옆면이 먼저 둘러지고 밑면이 닫혀요.', done: n => `딱 맞게 접혔어요! 옆면 ${n}개와 밑면 2개로 각기둥이 완성됐어요.`, bad0: '두 밑면이 모두 위쪽에 있어요. 접으면 어떻게 될까요?', bad1: '두 밑면이 같은 쪽으로 접히고 있어요.', bad2: '두 밑면이 위에서 겹치고 아래쪽은 뚫려 있어요! 돌려서 확인해 보세요.' },
+  en: { title: '3D Prism Net: Fold & Unfold', shape: ['Triangular', 'Rectangular', 'Pentagonal'], mode: ['Correct net', 'Wrong net'], hint: 'Drag to rotate', home: 'Reset view', nogl: 'This device cannot show 3D graphics.', view: '3D net. Use the arrow keys to rotate it.', open: 'Flat', shut: 'Folded', fold: 'Fold', unfold: 'Unfold', stop: 'Stop', slide: 'Fold amount', cut: 'Cut edge', bend: 'Fold line', bases: 'Base', sides: 'Side face', unit: '',
+    flat: (n, c, b) => `The ${c} cut edges show up as ${2 * c} solid lines. The ${b} dashed lines are fold lines.`, half: 'Fold along the dashed lines. The sides wrap around, then the bases close.', done: n => `It fits perfectly! ${n} side faces and 2 bases make a prism.`, bad0: 'Both bases are on the top side. What will happen when you fold it?', bad1: 'Both bases are folding onto the same side.', bad2: 'The two bases overlap on top, and the bottom is open! Rotate it to check.' }
+};
+T['ko-easy'] = { ...T.ko, title: '전개도 접고 펼치기', hint: '손가락으로 끌어서 돌려요', mode: ['맞는 전개도', '틀린 전개도'], cut: '자른 모서리', bend: '접는 선', slide: '얼마나 접었나요', flat: (n, c, b) => `모서리 ${c}개를 잘라서 실선이 ${2 * c}개 생겼어요. 점선 ${b}개는 접는 곳이에요.`, half: '점선을 따라 접어요. 옆면을 먼저 접고 밑면을 닫아요.', done: n => `잘 접혔어요! 옆면 ${n}개, 밑면 2개로 기둥이 됐어요.`, bad0: '밑면 2개가 모두 위에 있어요. 접으면 어떻게 될까요?', bad1: '밑면 2개가 같은 쪽으로 접혀요.', bad2: '밑면 2개가 위에서 겹쳤어요! 아래는 뚫렸어요. 돌려서 봐요.' };
+/* {n} 같은 자리에 수를 넣는다 */
+const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]).replace(/ ([×+=]) /g, '\u00a0$1\u00a0');
+const COMMON = {
+  zh: { hint: "拖动来旋转", home: "初始方向", nogl: "此设备无法显示3D画面。"},
+  vi: { hint: "Kéo để xoay", home: "Hướng ban đầu", nogl: "Thiết bị này không hiển thị được hình 3D."},
+  ja: { hint: "ドラッグして回そう", home: "最初の向き", nogl: "この端末では3D画面を表示できません。"},
+  ru: { hint: "Тяни, чтобы повернуть", home: "Сброс", nogl: "Это устройство не показывает 3D."},
+  th: { hint: "ลากเพื่อหมุน", home: "มุมเริ่มต้น", nogl: "อุปกรณ์นี้แสดงภาพ 3 มิติไม่ได้"},
+  tl: { hint: "I-drag para paikutin", home: "Ibalik ang ayos", nogl: "Hindi maipakita ang 3D sa device na ito."},
+  km: { hint: "អូសដើម្បីបង្វិល", home: "ទិសដើម", nogl: "ឧបករណ៍នេះមិនអាចបង្ហាញរូប 3D បានទេ។"},
+  mn: { hint: "Чирж эргүүлээрэй", home: "Анхны", nogl: "Энэ төхөөрөмж 3D дүрс харуулж чадахгүй."},
+  uz: { hint: "Aylantirish uchun suring", home: "Dastlabki holat", nogl: "Bu qurilma 3D tasvirni ko'rsata olmaydi."}
+};
+const MORE = {
+  zh: { title: "3D 棱柱展开图：折叠与展开", a0: "三棱柱", a1: "四棱柱（长方体）", a2: "五棱柱", m0: "正确的展开图", m1: "错误的展开图", view: "3D 展开图。可以用方向键旋转。", open: "展开", shut: "完成", fold: "自动折叠", unfold: "自动展开", stop: "停止", slide: "折叠程度", cut: "剪开的棱", bend: "折痕", bases: "底面", sides: "侧面", unit: "条", flat: "剪开的{c}条棱在图上变成{l}条实线。{b}条虚线是折痕。", half: "沿虚线折，侧面先围起来，然后底面合上。", done: "正好合上！{n}个侧面和2个底面组成了棱柱。", bad0: "两个底面都在上边。折起来会怎样呢？", bad1: "两个底面正折向同一边。", bad2: "两个底面在上面重叠，下面是空的！转一转看看。"},
+  vi: { title: "Hình khai triển 3D: gấp và mở", a0: "Tam giác", a1: "Hộp chữ nhật", a2: "Ngũ giác", m0: "Hình đúng", m1: "Hình sai", view: "Hình khai triển 3D. Dùng phím mũi tên để xoay.", open: "Mở", shut: "Xong", fold: "Tự gấp", unfold: "Tự mở", stop: "Dừng", slide: "Mức độ gấp", cut: "Cạnh đã cắt", bend: "Đường gấp", bases: "Mặt đáy", sides: "Mặt bên", unit: "", flat: "{c} cạnh đã cắt hiện thành {l} nét liền. {b} nét đứt là đường gấp.", half: "Gấp theo nét đứt: các mặt bên quây lại trước, rồi hai đáy khép vào.", done: "Vừa khít! {n} mặt bên và 2 mặt đáy tạo thành hình lăng trụ.", bad0: "Cả hai mặt đáy đều ở phía trên. Gấp lại thì sao nhỉ?", bad1: "Hai mặt đáy đang gấp về cùng một phía.", bad2: "Hai mặt đáy chồng lên nhau ở trên, còn phía dưới bị hở! Hãy xoay để xem."},
+  ja: { title: "3D 角柱の展開図：折る・ひらく", a0: "三角柱", a1: "四角柱（直方体）", a2: "五角柱", m0: "正しい展開図", m1: "まちがった展開図", view: "3Dの展開図。矢印キーで回せます。", open: "ひらく", shut: "完成", fold: "自動で折る", unfold: "自動でひらく", stop: "止める", slide: "折った度合い", cut: "切った辺", bend: "折る線", bases: "底面", sides: "側面", unit: "本", flat: "切った辺{c}本が、図では実線{l}本になります。点線{b}本は折る線です。", half: "点線で折ると、側面がまわりを囲み、次に底面が閉じます。", done: "ぴったり！側面{n}個と底面2個で角柱ができました。", bad0: "底面が2つとも上側にあります。折るとどうなるかな？", bad1: "2つの底面が同じ側に折れています。", bad2: "底面が上で重なり、下は開いたままです！回して確かめよう。"},
+  ru: { title: "3D-развёртка призмы: сложи и разверни", a0: "Треугольная", a1: "Прямоугольная", a2: "Пятиугольная", m0: "Верная развёртка", m1: "Неверная развёртка", view: "3D-развёртка. Поворачивай стрелками.", open: "Плоско", shut: "Готово", fold: "Сложить", unfold: "Развернуть", stop: "Стоп", slide: "Насколько сложено", cut: "Разрезы", bend: "Сгибы", bases: "Основание", sides: "Боковая грань", unit: "", flat: "Разрезали рёбер: {c}. На развёртке это {l} сплошных линий. Пунктирных линий сгиба: {b}.", half: "Складывай по пунктиру: сначала боковые грани, потом основания.", done: "Всё сошлось! Боковых граней: {n}, оснований: 2. Получилась призма.", bad0: "Оба основания сверху. Что будет, если сложить?", bad1: "Оба основания складываются на одну сторону.", bad2: "Основания наложились сверху, а снизу дыра! Поверни и проверь."},
+  th: { title: "รูปคลี่ปริซึม 3 มิติ: พับและคลี่", a0: "ปริซึมสามเหลี่ยม", a1: "ปริซึมสี่เหลี่ยม", a2: "ปริซึมห้าเหลี่ยม", m0: "รูปคลี่ที่ถูก", m1: "รูปคลี่ที่ผิด", view: "รูปคลี่ 3 มิติ ใช้ปุ่มลูกศรเพื่อหมุน", open: "คลี่", shut: "เสร็จ", fold: "พับเอง", unfold: "คลี่เอง", stop: "หยุด", slide: "พับไปเท่าไร", cut: "ขอบที่ตัด", bend: "รอยพับ", bases: "ฐาน", sides: "ด้านข้าง", unit: "", flat: "ขอบที่ตัด {c} ขอบ กลายเป็นเส้นทึบ {l} เส้น ส่วนเส้นประ {b} เส้นคือรอยพับ", half: "พับตามเส้นประ ด้านข้างจะล้อมก่อน แล้วฐานจึงปิด", done: "พอดีเลย! ด้านข้าง {n} ด้านกับฐาน 2 ฐาน กลายเป็นปริซึม", bad0: "ฐานทั้งสองอยู่ด้านบน พับแล้วจะเป็นอย่างไร?", bad1: "ฐานทั้งสองกำลังพับไปทางเดียวกัน", bad2: "ฐานซ้อนกันด้านบน แต่ด้านล่างเปิดอยู่! ลองหมุนดู"},
+  tl: { title: "3D Net ng Prisma: Tiklupin at Ibuka", a0: "Tatsulok", a1: "Parihaba", a2: "Pentagonal", m0: "Tamang net", m1: "Maling net", view: "3D na net. Gamitin ang mga arrow key para paikutin.", open: "Nakabuka", shut: "Buo", fold: "Tiklupin", unfold: "Ibuka", stop: "Ihinto", slide: "Gaano na katiklop", cut: "Ginupit na gilid", bend: "Tiklupan", bases: "Base", sides: "Gilid na mukha", unit: "", flat: "Ang {c} ginupit na gilid ay nagiging {l} buong linya. Ang {b} putol-putol na linya ang tiklupan.", half: "Tiklupin sa putol-putol na linya. Mauuna ang mga gilid na mukha, saka ang mga base.", done: "Saktong-sakto! {n} gilid na mukha at 2 base ang bumuo sa prisma.", bad0: "Nasa itaas ang dalawang base. Ano ang mangyayari kapag tiniklop?", bad1: "Sa iisang panig tumitiklop ang dalawang base.", bad2: "Nagpatong ang dalawang base sa itaas at bukas ang ilalim! Paikutin at tingnan."},
+  km: { title: "រូបលាតព្រីស 3D៖ បត់ និងលាត", a0: "ព្រីសត្រីកោណ", a1: "ព្រីសចតុកោណ", a2: "ព្រីសបញ្ចកោណ", m0: "រូបលាតត្រូវ", m1: "រូបលាតខុស", view: "រូបលាត 3D។ ប្រើគ្រាប់ចុចព្រួញដើម្បីបង្វិល។", open: "លាត", shut: "រួច", fold: "បត់", unfold: "លាត", stop: "ឈប់", slide: "បត់បានប៉ុន្មាន", cut: "គែមកាត់", bend: "បន្ទាត់បត់", bases: "បាត", sides: "មុខចំហៀង", unit: "", flat: "គែមកាត់ {c} ក្លាយជាបន្ទាត់ដិត {l}។ បន្ទាត់ដាច់ៗ {b} គឺជាបន្ទាត់បត់។", half: "បត់តាមបន្ទាត់ដាច់ៗ។ មុខចំហៀងព័ទ្ធជុំមុន រួចបាតបិទ។", done: "ត្រូវគ្នាល្អ! មុខចំហៀង {n} និងបាត 2 បង្កើតបានព្រីស។", bad0: "បាតទាំងពីរនៅខាងលើ។ បើបត់ តើនឹងទៅជាយ៉ាងណា?", bad1: "បាតទាំងពីរកំពុងបត់ទៅខាងតែមួយ។", bad2: "បាតត្រួតគ្នានៅខាងលើ ហើយខាងក្រោមចំហ! បង្វិលមើល។"},
+  mn: { title: "3D призмын дэлгээс: эвхэх ба дэлгэх", a0: "Гурвалжин", a1: "Тэгш өнцөгт", a2: "Таван өнцөгт", m0: "Зөв дэлгээс", m1: "Буруу дэлгээс", view: "3D дэлгээс. Сумтай товчоор эргүүлнэ.", open: "Дэлгэсэн", shut: "Бэлэн", fold: "Эвхэх", unfold: "Дэлгэх", stop: "Зогсоох", slide: "Хэр эвхсэн", cut: "Зүссэн ирмэг", bend: "Нугалаас", bases: "Суурь", sides: "Хажуу тал", unit: "", flat: "Зүссэн {c} ирмэг дэлгээс дээр {l} тасралтгүй шугам болно. {b} тасархай шугам нь нугалаас.", half: "Тасархай шугамаар нугална. Эхлээд хажуу талууд, дараа нь суурь хаагдана.", done: "Яг таарлаа! {n} хажуу тал, 2 сууриар призм боллоо.", bad0: "Хоёр суурь хоёулаа дээд талд байна. Эвхвэл яах бол?", bad1: "Хоёр суурь нэг тал руу эвхэгдэж байна.", bad2: "Хоёр суурь дээр давхцаж, доод тал нь онгорхой байна! Эргүүлж үзээрэй."},
+  uz: { title: "3D prizma yoyilmasi: taxlash va yoyish", a0: "Uchburchakli", a1: "To'rtburchakli", a2: "Beshburchakli", m0: "To'g'ri yoyilma", m1: "Noto'g'ri yoyilma", view: "3D yoyilma. Strelka tugmalari bilan aylantiring.", open: "Yoyiq", shut: "Tayyor", fold: "Taxlash", unfold: "Yoyish", stop: "To'xtatish", slide: "Qancha taxlandi", cut: "Kesilgan qirra", bend: "Buklash chizig'i", bases: "Asos", sides: "Yon yoq", unit: "", flat: "Kesilgan {c} ta qirra yoyilmada {l} ta tutash chiziq bo'ladi. {b} ta uzuq chiziq — buklash chizig'i.", half: "Uzuq chiziq bo'ylab buklang. Avval yon yoqlar o'raladi, keyin asoslar yopiladi.", done: "Juda mos! {n} ta yon yoq va 2 ta asosdan prizma hosil bo'ldi.", bad0: "Ikkala asos ham yuqorida. Taxlasak nima bo'ladi?", bad1: "Ikkala asos bir tomonga buklanyapti.", bad2: "Asoslar tepada ustma-ust tushdi, pasti esa ochiq! Aylantirib ko'ring."}
+};
+for (const [l, m] of Object.entries(MORE)) T[l] = { ...COMMON[l], ...m, shape: [m.a0, m.a1, m.a2], mode: [m.m0, m.m1], flat: (n, c, b) => fill(m.flat, { n, c, b, l: 2 * c }), done: n => fill(m.done, { n }) };
+/* 글이 칸을 넘으면 그 칸의 글자만 80%까지 줄인다 */
+const tooWide = e => e.scrollWidth > e.clientWidth + 1, tooTall = e => e.scrollHeight > e.clientHeight + 1;
+const FIT = [['h1', (e, r) => tooWide(e) || e.offsetHeight > 2.6 * r], ['.top', (e, r) => tooWide(e) || e.offsetHeight > (innerWidth > innerHeight ? 7 : 11) * r], ['.top button', tooWide], ['.key', e => e.offsetWidth + $('home').offsetWidth + 24 > e.parentElement.clientWidth], ['.ctl', tooWide], ['.msg', (e, r) => tooTall(e) || e.offsetHeight > 4.7 * r]];
+function fit() { const rem = parseFloat(getComputedStyle(document.documentElement).fontSize); for (const [sel, full] of FIT) document.querySelectorAll(sel).forEach(e => { for (let k = 1; ; k -= .04) { e.style.setProperty('--k', k); if (k <= .8 || !full(e, rem)) break; } }); }
+addEventListener('resize', () => fit()); document.fonts?.ready.then(() => fit());
+document.fonts?.addEventListener('loadingdone', () => fit());
+const reg = (n, s) => ({ sides: Array(n).fill(s), ext: Array(n).fill(360 / n) });
+const SHAPES = [{ ...reg(3, 2.3), H: 3, mid: 1 }, { sides: [2.4, 1.6, 2.4, 1.6], ext: [90, 90, 90, 90], H: 2.4, mid: 1 }, { ...reg(5, 1.45), H: 2.5, mid: 2 }];
+const FRONT = new THREE.Quaternion(), BACK34 = [-.95, -.62, -.68].map(y => view34(.6, y));
+let lang = 'ko', shape = 0, wrong = false, fold = 0, playing = false, net, m = {};
+function build() {
+  world.clear(); const s = SHAPES[shape], n = s.sides.length; net = buildNet({ ...s, lids: wrong ? [[s.mid - 1, 1], [Math.min(s.mid + 1, n - 1), 1]] : [[s.mid, 1], [s.mid, -1]] }); world.root.add(net.group);
+  m = { cut: new THREE.MeshBasicMaterial(), bend: new THREE.MeshBasicMaterial(), warn: new THREE.MeshBasicMaterial() };
+  net.cuts.forEach(c => c.tube = world.tube(c.g, c.a, c.b, 3.8, m.cut)); net.folds.forEach(c => c.tube = world.tube(c.g, c.a, c.b, 3.2, m.bend, .24)); net.folds.forEach(c => c.whole = world.tube(c.g, c.a, c.b, 3.4, m.bend));
+}
+function draw() {
+  const alarm = wrong ? p(fold, .78, .97) : 0, bad = new THREE.Color(css('--bad'));
+  m.cut.color.set(css('--cut'));
+  /* 다 접으면 겉으로 보이는 모서리는 모두 실선으로 보인다(점선은 숨은 모서리로 오해하기 쉽다) */
+  const shut = fold > .98; net.folds.forEach(c => { c.tube.visible = !shut; c.whole.visible = shut; }); document.querySelector('.key').classList.toggle('shut', shut);
+  m.bend.color.set(css('--fold')); net.fold(fold);
+  for (const q of net.panels) { q.front.color.set(css(q.kind === 'lid' ? '--lid' : '--paper')); q.back.color.set(css('--inner')); q.front.opacity = q.back.opacity = 1; if (q.kind === 'lid') for (const c of [q.front, q.back]) { c.color.lerp(bad, alarm * .85); c.emissive.copy(bad).multiplyScalar(alarm * .3); } }
+  world.root.position.set(0, 0, 0); world.root.quaternion.slerpQuaternions(FRONT, BACK34[shape], p(fold, .02, .7)).premultiply(world.user);
+  const [d, c] = world.fit(net.points(), world.h > world.w ? .72 : .82); world.place(d, c); world.over.innerHTML = '';
+  if (alarm > .5) { const l = net.lids[0], v = l.pts.reduce((a, b) => a.add(b), V(0, 0)).divideScalar(l.pts.length), [x, y] = world.px(l.g.localToWorld(v)), z = Math.min(world.w, world.h) * .075; world.over.innerHTML = `<g transform="translate(${f(x)} ${f(y)}) scale(${f(z / 12)})" opacity="${f(alarm)}"><path d="M0-12 13 11H-13Z" fill="#fff" stroke="${css('--bad')}" stroke-width="2.600" stroke-linejoin="round"/><path d="M0-4.500V3.500" stroke="${css('--bad')}" stroke-width="2.800" stroke-linecap="round"/><circle cy="7.300" r="1.700" fill="${css('--bad')}"/></g>`; }
+}
+/* 모서리 하나를 자르면 전개도에는 실선이 2개 생긴다 */
+const edges = () => net.cuts.length / 2;
+function text() {
+  const u = T[lang], n = SHAPES[shape].sides.length; document.documentElement.lang = lang === 'ko-easy' ? 'ko' : lang; document.title = $('title').textContent = u.title;
+  $('hint').textContent = u.hint; $('homeT').textContent = u.home; $('nogl').textContent = u.nogl; world.canvas.setAttribute('aria-label', u.shape[shape] + '. ' + u.view);
+  document.querySelectorAll('[data-shape]').forEach((b, i) => { b.textContent = u.shape[i]; b.setAttribute('aria-pressed', i === shape); }); document.querySelectorAll('[data-mode]').forEach((b, i) => { b.textContent = u.mode[i]; b.setAttribute('aria-pressed', !!i === wrong); });
+  $('openT').textContent = u.open; $('shutT').textContent = u.shut; $('slide').setAttribute('aria-label', u.slide); ['cut', 'bend', 'bases', 'sides'].forEach(k => $('k-' + k).textContent = u[k] + (k === 'cut' ? wrong ? '' : ` ${edges()}${u.unit}` : k === 'bend' ? ` ${net.folds.length}${u.unit}` : ''));
+  live(); fit();
+}
+function live() {
+  const u = T[lang], n = SHAPES[shape].sides.length, pc = Math.round(fold * 100); $('slide').value = pc; $('slide').style.setProperty('--v', pc + '%'); $('pc').textContent = pc + '%';
+  $('playT').textContent = playing ? u.stop : fold > .995 ? u.unfold : u.fold; $('playI').setAttribute('href', playing ? '#i-pause' : '#i-play');
+  const s = wrong ? (fold > .9 ? u.bad2 : fold > .02 ? u.bad1 : u.bad0) : fold > .98 ? u.done(n) : fold > .02 ? u.half : u.flat(n, edges(), net.folds.length);
+  if ($('msg').textContent !== s) { $('msg').textContent = s; fit(); } $('msg').classList.toggle('bad', wrong && fold > .9);
+}
+const halt = () => { motion++; playing = false; };
+$('play').onclick = () => { if (playing) { halt(); live(); return; } const a = fold, b = fold > .995 ? 0 : 1; playing = true; live(); animate(Math.max(500, 3600 * Math.abs(b - a)), k => { fold = mix(a, b, k); live(); }, () => { playing = false; live(); }); };
+$('slide').oninput = e => { halt(); fold = e.target.value / 100; live(); world.redraw(); };
+const change = () => { halt(); build(); text(); world.redraw(); };
+document.querySelectorAll('[data-shape]').forEach((b, i) => b.onclick = () => { shape = i; change(); });
+document.querySelectorAll('[data-mode]').forEach((b, i) => b.onclick = () => { wrong = !!i; fold = 0; world.user.identity(); change(); });
+$('home').onclick = () => { const q = world.user.clone(); if (playing) { world.user.identity(); return; } animate(450, k => world.user.slerpQuaternions(q, FRONT, p(k, 0, 1))); };
+build(); text(); world.drag(); world.start(draw); connect(l => { lang = l; text(); world.redraw(); }, () => world.redraw());
+</script>
+</body>
+</html>

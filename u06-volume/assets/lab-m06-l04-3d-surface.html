@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D 상자 전개도 펼치기 겉넓이 계산기</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@600;700;800&family=Noto+Sans+Thai:wght@600;700;800&display=swap">
+<!-- 3D 엔진: 단독 실행, 단원 책, 통합 책(file:// 내장) 어디에서 열어도 찾는다 -->
+<script src="../../shared/three.min.js"></script>
+<script>for (const path of ['../shared/', 'shared/', 'dist-math/shared/']) document.write('<scr' + 'ipt>if (!window.THREE) document.write("<scr" + "ipt src='+ path +'three.min.js></scr" + "ipt>")</scr' + 'ipt>');</script>
+<style>
+  :root{--sea:#0369A1;--sea-deep:#075985;--sea-mid:#5DB4E4;--sea-pastel:#E0F2FE;--sea-soft:#F0F9FF;--navy:#2B4C7E;--navy-deep:#1d3557;--ink:#25304a;--muted:#5b6478;--line:#b9dcf0;--good:#0f7a55;--good-bg:#e8f8f0;--bad:#dc2626;--bad-bg:#fff0f0;
+    --font:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;--disp:"NanumSquareRound",var(--font);--num:"Outfit",var(--font)}
+  body.cvd-mode{--sea:#0072B2;--sea-deep:#004a75;--sea-mid:#8cc6e8;--sea-pastel:#d6ebf7;--sea-soft:#eef7fc;--line:#9cc7e0;--good:#0072B2;--good-bg:#e0f1fb;--bad:#C24E00;--bad-bg:#fff0e2}
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html{font-size:min(calc(100vw / 56),calc(100vh / 41),24px);height:100%}
+  body{height:100%;overflow:hidden;font-family:var(--font);font-size:1.35rem;line-height:1.4;color:var(--ink);word-break:keep-all;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent;
+    background:radial-gradient(circle at 20% 0,#fbfeff,#eef7fd 60%,#d9ecf8)}
+  .ico{width:1.3em;height:1.3em;flex:none;--ico:var(--sea-pastel)}
+  .lab{height:100%;padding:.8rem 1rem;display:flex;flex-direction:column;gap:.7rem}
+  header{display:flex;align-items:center;gap:.8rem;flex:none;min-height:3.4rem}
+  h1{font:800 1.85rem/1.2 var(--disp);color:var(--navy-deep);display:flex;align-items:center;gap:.6rem;flex:1;min-width:0;letter-spacing:-.02em}
+  h1 .ico{color:var(--sea)}
+  .rule{font-size:1.4rem;color:var(--sea-deep);white-space:nowrap;display:inline-flex;align-items:center;gap:.3em}
+  button{font:700 1.4rem/1.2 var(--font);color:var(--navy);background:#fff;border:1px solid #b9c6d8;border-radius:.9rem;cursor:pointer;min-height:3.4rem;padding:.3rem 1.1rem;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;touch-action:manipulation}
+  button:hover:not(:disabled){background:#f3f7fc}
+  button:disabled{opacity:.38;cursor:default}
+  button.main{background:var(--sea);border-color:var(--sea);color:#fff;font-size:1.5rem}
+  button.main .ico{--ico:rgba(255,255,255,.28)}
+  button.main:hover:not(:disabled){background:var(--sea-deep)}
+  :focus-visible{outline:.25rem solid #f59e0b;outline-offset:.1rem}
+  .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 17.500rem;gap:.8rem}
+  .stage{position:relative;min-height:0;border-radius:1.1rem;overflow:hidden;border:1px solid #cf9f6e;
+    background:linear-gradient(115deg,rgba(255,255,255,.34),transparent 45%,rgba(110,60,20,.14)),
+      repeating-linear-gradient(178deg,rgba(140,84,36,.09) 0 1px,transparent 1px 7px),
+      repeating-linear-gradient(0deg,rgba(120,70,30,.24) 0 1px,transparent 1px 5.200rem),
+      linear-gradient(#f1d2a8,#e6bd8a)}
+  .stage>svg{position:absolute;inset:0;width:100%;height:100%}
+  .panel{min-height:0;background:#fbfeff;border:1px solid var(--line);border-radius:1.1rem;padding:.9rem 1rem;display:flex;flex-direction:column;justify-content:safe center;gap:.6rem;text-align:center}
+  .panel small{font-size:1.25rem;font-weight:700;color:var(--muted)}
+  .controls{flex:none;display:flex;align-items:flex-end;gap:1rem}
+  .controls .main{flex:1;min-height:3.8rem}
+  .stepper{display:flex;flex-direction:column;gap:.2rem;font-size:1.25rem;font-weight:700;color:var(--navy-deep);text-align:center}
+  .stepper div{display:flex;align-items:center;background:#fff;border:1px solid #b9c6d8;border-radius:.9rem;overflow:hidden}
+  .stepper button{border:0;border-radius:0;width:3.600rem;min-height:3.600rem;padding:0;font:800 2.2rem/1 var(--num);color:var(--sea-deep);background:var(--sea-soft)}
+  .stepper button:focus-visible{outline-offset:-.3rem}
+  .stepper output{width:3.200rem;font:800 2rem/1 var(--num);color:var(--navy-deep)}
+  .note{flex:none;display:flex;align-items:center;gap:.7rem;min-height:3.8rem;padding:.5rem 1rem;border-radius:.9rem;background:#fff;border:1px dashed var(--sea-mid);font-size:1.35rem;font-weight:600;line-height:1.35}
+  .note .ico{color:var(--sea);width:1.9rem;height:1.9rem}
+  .note.win{background:var(--good-bg);border:1px solid var(--good);color:var(--good)}
+  .note.win .ico{color:var(--good);--ico:#fff}
+  .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-family:var(--num);font-weight:800;line-height:1.12;text-align:center}
+  .fr>span{padding:0 .22em}
+  .fr>span:first-child{border-bottom:.09em solid currentColor;min-width:1.1em}
+  .mx{display:inline-flex;align-items:center;gap:.14em;vertical-align:middle;font-family:var(--num);font-weight:800}
+  .mx>b{font-size:1.35em;line-height:1;font-weight:800}
+  .ex{display:flex;align-items:center;justify-content:center;gap:.4em;font-family:var(--num);font-weight:800;color:var(--navy-deep);font-size:2rem}
+  .note .fr,.t .fr{font-size:.95em}
+  .hot{color:var(--sea-deep)}
+  @media (max-aspect-ratio:1/1){
+    html{font-size:min(calc(100vw / 36),calc(100vh / 62),22px)}
+    .body{grid-template-columns:none;grid-template-rows:minmax(0,1fr) auto}
+    h1{font-size:1.7rem}
+    .rule{font-size:1.25rem}
+    .controls{flex-wrap:wrap;justify-content:space-between}
+    .controls .main{flex:1 1 100%;min-height:4.400rem}
+    .stepper button{min-height:4rem;width:3.700rem}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+  html:lang(zh){--font:"Pretendard Variable","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;--disp:var(--font)}
+  html:lang(ja){--font:"Yu Gothic UI","Hiragino Sans","Noto Sans JP","Meiryo",sans-serif;--disp:var(--font)}
+  html:lang(th){--font:"Noto Sans Thai","Leelawadee UI",sans-serif;--disp:var(--font)}
+  html:lang(km){--font:"Noto Sans Khmer","Leelawadee UI","Khmer UI",sans-serif;--disp:var(--font)}
+  html:lang(ru),html:lang(mn),html:lang(vi),html:lang(uz){--disp:var(--font)}
+
+  html:lang(th) .note,html:lang(km) .note{line-height:1.45}
+  .tabs{display:flex;gap:.4rem;flex:none}
+  .tabs button{white-space:nowrap}
+  .tabs [aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+  .tabs [aria-pressed=true] .ico{--ico:rgba(255,255,255,.28)}
+  .note.err{background:var(--bad-bg);border:1.500px solid var(--bad);color:var(--bad)}
+  .note.err .ico{color:var(--bad);--ico:#fff}
+
+  body.cvd-mode{--da:#B34700;--db:#007A59;--dh:#0072B2}
+  :root{--da:#C2410C;--db:#047857;--dh:#6D28D9}
+  .stage{border-color:var(--line);background:radial-gradient(ellipse 60% 14% at 50% 90%,#bcd9ecaa,transparent),linear-gradient(#fff,#f3faff 62%,#e2f1fb)}
+  .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}.stage canvas.held{cursor:grabbing}
+  .stage>svg{pointer-events:none}
+  .stage>svg text{font-family:var(--num);font-weight:800}
+  .stage canvas:focus-visible{outline-offset:-.3rem}
+  .hint{position:absolute;left:1rem;bottom:.7rem;font-size:1.200rem;font-weight:600;color:var(--muted);pointer-events:none;transition:opacity .4s}.hint.gone{opacity:0}
+  .home{position:absolute;right:.6rem;top:.6rem;min-height:2.800rem;font-size:1.200rem;padding:.2rem .8rem}
+  .nogl{display:none;position:absolute;inset:0;place-items:center;text-align:center;padding:2rem;font-weight:700}.no-gl .nogl{display:grid}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:2.600rem;background:none;cursor:pointer;margin:0;touch-action:none}
+  input[type=range]::-webkit-slider-runnable-track{height:.8rem;border-radius:1rem;background:linear-gradient(90deg,var(--c,var(--sea)) var(--v,0%),#d5e4ef var(--v,0%))}
+  input[type=range]::-moz-range-track{height:.8rem;border-radius:1rem;background:linear-gradient(90deg,var(--c,var(--sea)) var(--v,0%),#d5e4ef var(--v,0%))}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:2.200rem;height:2.200rem;margin-top:-.7rem;border-radius:50%;background:#fff;border:.4rem solid var(--c,var(--sea))}
+  input[type=range]::-moz-range-thumb{width:1.500rem;height:1.500rem;border-radius:50%;background:#fff;border:.4rem solid var(--c,var(--sea))}
+  .ca{color:var(--da)}.cb{color:var(--db)}.ch{color:var(--dh)}
+
+  :root{--f1:#FDBA74;--f2:#86DDB0;--f3:#C4B5FD}
+  body.cvd-mode{--f1:#F2B632;--f2:#7CC4EC;--f3:#E3A3C6}
+  .body{grid-template-columns:minmax(0,1fr) 22rem}
+  header{min-height:2.600rem}
+  .side{display:grid;grid-template-rows:auto repeat(3,minmax(0,1fr));gap:.5rem;min-height:0}
+  .key{display:grid;gap:.2rem;font-size:1.200rem;font-weight:700;color:var(--navy-deep)}
+  .key div{display:flex;align-items:center;gap:.5rem;background:var(--c);border-radius:.6rem;padding:.1rem .8rem;color:#1d2b45}
+  .key span{flex:1}.key b{font:800 1.350rem/1.3 var(--num);white-space:nowrap}
+  .way{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.1rem;text-align:left;padding:.2rem .8rem;color:var(--navy-deep);background:#fbfeff;min-height:0}
+  .way small{font-size:1.200rem;font-weight:700;line-height:1.2;color:var(--sea-deep)}
+  .way span{font:800 1.300rem/1.3 var(--num)}.way i{font-style:normal;padding:0 .18em;border-radius:.25em;background:var(--c);color:#1d2b45}
+  .way b{font-weight:800;color:var(--sea-deep);white-space:nowrap;font-size:1.450rem;line-height:1}
+  .way[aria-pressed=true]{border:2.500px solid var(--sea);background:var(--sea-pastel)}
+  .run{flex:none;display:flex;align-items:center;gap:.9rem;font-weight:700;font-size:1.300rem;color:var(--navy-deep)}
+  .run .main{min-width:13rem;min-height:3.600rem;font-size:1.400rem}.run input{flex:1;min-width:0}.run>span{white-space:nowrap}.run output{font:800 1.600rem/1 var(--num);width:4.600rem;text-align:right;color:var(--sea-deep)}
+  .dims{flex:none;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:.8rem}
+  .dims .stepper{flex-direction:row;align-items:center;gap:.6rem;font-size:1.300rem}.dims .stepper>span{flex:1;text-align:right;color:var(--c)}
+  .dims .stepper button{width:3.200rem}
+  .dims .stepper output{width:4.500rem;font-size:1.700rem;color:var(--c)}
+  @media (max-aspect-ratio:1/1){
+    html{font-size:min(calc(100vw / 36),calc(100vh / 68),22px)}
+    .body{grid-template-columns:none;grid-template-rows:minmax(0,1fr) auto}
+    .side{grid-template-rows:auto repeat(3,auto)}.way{min-height:4.800rem}.key{grid-template-columns:repeat(3,1fr);gap:.4rem;font-size:1.150rem}.key div{flex-direction:column;gap:0;text-align:center;padding:.3rem .2rem;line-height:1.250}
+    .run{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.3rem .8rem}.run .main{grid-column:1/3;min-height:3.800rem}.run output{grid-column:3;grid-row:1;width:auto}.run input{height:3.200rem}
+    .dims{gap:.4rem;grid-template-columns:repeat(3,1fr);justify-content:normal}.dims .stepper{flex-direction:column;gap:.1rem}.dims .stepper>span{text-align:center}.dims .stepper div{width:100%}.dims .stepper output{flex:1;width:auto;font-size:1.500rem}.dims .stepper button{width:3.400rem;min-height:3.600rem}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-pie" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico,#E0F2FE)"/><path d="M12 12V3M12 12l7.8 4.5M12 12l-7.8 4.5"/></symbol><symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5" fill="var(--ico,#E0F2FE)"/><path d="M9 4v16M15 4v16M3 12h18"/></symbol><symbol id="i-steps" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V15h5v-5h5V5h6v15z" fill="var(--ico,#E0F2FE)"/></symbol><symbol id="i-cut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6" fill="var(--ico,#E0F2FE)"/><circle cx="6" cy="18" r="2.6" fill="var(--ico,#E0F2FE)"/><path d="M8.2 7.5 20 17M8.2 16.5 20 7"/></symbol><symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.6h4.6"/></symbol><symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4M6 4h12l-3 4 3 4H6" fill="var(--ico,#E0F2FE)"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17c0-2-3-3.600-3-7a6 6 0 0 1 12 0c0 3.400-3 5-3 7z" fill="var(--ico,#E0F2FE)"/><path d="M9.500 20.500h5"/></symbol><symbol id="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico,#E0F2FE)"/><path d="m7.500 12.300 3 3 6-6.500"/></symbol><symbol id="i-no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico,#E0F2FE)"/><path d="m8.500 8.500 7 7m0-7-7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.700 5.700 6.300.800-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.800z" fill="var(--ico,#E0F2FE)"/></symbol><symbol id="i-blocks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="10" height="10" fill="var(--ico,#E0F2FE)"/><path d="M8 4v10M3 9h10M17 4v16M20.500 4v16M17 4h3.500M17 9h3.500M17 14.500h3.500M17 20h3.500M4 18h3v3H4zM10 18h3v3h-3z"/></symbol><symbol id="i-div" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5c3 3 3 9 0 14M8 5h13" /><circle cx="12" cy="15.500" r="1.200" fill="currentColor"/><path d="M15.500 11v7M19 11v7"/></symbol><symbol id="i-dice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 3.500V8h-4.500M20 15a8 8 0 0 1-14 3l-2-2M4 20.500V16h4.500"/></symbol><symbol id="i-rule" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18M3 16h18M3 5v6M9 6.500v3M15 6.500v3M21 5v6M3 13v6M12 14.500v3M21 13v6"/></symbol><symbol id="i-juice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14l-1.800 15H6.800z" fill="var(--ico,#E0F2FE)"/><path d="M5.700 11h12.600M12 11l2-9h3"/></symbol><symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 7z" fill="var(--ico,#E0F2FE)"/><circle cx="7.500" cy="8" r="1.300"/></symbol></defs></svg>
+<main class="lab">
+  <header><h1><svg class="ico " aria-hidden="true"><use href="#i-blocks"/></svg><span data-t="title"></span></h1></header>
+  <section class="body"><div class="stage"><canvas id="view" tabindex="0" role="img"></canvas><svg id="over" aria-hidden="true"></svg><div class="nogl" data-t="nogl"></div><div class="hint" id="hint" data-t="hint"></div><button type="button" class="home" id="home"><svg class="ico " aria-hidden="true"><use href="#i-reset"/></svg><span data-t="home"></span></button></div>
+    <div class="side"><div class="key" id="key"></div><button type="button" class="way" data-w="1"><small data-t="w1"></small><span></span></button><button type="button" class="way" data-w="2"><small data-t="w2"></small><span></span></button><button type="button" class="way" data-w="3"><small data-t="w3"></small><span></span></button></div>
+  </section>
+  <div class="run"><button type="button" class="main" id="play"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5.200v13.600a1 1 0 0 0 1.500.9l11-6.800a1 1 0 0 0 0-1.800l-11-6.800A1 1 0 0 0 8 5.200Z" fill="currentColor" stroke="none"/></svg><span></span></button><span data-t="box"></span><input type="range" id="slide" min="0" max="100" step="1" data-a="slide"><span data-t="net"></span><output id="pc"></output></div>
+  <div class="dims"><div class="stepper" style="--c:var(--da)"><span data-t="a"></span><div role="group" data-a="a"><button type="button" data-k="a" data-d="-1" aria-label="−1">−</button><output id="o-a"></output><button type="button" data-k="a" data-d="1" aria-label="+1">+</button></div></div><div class="stepper" style="--c:var(--db)"><span data-t="b"></span><div role="group" data-a="b"><button type="button" data-k="b" data-d="-1" aria-label="−1">−</button><output id="o-b"></output><button type="button" data-k="b" data-d="1" aria-label="+1">+</button></div></div><div class="stepper" style="--c:var(--dh)"><span data-t="h"></span><div role="group" data-a="h"><button type="button" data-k="h" data-d="-1" aria-label="−1">−</button><output id="o-h"></output><button type="button" data-k="h" data-d="1" aria-label="+1">+</button></div></div></div>
+</main>
+<script>
+  const I18N = {
+    "ko": {
+      "title": "3D 상자 전개도 펼치기 겉넓이 계산기",
+      "fold": "자동 접기",
+      "unfold": "자동 펼치기",
+      "stop": "멈추기",
+      "slide": "펼친 정도",
+      "box": "상자",
+      "net": "전개도",
+      "p1": "앞·뒤",
+      "p2": "왼쪽·오른쪽",
+      "p3": "위·아래",
+      "w1": "방법 1 여섯 면의 넓이의 합",
+      "w2": "방법 2 합동인 면 3쌍 × 2",
+      "w3": "방법 3 밑넓이 × 2 + 옆넓이",
+      "hint": "끌어서 돌려 보세요",
+      "home": "처음 방향",
+      "nogl": "이 기기에서는 3D 화면을 열 수 없어요.",
+      "view": "3D 상자. 방향키로 돌릴 수 있어요.",
+      "a": "가로",
+      "b": "세로",
+      "h": "높이",
+      "cm": "cm"
+    },
+    "ko-easy": {
+      "title": "상자를 펼쳐서 겉넓이 구하기",
+      "fold": "접기",
+      "unfold": "펼치기",
+      "stop": "멈추기",
+      "slide": "얼마나 펼쳤나요",
+      "box": "상자",
+      "net": "전개도",
+      "p1": "앞·뒤",
+      "p2": "왼쪽·오른쪽",
+      "p3": "위·아래",
+      "w1": "방법 1 여섯 면을 모두 더하기",
+      "w2": "방법 2 세 면을 더해서 × 2",
+      "w3": "방법 3 밑면 2개 + 옆면",
+      "hint": "손가락으로 끌어서 돌려요",
+      "home": "처음 방향",
+      "nogl": "이 기기에서는 3D 그림을 볼 수 없어요.",
+      "view": "3D 상자. 방향키로 돌려요.",
+      "a": "가로",
+      "b": "세로",
+      "h": "높이",
+      "cm": "cm"
+    },
+    "en": {
+      "title": "Unfold a Box: Surface Area",
+      "fold": "Fold",
+      "unfold": "Unfold",
+      "stop": "Stop",
+      "slide": "Unfold amount",
+      "box": "Box",
+      "net": "Net",
+      "p1": "front, back",
+      "p2": "left, right",
+      "p3": "top, bottom",
+      "w1": "Way 1 Add all six faces",
+      "w2": "Way 2 Three matching pairs × 2",
+      "w3": "Way 3 Base area × 2 + side area",
+      "hint": "Drag to rotate",
+      "home": "Reset view",
+      "nogl": "This device cannot show 3D graphics.",
+      "view": "3D box. Use the arrow keys to rotate it.",
+      "a": "Length",
+      "b": "Width",
+      "h": "Height",
+      "cm": "cm"
+    },
+    "zh": {
+      "title": "展开盒子求表面积",
+      "fold": "自动折叠",
+      "unfold": "自动展开",
+      "stop": "停止",
+      "slide": "展开程度",
+      "box": "盒子",
+      "net": "展开图",
+      "p1": "前·后",
+      "p2": "左·右",
+      "p3": "上·下",
+      "w1": "方法1 六个面的面积相加",
+      "w2": "方法2 三对相同的面 × 2",
+      "w3": "方法3 底面积 × 2 + 侧面积",
+      "hint": "拖动可旋转",
+      "home": "恢复方向",
+      "nogl": "此设备无法显示3D画面。",
+      "view": "3D盒子，可用方向键旋转。",
+      "a": "长",
+      "b": "宽",
+      "h": "高",
+      "cm": "cm"
+    },
+    "vi": {
+      "title": "Mở hộp và tính diện tích toàn phần",
+      "fold": "Gấp lại",
+      "unfold": "Mở ra",
+      "stop": "Dừng",
+      "slide": "Mức mở",
+      "box": "Hộp",
+      "net": "Hình khai triển",
+      "p1": "trước, sau",
+      "p2": "trái, phải",
+      "p3": "trên, dưới",
+      "w1": "Cách 1 Cộng cả sáu mặt",
+      "w2": "Cách 2 Ba cặp mặt bằng nhau × 2",
+      "w3": "Cách 3 Diện tích đáy × 2 + xung quanh",
+      "hint": "Kéo để xoay",
+      "home": "Hướng ban đầu",
+      "nogl": "Thiết bị này không hiển thị được 3D.",
+      "view": "Hộp 3D. Dùng phím mũi tên để xoay.",
+      "a": "Chiều dài",
+      "b": "Chiều rộng",
+      "h": "Chiều cao",
+      "cm": "cm"
+    },
+    "ja": {
+      "title": "箱を開いて表面積を求めよう",
+      "fold": "たたむ",
+      "unfold": "開く",
+      "stop": "止める",
+      "slide": "開いた量",
+      "box": "箱",
+      "net": "展開図",
+      "p1": "前・後ろ",
+      "p2": "左・右",
+      "p3": "上・下",
+      "w1": "方法1 6つの面の面積をたす",
+      "w2": "方法2 合同な面3組 × 2",
+      "w3": "方法3 底面積 × 2 + 側面積",
+      "hint": "ドラッグで回せます",
+      "home": "もとの向き",
+      "nogl": "この機器では3Dを表示できません。",
+      "view": "3Dの箱。矢印キーで回せます。",
+      "a": "横",
+      "b": "縦",
+      "h": "高さ",
+      "cm": "cm"
+    },
+    "ru": {
+      "title": "Развёртка и площадь поверхности",
+      "fold": "Сложить",
+      "unfold": "Развернуть",
+      "stop": "Стоп",
+      "slide": "Степень развёртки",
+      "box": "Коробка",
+      "net": "Развёртка",
+      "p1": "перед, зад",
+      "p2": "лево, право",
+      "p3": "верх, низ",
+      "w1": "Способ 1 Сумма шести граней",
+      "w2": "Способ 2 Три пары граней × 2",
+      "w3": "Способ 3 Основание × 2 + бока",
+      "hint": "Потяни, чтобы повернуть",
+      "home": "Исходный вид",
+      "nogl": "Это устройство не показывает 3D.",
+      "view": "3D-коробка. Вращай стрелками.",
+      "a": "Длина",
+      "b": "Ширина",
+      "h": "Высота",
+      "cm": "см"
+    },
+    "th": {
+      "title": "คลี่กล่องหาพื้นที่ผิว",
+      "fold": "พับ",
+      "unfold": "คลี่ออก",
+      "stop": "หยุด",
+      "slide": "ระดับการคลี่",
+      "box": "กล่อง",
+      "net": "รูปคลี่",
+      "p1": "หน้า·หลัง",
+      "p2": "ซ้าย·ขวา",
+      "p3": "บน·ล่าง",
+      "w1": "วิธีที่ 1 รวมพื้นที่ทั้ง 6 หน้า",
+      "w2": "วิธีที่ 2 หน้าที่เท่ากัน 3 คู่ × 2",
+      "w3": "วิธีที่ 3 พื้นที่ฐาน × 2 + ด้านข้าง",
+      "hint": "ลากเพื่อหมุน",
+      "home": "มุมเดิม",
+      "nogl": "อุปกรณ์นี้แสดงภาพ 3D ไม่ได้",
+      "view": "กล่อง 3D ใช้ปุ่มลูกศรหมุนได้",
+      "a": "ความยาว",
+      "b": "ความกว้าง",
+      "h": "ความสูง",
+      "cm": "cm"
+    },
+    "tl": {
+      "title": "Buksan ang Kahon: Surface Area",
+      "fold": "Itupi",
+      "unfold": "Ibuka",
+      "stop": "Ihinto",
+      "slide": "Antas ng bukas",
+      "box": "Kahon",
+      "net": "Net",
+      "p1": "harap, likod",
+      "p2": "kaliwa, kanan",
+      "p3": "taas, baba",
+      "w1": "Paraan 1 Idagdag ang anim na mukha",
+      "w2": "Paraan 2 Tatlong pares × 2",
+      "w3": "Paraan 3 Base × 2 + gilid",
+      "hint": "I-drag para paikutin",
+      "home": "Ibalik ang view",
+      "nogl": "Hindi maipakita ang 3D sa device na ito.",
+      "view": "3D na kahon. Gamitin ang arrow keys.",
+      "a": "Haba",
+      "b": "Lapad",
+      "h": "Taas",
+      "cm": "cm"
+    },
+    "km": {
+      "title": "បើកប្រអប់រកផ្ទៃក្រឡាខាងក្រៅ",
+      "fold": "បត់",
+      "unfold": "លាត",
+      "stop": "ឈប់",
+      "slide": "កម្រិតលាត",
+      "box": "ប្រអប់",
+      "net": "ផែនលាត",
+      "p1": "មុខ·ក្រោយ",
+      "p2": "ឆ្វេង·ស្ដាំ",
+      "p3": "លើ·ក្រោម",
+      "w1": "វិធីទី 1 បូកមុខទាំង 6",
+      "w2": "វិធីទី 2 មុខប៉ុនគ្នា 3 គូ × 2",
+      "w3": "វិធីទី 3 ផ្ទៃបាត × 2 + ផ្ទៃខាង",
+      "hint": "អូសដើម្បីបង្វិល",
+      "home": "ទិសដើម",
+      "nogl": "ឧបករណ៍នេះមិនអាចបង្ហាញ 3D ទេ។",
+      "view": "ប្រអប់ 3D។ ប្រើគ្រាប់ចុចព្រួញដើម្បីបង្វិល។",
+      "a": "បណ្ដោយ",
+      "b": "ទទឹង",
+      "h": "កម្ពស់",
+      "cm": "cm"
+    },
+    "mn": {
+      "title": "Хайрцаг дэлгэж гадаргуугийн талбай олох",
+      "fold": "Эвхэх",
+      "unfold": "Дэлгэх",
+      "stop": "Зогсоох",
+      "slide": "Дэлгэсэн хэмжээ",
+      "box": "Хайрцаг",
+      "net": "Дэлгээс",
+      "p1": "урд, ард",
+      "p2": "зүүн, баруун",
+      "p3": "дээд, доод",
+      "w1": "Арга 1 Зургаан талыг нэмэх",
+      "w2": "Арга 2 Тэнцүү 3 хос × 2",
+      "w3": "Арга 3 Суурь × 2 + хажуу",
+      "hint": "Чирж эргүүл",
+      "home": "Анхны байрлал",
+      "nogl": "Энэ төхөөрөмж 3D үзүүлэх боломжгүй.",
+      "view": "3D хайрцаг. Сумтай товчоор эргүүл.",
+      "a": "Урт",
+      "b": "Өргөн",
+      "h": "Өндөр",
+      "cm": "см"
+    },
+    "uz": {
+      "title": "Qutini yoyib sirt yuzini topish",
+      "fold": "Yig‘ish",
+      "unfold": "Yoyish",
+      "stop": "To‘xtatish",
+      "slide": "Yoyilish darajasi",
+      "box": "Quti",
+      "net": "Yoyilma",
+      "p1": "old, orqa",
+      "p2": "chap, o‘ng",
+      "p3": "ust, ost",
+      "w1": "1-usul Olti yoqni qo‘shish",
+      "w2": "2-usul Uch juft yoq × 2",
+      "w3": "3-usul Asos × 2 + yon yuza",
+      "hint": "Aylantirish uchun torting",
+      "home": "Dastlabki holat",
+      "nogl": "Bu qurilma 3D ko‘rsata olmaydi.",
+      "view": "3D quti. Strelkalar bilan aylantiring.",
+      "a": "Bo‘yi",
+      "b": "Eni",
+      "h": "Balandligi",
+      "cm": "cm"
+    }
+  };
+
+  const $ = id => document.getElementById(id);
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const fr = (a, b) => '<span class="fr" role="img" aria-label="' + a + '/' + b + '"><span>' + a + '</span><span>' + b + '</span></span>';
+  const mx = (w, a, b) => '<span class="mx"><b>' + w + '</b>' + fr(a, b) + '</span>';
+  let lang = 'ko';
+  // 문장 속 {이름}은 값으로, [a/b]와 [w a/b]는 세로 분수로 바꾼다
+  function t(key, v = {}) {
+    const s = (I18N[lang][key] ?? I18N.en[key])
+      .replace(/\{(\w+):(\S+?)\/(\S+?)\}/g, (_, k, end, open) => v[k] + ((end === '으로' ? '036' : '013678').includes(String(v[k]).at(-1)) ? end : open))   // {n:은/는} 받침 있는 수 / 없는 수
+      .replace(/\{(\w+)\}/g, (_, k) => v[k])
+      .replace(/([÷×]) /g, '$1&nbsp;').replace(/(\d) (?=(cm|m|см|м)(?![a-zа-я]))/g, '$1&nbsp;');
+    return s.replace(/\[(?:(\d+) )?(\d+)\/(\d+)\]/g, (_, w, a, b) => w ? mx(w, a, b) : fr(a, b));
+  }
+  function applyLang(next) {
+    lang = Object.hasOwn(I18N, next) ? next : 'en';
+    document.documentElement.lang = lang === 'ko-easy' ? 'ko' : lang;
+    document.title = t('title').replaceAll('&nbsp;', ' ');
+    document.querySelectorAll('[data-t]').forEach(el => { el.innerHTML = t(el.dataset.t); });
+    document.querySelectorAll('[data-a]').forEach(el => el.setAttribute('aria-label', t(el.dataset.a)));
+    render();
+  }
+  window.addEventListener('message', e => {
+    if (e.data?.type === 'set-lang') applyLang(e.data.lang);
+    if (e.data?.type === 'set-cvd') document.body.classList.toggle('cvd-mode', !!e.data.enabled);
+  });
+const V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
+const clamp = x => Math.min(1, Math.max(0, x)), mix = (a, b, k) => a + (b - a) * k, f = x => +x.toFixed(2);
+const p = (s, a, b) => { const k = clamp((s - a) / (b - a)); return k * k * (3 - 2 * k); };
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+
+/* 3D 무대: 필요할 때만 다시 그린다 */
+const world = (() => {
+  const canvas = $('view'), over = $('over'), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, .1, 200), root = new THREE.Group(), user = new THREE.Quaternion();
+  let gl, w = 0, h = 0, queued = false, onDraw = () => {}, unit = .01; const tubes = [], beads = [];
+  try { gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { document.documentElement.classList.add('no-gl'); }
+  scene.add(root, new THREE.HemisphereLight('#ffffff', '#dfe2fb', 2.5)); const sun = new THREE.DirectionalLight('#ffffff', 1.25); sun.position.set(-1.5, 6, 8); scene.add(sun);
+  const rod = new THREE.CylinderGeometry(1, 1, 1, 10), ball = new THREE.SphereGeometry(1, 20, 14), UP = V(0, 1);
+  const paint = () => { queued = false; if (!w || !h) return; onDraw(); if (gl) { gl.render(scene, cam); } };
+  const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
+  const size = () => { const r = canvas.parentElement.getBoundingClientRect(); w = Math.round(r.width); h = Math.round(r.height); if (!w || !h) return; gl?.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); gl?.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); paint(); };
+  const tube = (parent, a, b, px, mat, dash) => {
+    const len = a.distanceTo(b), dir = b.clone().sub(a).normalize(), g = new THREE.Group(), n = dash ? Math.max(3, Math.round(len / dash)) : 1, part = len / (dash ? n - .4 : 1);
+    for (let i = 0; i < n; i++) { const m = new THREE.Mesh(rod, mat), L = dash ? part * .6 : len; m.position.copy(a).addScaledVector(dir, dash ? i * part + L / 2 : len / 2); m.quaternion.setFromUnitVectors(UP, dir); m.scale.y = L; m.userData.px = px; tubes.push(m); g.add(m); }
+    g.userData = { a, b }; parent.add(g); return g;
+  };
+  const bead = (parent, at, px, mat) => { const m = new THREE.Mesh(ball, mat); m.position.copy(at); m.userData.px = px; beads.push(m); parent.add(m); return m; };
+  /* 선 굵기와 구슬 크기를 화면 픽셀로 맞춘다 */
+  const place = (dist, look = V(0, 0)) => {
+    cam.position.set(look.x, look.y, look.z + dist); cam.lookAt(look); cam.updateMatrixWorld(); root.updateMatrixWorld(true);
+    unit = 2 * Math.tan(cam.fov * Math.PI / 360) * dist / h * Math.max(1, Math.min(w, h) / 330);
+    for (const t of tubes) { t.scale.x = t.scale.z = t.userData.px * unit / 2; } for (const b of beads) b.scale.setScalar(b.userData.px * unit * (b.userData.k ?? 1));
+  };
+  /* 모든 점이 화면(여백 m)에 들어오는 거리 */
+  const fit = (pts, m = .84) => {
+    const box = new THREE.Box3().setFromPoints(pts), c = box.getCenter(V(0, 0)), t = Math.tan(cam.fov * Math.PI / 360) * m;
+    return [Math.max(...pts.map(q => Math.max(Math.abs(q.x - c.x) / (t * cam.aspect), Math.abs(q.y - c.y) / t) + q.z - c.z)), c];
+  };
+  const px = v => { const q = v.clone().project(cam); return [(q.x + 1) / 2 * w, (1 - q.y) / 2 * h]; };
+  const clear = () => { tubes.length = beads.length = 0; root.clear(); };
+  /* 끌어서 돌리기: 마우스, 터치, 방향키 */
+  const spin = (dx, dy) => { user.premultiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(dy, dx, 0))).normalize(); redraw(); };
+  const drag = () => {
+    let last = null, id = null;
+    canvas.addEventListener('pointerdown', e => { if (id !== null) return; id = e.pointerId; last = [e.clientX, e.clientY]; try { canvas.setPointerCapture(id); } catch {} canvas.classList.add('held'); $('hint')?.classList.add('gone'); });
+    canvas.addEventListener('pointermove', e => { if (e.pointerId !== id) return; const k = 4.2 / Math.min(w, h); spin((e.clientX - last[0]) * k, (e.clientY - last[1]) * k); last = [e.clientX, e.clientY]; });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => canvas.addEventListener(n, e => { if (e.pointerId === id) { id = null; canvas.classList.remove('held'); } }));
+    canvas.addEventListener('keydown', e => { const d = { ArrowLeft: [-.16, 0], ArrowRight: [.16, 0], ArrowUp: [0, -.16], ArrowDown: [0, .16] }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); spin(...d); } });
+  };
+  canvas.addEventListener('webglcontextrestored', redraw);
+  return { canvas, over, root, cam, user, redraw, size, tube, bead, place, fit, px, clear, drag, tubes, start: fn => { onDraw = fn; new ResizeObserver(size).observe(canvas.parentElement); size(); }, now: paint, get w() { return w; }, get h() { return h; } };
+})();
+const view34 = (pitch, yaw) => new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, 0));
+
+/* 시간에 따라 움직이기 */
+let motion = 0;
+function animate(ms, step, done) {
+  const me = ++motion, t0 = performance.now();
+  if (calm) { step(1); world.redraw(); done?.(); return; }
+  (function go(now) { if (me !== motion) return; const k = clamp((now - t0) / ms); step(k); world.redraw(); k < 1 ? requestAnimationFrame(go) : done?.(); })(t0);
+}
+
+  document.querySelectorAll('input[type=range]').forEach(e => e.addEventListener('keydown', k => { if (k.key.startsWith('Arrow')) k.stopPropagation(); }));
+  addEventListener('message', e => { if (e.data?.type === 'set-cvd') { world.redraw(); } });
+  const word = (x, y, z, s, color) => '<text x="' + f(x) + '" y="' + f(y + z * .36) + '" text-anchor="middle" font-size="' + f(z) + '" fill="' + color + '" stroke="#fff" stroke-width="' + f(z * .3) + '" stroke-linejoin="round" paint-order="stroke">' + s + '</text>';
+  // 상자의 바깥쪽 모서리에 가로·세로·높이를 적는다. 돌려도 늘 보이는 모서리를 고른다
+  function sizes(w, h, d, center, node) {
+    const at = (x, y, z) => world.px(node.localToWorld(V(x, y, z).add(center))), [cx, cy] = at(0, 0, 0), z = Math.max(12, Math.min(world.w, world.h) * .058), S = [w / 2, h / 2, d / 2];
+    const q = node.getWorldQuaternion(new THREE.Quaternion()), front = (i, s) => { const n = V(i === 0 ? s : 0, i === 1 ? s : 0, i === 2 ? s : 0), m = n.clone().multiplyScalar(S[i]).add(center); return world.cam.position.clone().sub(node.localToWorld(m)).dot(n.applyQuaternion(q)) > 0; };
+    return [[0, w, '--da'], [2, d, '--db'], [1, h, '--dh']].map(([i, len, color]) => {
+      const [j, k] = [0, 1, 2].filter(v => v !== i); let best = null;
+      for (const s of [-1, 1]) for (const u of [-1, 1]) {
+        if (front(j, s) === front(k, u)) continue;
+        const v = [0, 0, 0]; v[j] = s * S[j]; v[k] = u * S[k];
+        const [x, y] = at(...v), a = [...v], b = [...v]; a[i] = -S[i]; b[i] = S[i];
+        const A = at(...a), B = at(...b), score = i === 1 ? -x : y;
+        if (!best || score > best.score) best = { x, y, A, B, score };
+      }
+      if (!best) return '';
+      let nx = -(best.B[1] - best.A[1]), ny = best.B[0] - best.A[0]; const l = Math.hypot(nx, ny);
+      if (l < z * .8) return '';
+      nx /= l; ny /= l; if (nx * (best.x - cx) + ny * (best.y - cy) < 0) { nx = -nx; ny = -ny; }
+      return word(best.x + nx * z * 1.5, best.y + ny * z * 1.05, z, len + ' ' + t('cm'), css(color));
+    }).join('');
+  }
+
+  const S = { a: 4, b: 3, h: 2 }, TOP = { a: 6, b: 5, h: 5 }, BOX = view34(.5, -.6), FLAT = new THREE.Quaternion(), SIGN = ['▲', '●', '■'];
+  let open = 0, way = 1, playing = false, net;
+  /* 앞면을 바탕으로 나머지 다섯 면이 경첩(피벗)에 매달린다 */
+  function build() {
+    world.clear(); const { a, b, h } = S, cut = new THREE.MeshBasicMaterial({ color: '#1d3557' }), panels = [], hinges = [];
+    const face = (parent, x0, x1, y0, y1, pair, twin, hinge, joined) => {
+      const g = new THREE.Group(), geo = new THREE.PlaneGeometry(x1 - x0, y1 - y0), mid = V((x0 + x1) / 2, (y0 + y1) / 2);
+      const out = new THREE.MeshLambertMaterial({ side: THREE.FrontSide }), inn = new THREE.MeshLambertMaterial({ side: THREE.BackSide, color: '#f4f8fc' });
+      for (const m of [out, inn]) { const q = new THREE.Mesh(geo, m); q.position.copy(mid); g.add(q); }
+      const C = [V(x0, y0), V(x1, y0), V(x1, y1), V(x0, y1)];
+      C.forEach((v, i) => { const w = C[(i + 1) % 4]; if (i === hinge) hinges.push([world.tube(g, v, w, 2.8, cut), world.tube(g, v, w, 2.6, cut, .2)]); else if (hinge !== undefined && i !== joined) world.tube(g, v, w, 2.8, cut); });
+      parent.add(g); const q = { g, C, mid, out, pair, twin, w: x1 - x0, h: y1 - y0 }; panels.push(q); return q;
+    };
+    const pivot = (parent, x, y) => { const g = new THREE.Group(); g.position.set(x, y, 0); parent.add(g); return g; };
+    const X = a / 2, Y = h / 2, front = face(world.root, -X, X, -Y, Y, 0, false);
+    const R = pivot(front.g, X, 0), B = pivot(R, b, 0), Lf = pivot(front.g, -X, 0), T = pivot(front.g, 0, Y), D = pivot(front.g, 0, -Y);
+    face(R, 0, b, -Y, Y, 1, false, 3, 1); face(B, 0, a, -Y, Y, 0, true, 3); face(Lf, -b, 0, -Y, Y, 1, true, 1); face(T, -X, X, 0, b, 2, false, 0); face(D, -X, X, -b, 0, 2, true, 2);
+    net = { panels, hinges, R, B, Lf, T, D };
+  }
+  function draw() {
+    const { a, b, h } = S, q = Math.PI / 2, lid = q * (1 - p(open, 0, .6)), side = q * (1 - p(open, .3, 1)), flat = p(open, .97, 1), col = ['--f1', '--f2', '--f3'].map(css);
+    net.R.rotation.y = side; net.B.rotation.y = side; net.Lf.rotation.y = -side; net.T.rotation.x = -lid; net.D.rotation.x = lid;
+    for (const [solid, dash] of net.hinges) { solid.visible = open < .02; dash.visible = !solid.visible; }
+    for (const s of net.panels) { s.out.color.set(col[s.pair]); if (way === 2 && s.twin) s.out.color.lerp(new THREE.Color('#fff'), .5); if (way === 3 && s.pair < 2) s.out.color.set('#8CCBF0'); }
+    world.root.quaternion.slerpQuaternions(BOX, FLAT, p(open, .1, .9)).premultiply(world.user); world.root.updateMatrixWorld(true);
+    const pts = net.panels.flatMap(s => s.C.map(v => s.g.localToWorld(v.clone()))), [d, c] = world.fit(pts, open < .5 ? .7 : .86); world.place(mix(world.fit(pts, .7)[0], world.fit(pts, .88)[0], p(open, 0, .6)), c);
+    let o = '';
+    for (const s of net.panels) {
+      const m = s.g.localToWorld(s.mid.clone()), n = V(0, 0, 1).applyQuaternion(s.g.getWorldQuaternion(new THREE.Quaternion())), e = world.cam.position.clone().sub(m).normalize().dot(n); if (e < .22) continue;
+      const P = s.C.map(v => world.px(s.g.localToWorld(v.clone()))), W = Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]), H = Math.hypot(P[2][0] - P[1][0], P[2][1] - P[1][1]), z = Math.max(9.5, Math.min(26, W * .34, H * .4)), [x, y] = world.px(m), area = s.w * s.h;
+      const sign = z > 11 || way !== 3 ? SIGN[s.pair] : '';
+      o += '<text x="' + f(x) + '" y="' + f(y + z * .36) + '" text-anchor="middle" font-size="' + f(z) + '" fill="#14213d"><tspan font-size="' + f(z * .62) + '" dy="' + f(-z * .08) + '">' + sign + '</tspan><tspan dy="' + f(z * .08) + '"> ' + area + '</tspan></text>';
+      if (way === 3 && s.pair < 2 && flat > .5 && H > 34) { const k = world.px(s.g.localToWorld(V(s.mid.x, s.C[0].y))), z2 = Math.max(9.5, z * .6); o += word(k[0], k[1] - z2 * .85, z2, s.w + ' ' + t('cm'), css(s.pair ? '--db' : '--da')); }
+    }
+    if (open < .02) o += sizes(a, h, b, V(0, 0, -b / 2), world.root);
+    world.over.innerHTML = o;
+  }
+  function live() {
+    $('slide').value = Math.round(open * 100); $('slide').style.setProperty('--v', open * 100 + '%'); $('pc').textContent = Math.round(open * 100) + '%';
+    $('play').querySelector('path').setAttribute('d', playing ? 'M6 4.500h4.500v15H6zM13.500 4.500H18v15h-4.500z' : 'M8 5.200v13.600a1 1 0 0 0 1.500.9l11-6.800a1 1 0 0 0 0-1.800l-11-6.800A1 1 0 0 0 8 5.200Z');
+    $('play').lastElementChild.textContent = t(playing ? 'stop' : open > .995 ? 'fold' : 'unfold');
+  }
+  function render() {
+    const { a, b, h } = S, A = [a * h, b * h, a * b], cm = t('cm'), sum = 2 * (A[0] + A[1] + A[2]), chip = (i, s = A[i]) => '<i style="--c:var(--f' + (i + 1) + ')">' + s + '</i>', end = ' <b>= ' + sum + ' ' + cm + '²</b>';
+    const len = [[a, h, 'ca', 'ch'], [b, h, 'cb', 'ch'], [a, b, 'ca', 'cb']];
+    $('key').innerHTML = A.map((s, i) => '<div style="--c:var(--f' + (i + 1) + ')"><span>' + SIGN[i] + ' ' + t('p' + (i + 1)) + '</span><b>' + len[i][0] + ' × ' + len[i][1] + ' = ' + s + '</b></div>').join('');
+    const way3 = chip(2) + ' × 2 + (' + [b, a, b, a].join(' + ') + ') × ' + h + '<br>= ' + 2 * A[2] + ' + ' + 2 * (a + b) * h + end;
+    [[0, 0, 1, 1, 2, 2].map(i => chip(i)).join(' + ') + end, '(' + [0, 1, 2].map(i => chip(i)).join(' + ') + ') × 2' + end, way3].forEach((s, i) => { const w = document.querySelector('[data-w="' + (i + 1) + '"]'); w.lastElementChild.innerHTML = s; w.setAttribute('aria-pressed', way === i + 1); });
+    for (const k of 'abh') $('o-' + k).textContent = S[k] + ' ' + cm;
+    document.querySelectorAll('[data-k]').forEach(x => { const n = S[x.dataset.k] + +x.dataset.d; x.disabled = n < 2 || n > TOP[x.dataset.k]; });
+    world.canvas.setAttribute('aria-label', t('view') + ' ' + a + ' × ' + b + ' × ' + h + ' ' + cm);
+    live(); world.redraw();
+  }
+  const halt = () => { motion++; playing = false; };
+  document.querySelectorAll('[data-w]').forEach(x => x.onclick = () => { way = +x.dataset.w; render(); });
+  document.querySelectorAll('[data-k]').forEach(x => x.onclick = () => { S[x.dataset.k] += +x.dataset.d; build(); render(); });
+  $('slide').oninput = e => { halt(); open = e.target.value / 100; live(); world.redraw(); };
+  $('play').onclick = () => {
+    if (playing) { halt(); live(); return; }
+    const from = open, to = open > .995 ? 0 : 1; playing = true; live();
+    animate(Math.max(500, 3800 * Math.abs(to - from)), k => { open = mix(from, to, k); live(); }, () => { playing = false; open = to; live(); });
+  };
+  $('home').onclick = () => { world.user.identity(); world.redraw(); };
+  build(); world.drag(); world.start(draw);
+
+  applyLang('ko');
+  if (parent !== window) parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>

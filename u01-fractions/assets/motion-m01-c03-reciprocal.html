@@ -6,7 +6,7 @@
 <title>분수의 나눗셈</title>
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Thai:wght@500;700;800&family=Noto+Sans+Khmer:wght@500;700;800&display=swap">
 <style>
 :root { --rose: #E11D48; --rose-deep: #9F1239; --rose-pastel: #FFE4E6; --rose-soft: #FFF1F2; --navy: #2B4C7E; --ink: #2a2230; --line: #f6cfd6;
   --num: #E11D48; --den: #2B4C7E; --hit: #E11D48; --half: #FBB6C3; --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; --disp: "NanumSquareRound", var(--font); --n: "Outfit", "NanumSquareRound", "Segoe UI", sans-serif; }
@@ -21,7 +21,7 @@ button { font: inherit; cursor: pointer; }
 .i { width: 1.15em; height: 1.15em; flex: none; }
 .bar { flex: none; padding: .42rem .6rem .1rem; background: var(--rose-soft); border-bottom: 1px solid var(--line); }
 .row { display: flex; gap: .35rem; align-items: center; }
-.row button { height: 1.95rem; padding: 0 .62rem; border-radius: .55rem; border: 1px solid #f3b8c3; background: #fff; color: var(--rose-deep); font-size: .84rem; font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; }
+.row button { height: 1.95rem; padding: 0 .62rem; border-radius: .55rem; border: 1px solid #f3b8c3; background: #fff; color: var(--rose-deep); font-size: calc(.84rem * var(--k, 1)); font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; }
 .row button:hover { background: var(--rose-pastel); }
 .row #play { background: var(--rose); border-color: var(--rose); color: #fff; min-width: 9.2rem; }
 .row #play:hover { background: #be123c; }
@@ -35,11 +35,13 @@ button { font: inherit; cursor: pointer; }
 .stage { position: relative; flex: 1; min-height: 0; background-color: #FFFDF9; background-image: linear-gradient(#f7ece0 1px, transparent 1px), linear-gradient(90deg, #f7ece0 1px, transparent 1px); background-size: 1.5rem 1.5rem; background-position: center; }
 .stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 svg text { font-family: var(--font); }
-.cap { flex: none; height: 3.7rem; padding: 0 .9rem; background: #fff; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 1.04rem; font-weight: 700; line-height: 1.6; text-wrap: balance; }
+.cap { flex: none; height: 3.7rem; padding: 0 .9rem; background: #fff; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: center; text-align: center; font-size: calc(1.04rem * var(--k, 1)); font-weight: 700; line-height: 1.6; text-wrap: balance; }
 .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font: 700 .86em/1.12 var(--n); margin: 0 .12em; color: var(--rose-deep); }
 .fr b { font-weight: 700; padding: 0 .2em; } .fr b + b { border-top: .11em solid; }
 .eq { font-family: var(--n); color: var(--rose-deep); white-space: nowrap; }
-.poster { position: absolute; inset: 0; width: 100%; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7rem; background: rgba(255, 253, 249, .93); color: var(--rose-deep); }
+.poster { position: absolute; inset: 0; width: 100%; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7rem; background: none; color: var(--rose-deep); }
+/* 재생 전에는 장면을 숨겨 질문과 겹치지 않게 한다 */
+.stage:has(> .poster:not([hidden])) > svg { visibility: hidden; }
 .poster[hidden] { display: none; }
 .poster strong { font: 800 1.55rem/1.7 var(--disp); padding: 0 1rem; }
 .poster .go { width: 3.7rem; height: 3.7rem; border-radius: 50%; background: var(--rose); color: #fff; display: grid; place-items: center; box-shadow: 0 .4rem 1.2rem rgba(159, 18, 57, .3); }
@@ -47,6 +49,10 @@ svg text { font-family: var(--font); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-aspect-ratio: 11/10) { html { font-size: clamp(9.5px, min(3.3vw, 3.3vh), 26px); } .cap { height: 4.6rem; } }
 @media (max-width: 430px) { .row { gap: .25rem; } .row button { padding: 0 .5rem; } .row #play { min-width: 8.4rem; } #again span { display: none; } }
+/* 한국어 밖의 언어 */
+html:not(:lang(ko)) body { word-break: normal; }
+:lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", Pretendard, sans-serif; --disp: var(--font); }
+:lang(km) { --font: "Noto Sans Khmer", "Khmer UI", "Leelawadee UI", Pretendard, sans-serif; --disp: var(--font); }
 </style>
 </head>
 <body>
@@ -83,7 +89,16 @@ const T = {
   en: { play: 'Play all', pause: 'Pause', again: 'Replay', seek: 'Playback position', step: ['Step 1', 'Step 2', 'Step 3'], title: 'Why is 3/4 ÷ 2 the same as 3/4 × 1/2?', ask: 'Why is {3/4} <÷ 2> the same as {3/4} <×> {1/2}?', one: '1 whole', n4: ['', ' of 4 parts'], n8: '3 of 8 parts', half: 'one of 2 equal parts', same: 'same!',
     cap: [['This rectangle is 1 whole. Split it into 4 equal columns.', 'Color 3 of the columns.', 'The colored part is {3/4} of the whole.'],
       ['We want to divide {3/4} by 2. Cut across the middle.', 'Each column is cut in two, so there are <4 × 2 = 8> parts.', 'One of the two equal shares is the 3 parts on top.'],
-      ['One of 2 equal shares is {1/2} of it, so <÷ 2> becomes <×> {1/2}.', 'Half of {3/4} is 3 of the 8 parts, which is {3/8}.', '{3/4} <÷ 2> = {3/4} <×> {1/2} = {3/8}. The 2 multiplies the denominator!']] }
+      ['One of 2 equal shares is {1/2} of it, so <÷ 2> becomes <×> {1/2}.', 'Half of {3/4} is 3 of the 8 parts, which is {3/8}.', '{3/4} <÷ 2> = {3/4} <×> {1/2} = {3/8}. The 2 multiplies the denominator!']] },
+  zh: {play: "自动讲解",pause: "暂停",again: "重看",seek: "播放位置",step: ["第 1 步","第 2 步","第 3 步"],title: "为什么 3/4 ÷ 2 和 3/4 × 1/2 相同？",ask: "为什么 {3/4} <÷ 2> 和 {3/4} <×> {1/2} 相同？",one: "整体 1",n4: ["4 格中的 "," 格"],n8: "全部 8 格中的 3 格",half: "分成 2 份中的 1 份",same: "一样！",cap: [["把一个长方形看作整体 1。竖着平均分成 4 格。","给其中 3 格涂色。","涂色部分是整体的 {3/4}。"],["要把 {3/4} 除以 2。从中间横着切开。","4 格都被分成上下两半，一共有 <4 × 2 = 8> 格。","涂色部分平均分成两份，其中一份是上面的 3 格。"],["两等份中的一份就是 {1/2}，所以把 <÷ 2> 改成 <×> {1/2}。","{3/4} 的 {1/2} 是 8 格中的 3 格，也就是 {3/8}。","{3/4} <÷ 2> = {3/4} <×> {1/2} = {3/8}。除数 2 乘到分母上！"]]},
+  vi: {play: "Xem giải thích",pause: "Tạm dừng",again: "Xem lại",seek: "Vị trí phát",step: ["Bước 1","Bước 2","Bước 3"],title: "Vì sao 3/4 ÷ 2 giống 3/4 × 1/2?",ask: "Vì sao {3/4} <÷ 2> bằng {3/4} <×> {1/2}?",one: "Toàn bộ là 1",n4: [""," trong 4 phần"],n8: "3 trong 8 phần",half: "một trong 2 phần bằng nhau",same: "như|nhau!",cap: [["Hình chữ nhật này là 1 đơn vị. Chia thành 4 cột bằng nhau.","Tô màu 3 cột.","Phần tô màu là {3/4} của toàn bộ."],["Ta muốn chia {3/4} cho 2. Hãy cắt ngang ở giữa.","Mỗi cột được cắt làm đôi, nên có <4 × 2 = 8> phần.","Một trong hai phần bằng nhau là 3 ô ở phía trên."],["Một trong 2 phần bằng nhau là {1/2}, nên <÷ 2> đổi thành <×> {1/2}.","{1/2} của {3/4} là 3 trong 8 phần, tức là {3/8}.","{3/4} <÷ 2> = {3/4} <×> {1/2} = {3/8}. Số chia 2 được nhân vào mẫu số!"]]},
+  ja: {play: "説明を見る",pause: "一時停止",again: "もう一度",seek: "再生位置",step: ["ステップ1","ステップ2","ステップ3"],title: "なぜ 3/4 ÷ 2 は 3/4 × 1/2 と同じ？",ask: "なぜ {3/4} <÷ 2> は {3/4} <×> {1/2} と同じなの？",one: "全体 1",n4: ["4マスのうち","マス"],n8: "全体8マスのうち3マス",half: "2等分した一つ分",same: "同じ！",cap: [["長方形一つを全体1とします。たてに4等分します。","そのうち3マスに色をぬります。","色のついた部分は全体の {3/4} です。"],["{3/4} を2でわります。横に半分に切ります。","4マスが上下に分かれ、全体は <4 × 2 = 8> マスになりました。","色のついた部分を2等分した一つ分は、上の3マスです。"],["2等分した一つ分は {1/2} です。だから <÷ 2> を <×> {1/2} に直します。","{3/4} の {1/2} は全体8マスのうち3マス、つまり {3/8} です。","{3/4} <÷ 2> = {3/4} <×> {1/2} = {3/8}。わる数2は分母にかけます！"]]},
+  ru: {play: "Смотреть",pause: "Пауза",again: "Ещё раз",seek: "Место в ролике",step: ["Шаг 1","Шаг 2","Шаг 3"],title: "Почему 3/4 ÷ 2 — это 3/4 × 1/2?",ask: "Почему {3/4} <÷ 2> — это {3/4} <×> {1/2}?",one: "целое, 1",n4: [""," из 4 частей"],n8: "3 из 8 частей",half: "одна из 2 равных частей",same: "то же|самое!",cap: [["Этот прямоугольник — целое, то есть 1. Делим его на 4 равных столбца.","Закрасим 3 столбца.","Закрашено {3/4} целого."],["Разделим {3/4} на 2. Разрежем поперёк посередине.","Каждый столбец разрезан пополам. Всего частей: <4 × 2 = 8>.","Одна из двух равных долей — это 3 верхние клетки."],["Одна из двух равных частей — это {1/2}. Значит, <÷ 2> меняем на <×> {1/2}.","{1/2} от {3/4} — это 3 клетки из 8, то есть {3/8}.","{3/4} <÷ 2> = {3/4} <×> {1/2} = {3/8}. На 2 умножаем знаменатель!"]]},
+  th: {play: "ดูคำอธิบาย",pause: "หยุดชั่วคราว",again: "ดูอีกครั้ง",seek: "ตำแหน่งการเล่น",step: ["ขั้นที่ 1","ขั้นที่ 2","ขั้นที่ 3"],title: "ทำไม 3/4 ÷ 2 เท่ากับ 3/4 × 1/2?",ask: "ทำไม {3/4} <÷ 2> จึงเท่ากับ {3/4} <×> {1/2}?",one: "ทั้งหมดคือ 1",n4: [""," ใน 4 ช่อง"],n8: "3 ใน 8 ช่อง",half: "หนึ่งในสองส่วนเท่ากัน",same: "เท่ากัน!",cap: [["ให้สี่เหลี่ยมหนึ่งรูปเป็น 1 แบ่งแนวตั้งเป็น 4 ช่องเท่ากัน","ระบายสี 3 ช่อง","ส่วนที่ระบายสีคือ {3/4} ของทั้งหมด"],["เราจะหาร {3/4} ด้วย 2 ให้ตัดครึ่งตามแนวนอน","แต่ละช่องถูกแบ่งครึ่ง จึงมีทั้งหมด <4 × 2 = 8> ช่อง","หนึ่งในสองส่วนที่เท่ากันคือ 3 ช่องด้านบน"],["หนึ่งในสองส่วนคือ {1/2} จึงเปลี่ยน <÷ 2> เป็น <×> {1/2}","{1/2} ของ {3/4} คือ 3 ใน 8 ช่อง หรือ {3/8}","{3/4} <÷ 2> = {3/4} <×> {1/2} = {3/8} ตัวหาร 2 ไปคูณกับส่วน!"]]},
+  tl: {play: "Panoorin",pause: "I-pause",again: "Ulitin",seek: "Posisyon ng video",step: ["Hakbang 1","Hakbang 2","Hakbang 3"],title: "Bakit pareho ang 3/4 ÷ 2 at 3/4 × 1/2?",ask: "Bakit pareho ang {3/4} <÷ 2> at {3/4} <×> {1/2}?",one: "1 buo",n4: [""," sa 4 na bahagi"],n8: "3 sa 8 bahagi",half: "isa sa 2 pantay na bahagi",same: "pareho!",cap: [["Ang parihabang ito ay 1 buo. Hatiin ito sa 4 na pantay na hanay.","Kulayan ang 3 hanay.","Ang may kulay ay {3/4} ng buo."],["Hahatiin natin ang {3/4} sa 2. Gupitin nang pahalang sa gitna.","Nahati sa dalawa ang bawat hanay, kaya <4 × 2 = 8> bahagi na.","Ang isa sa dalawang pantay na bahagi ay ang 3 nasa itaas."],["Ang isa sa 2 pantay na bahagi ay {1/2}, kaya ang <÷ 2> ay nagiging <×> {1/2}.","Ang {1/2} ng {3/4} ay 3 sa 8 bahagi, o {3/8}.","{3/4} <÷ 2> = {3/4} <×> {1/2} = {3/8}. Ang 2 ay imu-multiply sa denominator!"]]},
+  km: {play: "មើលការពន្យល់",pause: "ផ្អាក",again: "មើលម្តងទៀត",seek: "ទីតាំងចាក់",step: ["ជំហាន 1","ជំហាន 2","ជំហាន 3"],title: "ហេតុអ្វី 3/4 ÷ 2 ដូច 3/4 × 1/2?",ask: "ហេតុអ្វី {3/4} <÷ 2> ស្មើ {3/4} <×> {1/2}?",one: "ទាំងមូល 1",n4: [""," ក្នុង 4 ក្រឡា"],n8: "3 ក្នុង 8 ក្រឡា",half: "មួយក្នុង 2 ចំណែកស្មើគ្នា",same: "ដូចគ្នា!",cap: [["ចតុកោណកែងនេះគឺ 1 ទាំងមូល។ ចែកវាជា 4 ជួរឈរស្មើគ្នា។","លាបពណ៌ 3 ជួរ។","ផ្នែកមានពណ៌គឺ {3/4} នៃទាំងមូល។"],["យើងចង់ចែក {3/4} នឹង 2។ កាត់ផ្តេកនៅចំកណ្តាល។","ជួរនីមួយៗចែកជាពីរ ដូច្នេះមាន <4 × 2 = 8> ក្រឡា។","មួយក្នុងពីរចំណែកស្មើគ្នា គឺ 3 ក្រឡាខាងលើ។"],["មួយក្នុង 2 ចំណែកស្មើគ្នាគឺ {1/2} ដូច្នេះប្តូរ <÷ 2> ជា <×> {1/2}។","{1/2} នៃ {3/4} គឺ 3 ក្នុង 8 ក្រឡា គឺ {3/8}។","{3/4} <÷ 2> = {3/4} <×> {1/2} = {3/8}។ តួចែក 2 គុណនឹងភាគបែង!"]]},
+  mn: {play: "Тайлбар үзэх",pause: "Түр зогсоох",again: "Дахин үзэх",seek: "Тоглуулах байрлал",step: ["1-р алхам","2-р алхам","3-р алхам"],title: "Яагаад 3/4 ÷ 2 нь 3/4 × 1/2-тэй адил вэ?",ask: "Яагаад {3/4} <÷ 2> нь {3/4} <×> {1/2}-тэй адил вэ?",one: "бүхэл 1",n4: ["4 нүднээс "," нь"],n8: "8 нүднээс 3 нь",half: "тэнцүү 2 хэсгийн нэг",same: "адил!",cap: [["Энэ тэгш өнцөгтийг бүхэл 1 гэе. Босоогоор 4 тэнцүү хуваана.","3 нүдийг нь будна.","Будсан хэсэг нь бүхлийн {3/4} юм."],["{3/4}-ийг 2-т хуваана. Дундуур нь хөндлөн зүснэ.","Нүд бүр хоёр хуваагдаж, нийт <4 × 2 = 8> нүд боллоо.","Тэнцүү хоёр хэсгийн нэг нь дээд талын 3 нүд юм."],["Тэнцүү хоёр хэсгийн нэг нь {1/2}. Тиймээс <÷ 2>-ыг <×> {1/2} болгоно.","{3/4}-ийн {1/2} нь 8 нүднээс 3 нь, өөрөөр хэлбэл {3/8}.","{3/4} <÷ 2> = {3/4} <×> {1/2} = {3/8}. Хуваагч 2-ыг хуваарьт үржүүлнэ!"]]},
+  uz: {play: "Izohni ko'rish",pause: "To'xtatish",again: "Qayta ko'rish",seek: "Ijro joyi",step: ["1-qadam","2-qadam","3-qadam"],title: "Nega 3/4 ÷ 2 bu 3/4 × 1/2 bilan bir xil?",ask: "Nega {3/4} <÷ 2> bu {3/4} <×> {1/2} bilan bir xil?",one: "1 butun",n4: ["4 katakdan "," tasi"],n8: "8 katakdan 3 tasi",half: "2 ta teng qismning biri",same: "bir xil!",cap: [["Bu to'rtburchak 1 butun. Uni tikka 4 ta teng ustunga bo'lamiz.","3 ta ustunni bo'yaymiz.","Bo'yalgan qism butunning {3/4} qismi."],["{3/4} ni 2 ga bo'lamiz. O'rtasidan ko'ndalang kesamiz.","Har bir ustun ikkiga bo'lindi, jami <4 × 2 = 8> katak bo'ldi.","Ikkita teng qismning biri — yuqoridagi 3 ta katak."],["Ikkita teng qismning biri {1/2}. Shuning uchun <÷ 2> ni <×> {1/2} ga almashtiramiz.","{3/4} ning {1/2} qismi 8 katakdan 3 tasi, ya'ni {3/8}.","{3/4} <÷ 2> = {3/4} <×> {1/2} = {3/8}. Bo'luvchi 2 maxrajga ko'paytiriladi!"]]}
 };
 const DEFS = `<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V9" stroke="#fff" stroke-width="2.400" opacity=".5"/></pattern></defs>`;
 const X = 48, Y = 62, CW = 58, CH = 82, W = CW * 4;
@@ -115,19 +130,19 @@ const top34 = o => g(0, 0, `<path d="M${X + 2} ${Y - 12}v-6H${X + CW * 3 - 2}v6"
 const left12 = o => g(0, 0, `<path d="M${X - 8} ${Y - 3}h-6V${Y + CH - 7}h6" fill="none" stroke="var(--den)" stroke-width="2" stroke-linejoin="round"/>` + g(X - 30, Y + CH / 2 - 5, frac(1, 2, 16, 'var(--den)', 'var(--den)')), o);
 const base = { fill: 3, cols: 3, split: 0, pick: 0 };
 const pic = (b, inner) => g(b.wide ? 0 : 14, b.wide ? 0 : 2, inner), side = b => b.wide ? [304, 0] : [56, 264];
-const foot = (text, o, c = 'var(--rose-deep)') => g(X + W / 2, 247, label(text, 15, c), o);
+const foot = (text, o, c = 'var(--rose-deep)') => g(X + W / 2, 247, label(text, 15, c, 'middle', 700, 250), o);
 const SCENE = [
   (s, b) => {
     const u = T[lang], n = Math.min(3, Math.max(0, Math.ceil((s - 2.8) / .8))), [fx, fy] = side(b);
     return pic(b, area(s, { ...base, cols: clamp((s - .9) / 1.5) * 3, fill: [0, 1, 2].reduce((a, i) => a + p(s, 2.8 + i * .8, 3.5 + i * .8), 0) }) + foot(u.one, p(s, .1, .5) * (1 - p(s, 2.5, 2.8)), '#5d5265') + top34(p(s, 5.6, 6.1))) +
-      (n ? g(fx + 116, fy + 100, frac(n, 4, 62), 1, n < 3 ? 1 : 1 + beat(s, 5.6, 6.4) * .12) + g(fx + 116, fy + 196, label(u.n4[0] + n + u.n4[1], 17, 'var(--rose-deep)'), p(s, 2.8, 3.2)) : '');
+      (n ? g(fx + 116, fy + 100, frac(n, 4, 62), 1, n < 3 ? 1 : 1 + beat(s, 5.6, 6.4) * .12) + g(fx + 116, fy + 196, label(u.n4[0] + n + u.n4[1], 17, 'var(--rose-deep)', 'middle', 700, 226), p(s, 2.8, 3.2)) : '');
   },
   (s, b) => {
     const u = T[lang], k = clamp((s - 1.2) / 1.7), split = p(s, 3, 3.5), pick = p(s, 6.7, 7.4), [fx, fy] = side(b), y = Y + CH, x = X - 16 + (W + 32) * k;
     return pic(b, area(s, { ...base, split, pick, glow: beat(s, 7.4, 8.4) }) + top34(p(s, 0, .3) * (1 - p(s, 6.3, 6.7))) +
       (s > .7 && !split ? `<path d="M${X - 14} ${y}H${f(X + W + 14)}" stroke="var(--navy)" stroke-width="2" stroke-dasharray="6 5" opacity="${f(p(s, .7, 1))}"/><path d="M${X - 2} ${y}H${f(Math.min(X + W, Math.max(X - 2, x)))}" stroke="#fff" stroke-width="3.500"/>` : '') +
       count(s, 4.1, 1 - p(s, 6.2, 6.6)) + scissors(x, y, 10 + Math.abs(Math.sin(s * 9)) * 14, p(s, .7, 1.1) * (1 - p(s, 2.9, 3.1))) + foot(u.n8, p(s, 7.4, 7.9))) +
-      g(fx, fy, row1(p(s, .1, .5), 100, 40) + g(116, 192, label(u.half, 16, 'var(--rose-deep)'), p(s, 6.9, 7.4)));
+      g(fx, fy, row1(p(s, .1, .5), 100, 40) + g(116, 192, label(u.half, 16, 'var(--rose-deep)', 'middle', 700, 226), p(s, 6.9, 7.4)));
   },
   (s, b) => {
     const u = T[lang], [fx, fy] = side(b), S = 27, y1 = 42, y2 = 130, y3 = 218, k = p(s, 1.7, 3), c = p(s, .9, 1.5), hot = 'var(--den)', e = beat(s, 4.6, 5.6), z = beat(s, 5.6, 6.6);
@@ -136,7 +151,7 @@ const SCENE = [
       g(fx, fy, pill(92, y1 - 21, 74, 42, p(s, .5, .9)) + row1(p(s, 0, .3), y1, S) +
         g(22, y2, equal(S), c) + (c ? g(70, mix(y1, y2, c), frac(3, 4, S), c) : '') +
         (k ? pill(92, mix(y1 - 21, y2 - 36, k), 74, mix(42, 72, k), k) + g(112, mix(y1, y2, k), divide(S), 1 - p(k, .3, .55)) + g(112, mix(y1, y2, k), times(S), p(k, .5, .75)) + g(146, mix(y1, y2 + S * .6, k), num(2, S, hot)) + g(146, y2, `${g(0, -S * .58, num(1, S, hot))}<path d="M-12.500 0H12.500" stroke="var(--ink)" stroke-width="2.400" stroke-linecap="round"/>`, p(k, .7, 1)) : '') +
-        g(178, (y1 + y2) / 2 - 4, `<path d="M-6-30C8-22 8 14-6 24M-6 24l1.500-8M-6 24l8-1" fill="none" stroke="${hot}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>${g(12, -3, label(u.same, 13, hot, 'start'))}`, p(s, 3.1, 3.6)) +
+        g(178, (y1 + y2) / 2 - 4, `<path d="M-6-30C8-22 8 14-6 24M-6 24l1.500-8M-6 24l8-1" fill="none" stroke="${hot}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>${g(12, -3, label(u.same, 13, hot, 'start', 700, 46))}`, p(s, 3.1, 3.6)) +
         g(22, y3, equal(S), p(s, 4.2, 4.6)) + g(82, y3, frac('3×1', '4×2', 23, 'var(--num)', 'var(--den)', 3), p(s, 4.3, 4.8)) + g(142, y3, equal(S), p(s, 5.6, 6)) +
         (s > 6.4 ? `<rect x="164" y="${y3 - 42}" width="52" height="84" rx="12" fill="var(--rose-pastel)" stroke="var(--num)" stroke-width="${f(1.5 + beat(s, 8.6, 10) * 3)}" opacity="${f(p(s, 6.4, 6.8))}"/>` : '') + g(190, y3, frac(3, 8, 30), 1, pop(s, 6.4)));
   }
@@ -155,7 +170,14 @@ const beat = (s, a, b) => s > a && s < b ? Math.sin((s - a) / (b - a) * Math.PI)
 const g = (x, y, inner, o = 1, k = 1, r = 0) => o <= .004 || k <= .004 ? '' : `<g transform="translate(${f(x)} ${f(y)})${r ? ` rotate(${f(r)})` : ''}${k === 1 ? '' : ` scale(${f(k)})`}"${o < 1 ? ` opacity="${f(o)}"` : ''}>${inner}</g>`;
 /* 숫자·기호: (0, 0)이 글자 한가운데 */
 const num = (c, s, color = 'var(--ink)') => `<text y="${f(s * .355)}" text-anchor="middle" style="font-family:var(--n)" font-weight="700" font-size="${s}" fill="${color}">${c}</text>`;
-const label = (c, s, color = 'var(--ink)', anchor = 'middle', w = 700) => `<text y="${f(s * .35)}" text-anchor="${anchor}" font-weight="${w}" font-size="${s}" fill="${color}">${c}</text>`;
+/* 글자 폭을 재어 max보다 길면 줄인다. '|'는 줄바꿈 */
+const pen = document.createElement('canvas').getContext('2d'), known = new Map();
+const wide = (c, s, w) => { const key = lang + w + c; if (!known.has(key)) { pen.font = w + ' 100px ' + getComputedStyle(document.body).fontFamily; known.set(key, pen.measureText(c).width / 100); } return known.get(key) * s; };
+const label = (c, s, color = 'var(--ink)', anchor = 'middle', w = 700, max = 0) => {
+  const lines = String(c).split('|'), long = max ? Math.max(...lines.map(x => wide(x, s, w))) : 0; if (long > max) s = f(s * max / long);
+  return lines.map((x, i) => line(x, s, color, anchor, w, (i - (lines.length - 1) / 2) * s * 1.2)).join('');
+};
+const line = (c, s, color, anchor, w, dy) => `<text y="${f(s * .35 + dy)}" text-anchor="${anchor}" font-weight="${w}" font-size="${s}" fill="${color}">${c}</text>`;
 const divide = (s, color = 'var(--ink)', dots = 1) => `<path d="M${f(-s * .27)} 0H${f(s * .27)}" stroke="${color}" stroke-width="${f(s * .1)}" stroke-linecap="round"/><g opacity="${f(dots)}" fill="${color}"><circle cy="${f(-s * .22)}" r="${f(s * .072)}"/><circle cy="${f(s * .22)}" r="${f(s * .072)}"/></g>`;
 const times = (s, color = 'var(--ink)') => `<path d="M${f(-s * .18)} ${f(-s * .18)}L${f(s * .18)} ${f(s * .18)}M${f(s * .18)} ${f(-s * .18)}L${f(-s * .18)} ${f(s * .18)}" stroke="${color}" stroke-width="${f(s * .1)}" stroke-linecap="round"/>`;
 const equal = (s, color = 'var(--ink)') => `<path d="M${f(-s * .23)} ${f(-s * .11)}H${f(s * .23)}M${f(-s * .23)} ${f(s * .11)}H${f(s * .23)}" stroke="${color}" stroke-width="${f(s * .095)}" stroke-linecap="round"/>`;
@@ -164,22 +186,26 @@ const barW = (s, n) => s * (.5 + n * .42);
 const frac = (n, d, s, cn = 'var(--num)', cd = 'var(--den)', w = 1) => `<g>${g(0, -s * .58, num(n, s, cn))}<path d="M${f(-barW(s, w) / 2)} 0H${f(barW(s, w) / 2)}" stroke="var(--ink)" stroke-width="${f(s * .09)}" stroke-linecap="round"/>${g(0, s * .6, num(d, s, cd))}</g>`;
 
 /* 자막 속 {1/3} 은 세로 분수, <2 ÷ 3> 은 수식 */
-const readFr = (a, b) => lang === 'en' ? a + ' over ' + b : b + '분의 ' + a;
+const readFr = (a, b) => lang.startsWith('ko') ? b + '분의 ' + a : lang === 'en' ? a + ' over ' + b : a + '/' + b;
 const rich = s => s.replace('|', '\u0003').replace(/<([^>]+)>/g, (_, e) => '\u0001' + e + '\u0002').replace(/\{(\w+)\/(\w+)\}/g, (_, a, b) => `<span class="fr" role="img" aria-label="${readFr(a, b)}"><b>${a}</b><b>${b}</b></span>`).replace(/\u0001/g, '<span class="eq">').replace(/\u0002/g, '</span>').replace('\u0003', '<br>');
 
+/* 긴 자막과 단추 글은 칸에 맞게 줄인다 */
+function shrink(el, full) { for (let k = 1; ; k -= .04) { el.style.setProperty('--k', k); if (k <= .76 || !full()) break; } }
+const fitCap = () => { const e = $('cap'), q = e.firstElementChild; shrink(e, () => q.offsetHeight > e.clientHeight - 4 || q.scrollWidth > e.clientWidth); };
+const fitRow = () => { const e = document.querySelector('.row'); shrink(e, () => e.scrollWidth > e.clientWidth || [...e.querySelectorAll('button')].some(b => b.scrollWidth > b.clientWidth + 1)); };
 const stepAt = s => s >= START[2] ? 2 : s >= START[1] ? 1 : 0;
 function draw() {
   const k = stepAt(t), s = calm ? DUR[k] - .01 : t - START[k];
   svg.innerHTML = DEFS + SCENE[k](s, box);
   let c = 0; CUE[k].forEach((at, i) => { if (t - START[k] >= at) c = i; });
   const text = T[lang].cap[k][c];
-  if (text !== shownCap) { shownCap = text; $('cap').firstElementChild.innerHTML = rich(text); }
+  if (text !== shownCap) { shownCap = text; $('cap').firstElementChild.innerHTML = rich(text); fitCap(); }
   document.querySelectorAll('.tabs button').forEach((b, i) => i === k ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
   $('seek').value = t; $('seek').style.setProperty('--v', t / TOTAL * 100 + '%');
   $('seek').setAttribute('aria-valuetext', T[lang].step[k]);
 }
 function buttons() {
-  const u = T[lang]; $('playT').textContent = playing ? u.pause : u.play; $('playI').setAttribute('href', playing ? '#i-pause' : '#i-play');
+  const u = T[lang]; $('playT').textContent = playing ? u.pause : u.play; $('playI').setAttribute('href', playing ? '#i-pause' : '#i-play'); fitRow();
 }
 function tick(now) {
   if (!playing) return;
@@ -206,11 +232,11 @@ function layout() {
   const r = $('stage').getBoundingClientRect(); if (!r.width || !r.height) return;
   const wide = Math.min(r.width / 540, r.height / 270) >= Math.min(r.width / 340, r.height / 530);
   box = { wide, w: wide ? 540 : 340, h: wide ? 270 : 530 };
-  svg.setAttribute('viewBox', `0 0 ${box.w} ${box.h}`); draw();
+  svg.setAttribute('viewBox', `0 0 ${box.w} ${box.h}`); draw(); fitCap(); fitRow();
 }
 function setLang(l) {
-  if (!T[l]) l = l && l.startsWith('ko') ? 'ko' : 'en';
-  lang = l; const u = T[l]; document.documentElement.lang = l === 'en' ? 'en' : 'ko'; document.title = u.title;
+  if (!Object.hasOwn(T, l)) l = 'en';   // 없는 언어는 모든 교구·영상에서 영어로
+  lang = l; const u = T[l]; document.documentElement.lang = l === 'ko-easy' ? 'ko' : l; document.title = u.title;
   $('ask').innerHTML = rich(u.ask); $('againT').textContent = u.again; $('again').setAttribute('aria-label', u.again); $('again').title = u.again;
   $('poster').setAttribute('aria-label', u.play); $('seek').setAttribute('aria-label', u.seek); svg.setAttribute('aria-label', u.title);
   document.querySelectorAll('.tabs button').forEach((b, i) => b.textContent = u.step[i]);
@@ -222,6 +248,7 @@ addEventListener('message', e => {
   if (m.type === 'set-cvd') document.documentElement.classList.toggle('cvd-mode', !!m.enabled);
 });
 setLang('ko'); new ResizeObserver(layout).observe($('stage')); layout();
+document.fonts?.ready.then(() => { known.clear(); layout(); });
 if (parent !== window) parent.postMessage({ type: 'module-ready' }, '*');
 </script>
 </body>
