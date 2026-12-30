@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>1단원 실전 단원평가 · 분수의 나눗셈 (초등 수학 6-1)</title>
+  <title>1단원 실전 단원평가 - 분수의 나눗셈 (초등 수학 6-1)</title>
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&family=Gowun+Dodum&display=swap">
@@ -436,7 +436,7 @@
   <div class="toolbar">
     <div class="toolbar-left">
       <span class="tag">UNIT 01 TEST</span>
-      <span id="state" aria-live="polite">1회차 · 8문항 · 100점</span>
+      <span id="state" aria-live="polite">1회차 (8문항, 100점)</span>
     </div>
     <div class="toolbar-btns">
       <button type="button" class="btn" id="newTestBtn" disabled title="채점하기를 누르면 새 문제지로 바꿀 수 있어요"><svg class="ico"><use href="#ico-refresh"></use></svg> 새 문제지로 바꾸기</button>
@@ -456,7 +456,7 @@
 
     <header class="exam-header">
       <div>
-        <div class="exam-kicker">초등학교 6학년 1학기 수학 · 2022 개정 교육과정</div>
+        <div class="exam-kicker">초등학교 6학년 1학기 수학 (2022 개정 교육과정)</div>
         <h1 class="exam-title"><span class="u-badge">1단원</span> 분수의 나눗셈 실전 단원평가</h1>
       </div>
       <div class="student-meta">
@@ -495,7 +495,7 @@ let round=0,easy=false,graded=false,selected=null,observer,slotIndex=0;
 let prompts=[],solutions=[],answers={},chipValues=[],filled=[],nodes=[];
 const pairs=new Map(),left=id=>nodes.find(n=>n.dataset.side==='L'&&n.dataset.id===id),right=id=>nodes.find(n=>n.dataset.side==='R'&&n.dataset.id===id);
 const pressed=(button,on)=>button.setAttribute('aria-pressed',String(on));
-const state=()=> (round+1)+'회차 · 8문항 · 100점';
+const state=()=> (round+1)+'회차 (8문항, 100점)';
 function drawing(label,height,body){
  return '<div class="data-box diagram"><svg viewBox="0 0 400 '+height+'" role="img" aria-label="'+label+'" xmlns="http://www.w3.org/2000/svg">'+body+'</svg></div>';
 }
@@ -793,7 +793,7 @@ $('gradeBtn').onclick=()=>{
  graded=true;lockNewTest(false);$('scoreVal').textContent=total;$('scoreBox').classList.add('graded');
  $('stampScore').textContent=total+'점';$('stampText').textContent=total===100?'참 잘했어요!':total>=80?'잘했어요!':'다시 확인해요';
  $('stamp').classList.add('show');$('retryWrongBtn').hidden=total===100;$('gradeBtn').disabled=true;
- $('state').textContent=(round+1)+'회차 · '+total+'점 · '+all('.is-right').length+'문항 정답';
+ $('state').textContent=(round+1)+'회차 ' + total + '점 (' + all('.is-right').length + '문항 정답)';
  window.scrollTo(0,0);
 };
 $('retryWrongBtn').onclick=()=>{
@@ -809,7 +809,7 @@ $('retryWrongBtn').onclick=()=>{
    all('input,textarea',card).forEach((el,k)=>el.value=saved[j][k]);
    card.classList.add('hide-correct');all('input,textarea,button',card).forEach(x=>x.disabled=true);
  });
- $('state').textContent='오답만 다시 풀기 · 정답 점수 유지';
+ $('state').textContent='오답만 다시 풀기 (정답 점수 유지)';
  const first=document.querySelector('.q-block:not(.hide-correct)');first.scrollIntoView({block:'start'});
  first.querySelector('input,button,textarea').focus({preventScroll:true});
 };
