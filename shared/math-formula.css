@@ -1,12 +1,13 @@
 ﻿/* 오프라인 수식 조판: 분수의 두 자식은 순서대로 분자와 분모. */
 .m-expr { display:inline-flex; align-items:center; flex-wrap:wrap; gap:.28em; font-family:Outfit,sans-serif; line-height:1.35; vertical-align:middle; }
-.m-frac,.m-frac-input { display:inline-grid; grid-template-rows:auto auto; align-items:center; justify-items:stretch; vertical-align:middle; text-align:center; line-height:1.15; }
-.m-frac > span,.m-frac-input > input { min-width:1.25em; padding:.08em .2em; text-align:center; }
-.m-frac > span:first-child,.m-frac-input > input:first-child { border-bottom:1.5px solid currentColor; }
+.m-frac { display:inline-grid; grid-template-rows:auto auto; align-items:center; justify-items:stretch; vertical-align:middle; text-align:center; line-height:1.15; }
+.m-frac > span { min-width:1.25em; padding:.08em .2em; text-align:center; }
+.m-frac > span:first-child { border-bottom:1.5px solid currentColor; }
 .m-mixed { display:inline-flex; align-items:center; gap:.12em; vertical-align:middle; }
-.m-frac-input > input { box-sizing:border-box; width:2.5em; max-width:100%; margin:0; border:0; border-radius:0; background:transparent; color:inherit; font:inherit; }
-.m-frac-input > input:first-child { border-bottom:1.5px solid currentColor; }
-.m-frac-input > input:focus-visible { outline:2px solid #9f1239; outline-offset:1px; }
+.m-frac-input { display:inline-flex; flex-direction:column; align-items:center; gap:7px; vertical-align:middle; padding:2px 3px; border:0 !important; border-radius:0 !important; background:linear-gradient(transparent calc(50% - 1px), #1e293b calc(50% - 1px), #1e293b calc(50% + 1px), transparent calc(50% + 1px)) !important; line-height:1; }
+.m-frac-input > input { box-sizing:border-box; width:36px; height:24px; max-width:none; padding:0 2px; margin:0; border:1.5px solid #e11d48 !important; border-radius:6px !important; background:#fff !important; color:#1e293b; font:700 15px/1 Outfit,sans-serif; text-align:center; transition:border-color .15s, box-shadow .15s, background .15s; }
+.m-frac-input > input:first-child { border-bottom:1.5px solid #e11d48 !important; }
+.m-frac-input > input:focus, .m-frac-input > input:focus-visible { outline:none; border-color:#be123c !important; box-shadow:0 0 0 2.5px rgba(225,29,72,.2); }
 /* 나누는 수와 피제수는 각각 첫째, 둘째 자식으로 배치한다. */
 .m-longdiv { display:inline-flex; align-items:baseline; gap:.12em; vertical-align:middle; }
 .m-longdiv > :nth-child(2) { border-top:1.5px solid currentColor; border-left:1.5px solid currentColor; border-top-left-radius:.35em; padding:.08em .3em 0; }

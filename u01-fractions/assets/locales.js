@@ -136,7 +136,7 @@ window.TEXTBOOK_LOCALES = {
     "correct": "정답",
     "retry": "다시 풀기",
     "volumeName": "수학 6-1",
-    "volumeSubtitle": "초등학교 6학년 1학기",
+    "volumeSubtitle": "AI 인터랙티브 디지털 교과서",
     "storyTip": "전체 양을 나누는 수로 나누어요. ÷ 3은 × 1/3과 같아요.",
     "storyCheck": "전체 양과 나누는 수를 다시 확인해요.",
     "divisor": "나누는 수",
