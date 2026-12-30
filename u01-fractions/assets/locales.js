@@ -208,7 +208,14 @@ window.TEXTBOOK_LOCALES = {
     "conceptMixedWhy": "대분수의 자연수 부분도 분수로 바꾸면 같은 크기의 조각이 모두 몇 개인지 한눈에 알 수 있어요.",
     "conceptMixedArrow": "대분수를 가분수로 바꾼 뒤 곱셈으로 계산해요",
     "conceptNatural": "자연수",
-    "practiceLocked": "모든 문제를 맞히면 새 문제로 바꿀 수 있어요"
+    "practiceLocked": "모든 문제를 맞히면 새 문제로 바꿀 수 있어요",
+    "conceptRule1": "(자연수) ÷ (자연수)의 몫은 나누어지는 수를 분자, 나누는 수를 분모로 하는 분수로 나타낼 수 있어요.",
+    "conceptRule2": "분자가 자연수로 나누어떨어질 때, 분모는 그대로 두고 분자만 자연수로 나누어요.",
+    "conceptRule3": "(분수) ÷ (자연수)는 나누는 자연수를 분모로 하고 분자가 1인 단위분수의 곱셈으로 바꾸어 계산해요.",
+    "conceptRule4": "(대분수) ÷ (자연수)는 대분수를 가분수로 바꾼 뒤, 분수의 곱셈으로 고쳐 계산해요.",
+    "conceptFraction": "분수",
+    "conceptMixed": "대분수",
+    "conceptImproper": "가분수"
   },
   "ko-easy": {
     "subject": "수학",
@@ -419,7 +426,14 @@ window.TEXTBOOK_LOCALES = {
     "conceptMixedArrow": "대분수 → 가분수 → 나누기",
     "conceptNatural": "자연수",
     "practiceLocked": "모든 문제에 답을 쓰고 정답 확인을 눌러요. 그다음에 문제를 바꿀 수 있어요.",
-    "tip5": "분자가 나누어떨어지면 분모는 그대로 두고 분자만 나누어요."
+    "tip5": "분자가 나누어떨어지면 분모는 그대로 두고 분자만 나누어요.",
+    "conceptRule1": "(자연수) ÷ (자연수)의 몫은 앞의 수를 분자, 뒤의 수를 분모로 하는 분수로 써요.",
+    "conceptRule2": "분자가 자연수로 나누어떨어지면 분모는 그대로 두고 분자만 나누어요.",
+    "conceptRule3": "(분수) ÷ (자연수)는 ÷ 자연수를 × 1/자연수로 바꾸어 계산해요.",
+    "conceptRule4": "(대분수) ÷ (자연수)는 대분수를 가분수로 바꾼 뒤 곱셈으로 계산해요.",
+    "conceptFraction": "분수",
+    "conceptMixed": "대분수",
+    "conceptImproper": "가분수"
   },
   "en": {
     "subject": "Mathematics",
@@ -630,7 +644,14 @@ window.TEXTBOOK_LOCALES = {
     "conceptMixedArrow": "mixed number → improper fraction → divide",
     "conceptNatural": "whole number",
     "practiceLocked": "Answer every question and check each answer to get new problems.",
-    "tip5": "When the numerator is divisible by the natural number, keep the denominator and divide only the numerator."
+    "tip5": "When the numerator is divisible by the natural number, keep the denominator and divide only the numerator.",
+    "conceptRule1": "The quotient of (natural number) ÷ (natural number) can be written as a fraction with the dividend as numerator and divisor as denominator.",
+    "conceptRule2": "When the numerator is divisible by the natural number, keep the denominator and divide only the numerator.",
+    "conceptRule3": "To divide a fraction by a natural number, multiply by the unit fraction with 1 over that natural number.",
+    "conceptRule4": "To divide a mixed number by a natural number, change it to an improper fraction first, then multiply.",
+    "conceptFraction": "fraction",
+    "conceptMixed": "mixed number",
+    "conceptImproper": "improper fraction"
   },
   "zh": {
     "subject": "数学",
@@ -841,7 +862,14 @@ window.TEXTBOOK_LOCALES = {
     "conceptMixedArrow": "带分数 → 假分数 → 除法",
     "conceptNatural": "自然数",
     "practiceLocked": "完成所有题目并逐一确认答案后，即可更换题目。",
-    "tip5": "当分子能被自然数整除时，分母不变，只把分子除以这个自然数。"
+    "tip5": "当分子能被自然数整除时，分母不变，只把分子除以这个自然数。",
+    "conceptRule1": "自然数除以自然数的商，可以用被除数作分子、除数作分母的分数来表示。",
+    "conceptRule2": "当分子能被自然数整除时，分母不变，只把分子除以自然数。",
+    "conceptRule3": "分数除以自然数，可以改成乘以这个自然数分之一来计算。",
+    "conceptRule4": "带分数除以自然数，先化成假分数，再改成乘法计算。",
+    "conceptFraction": "分数",
+    "conceptMixed": "带分数",
+    "conceptImproper": "假分数"
   },
   "vi": {
     "subject": "Toán học",
@@ -1052,7 +1080,14 @@ window.TEXTBOOK_LOCALES = {
     "conceptMixedArrow": "hỗn số → phân số → chia",
     "conceptNatural": "số tự nhiên",
     "practiceLocked": "Trả lời và kiểm tra từng câu để đổi bài.",
-    "tip5": "Khi tử số chia hết cho số tự nhiên, giữ nguyên mẫu số và chỉ chia tử số."
+    "tip5": "Khi tử số chia hết cho số tự nhiên, giữ nguyên mẫu số và chỉ chia tử số.",
+    "conceptRule1": "Thương của phép chia hai số tự nhiên được viết thành phân số có số bị chia là tử số và số chia là mẫu số.",
+    "conceptRule2": "Khi tử số chia hết cho số tự nhiên, giữ nguyên mẫu số và chỉ chia tử số.",
+    "conceptRule3": "Chia phân số cho số tự nhiên bằng cách nhân với phân số có tử là 1 và mẫu là số tự nhiên đó.",
+    "conceptRule4": "Chia hỗn số cho số tự nhiên bằng cách đổi thành phân số rồi chuyển thành phép nhân.",
+    "conceptFraction": "phân số",
+    "conceptMixed": "hỗn số",
+    "conceptImproper": "phân số lớn hơn 1"
   },
   "ja": {
     "subject": "算数",
@@ -1263,7 +1298,14 @@ window.TEXTBOOK_LOCALES = {
     "conceptMixedArrow": "帯分数 → 仮分数 → わり算",
     "conceptNatural": "自然数",
     "practiceLocked": "すべての問題に答えて、一問ずつ答えを確認すると問題を変更できます。",
-    "tip5": "分子が自然数で割り切れるときは、分母はそのままで分子だけを割ります。"
+    "tip5": "分子が自然数で割り切れるときは、分母はそのままで分子だけを割ります。",
+    "conceptRule1": "（自然数）÷（自然数）の商は、わられる数を分子、わる数を分母とする分数で表せます。",
+    "conceptRule2": "分子が自然数で割り切れるときは、分母はそのままで分子だけを自然数で割ります。",
+    "conceptRule3": "（分数）÷（自然数）は、わる自然数を分母にした単位分数のかけ算に直して計算します。",
+    "conceptRule4": "（帯分数）÷（自然数）は、帯分数を仮分数に直してからかけ算で計算します。",
+    "conceptFraction": "分数",
+    "conceptMixed": "帯分数",
+    "conceptImproper": "仮分数"
   },
   "ru": {
     "subject": "Математика",
@@ -1474,7 +1516,14 @@ window.TEXTBOOK_LOCALES = {
     "conceptMixedArrow": "смешанное число → неправильная дробь → деление",
     "conceptNatural": "натуральное число",
     "practiceLocked": "Решите все задания и проверьте каждый ответ, чтобы сменить задания.",
-    "tip5": "Если числитель делится на натуральное число, знаменатель остаётся прежним, а делится только числитель."
+    "tip5": "Если числитель делится на натуральное число, знаменатель остаётся прежним, а делится только числитель.",
+    "conceptRule1": "Частное натуральных чисел можно записать дробью: делимое — числитель, делитель — знаменатель.",
+    "conceptRule2": "Если числитель делится на натуральное число, знаменатель оставляют прежним, а делят только числитель.",
+    "conceptRule3": "Деление дроби на натуральное число заменяют умножением на дробь с числителем 1 и этим числом в знаменателе.",
+    "conceptRule4": "Смешанное число сначала переводят в неправильную дробь, а затем заменяют деление умножением.",
+    "conceptFraction": "дробь",
+    "conceptMixed": "смешанное",
+    "conceptImproper": "неправильная"
   },
   "th": {
     "subject": "คณิตศาสตร์",
@@ -1685,7 +1734,14 @@ window.TEXTBOOK_LOCALES = {
     "conceptMixedArrow": "จำนวนคละ → เศษเกิน → หาร",
     "conceptNatural": "จำนวนนับ",
     "practiceLocked": "ทำให้ครบทุกข้อและกดตรวจคำตอบแต่ละข้อเพื่อเปลี่ยนโจทย์",
-    "tip5": "เมื่อตัวเศษหารด้วยจำนวนนับลงตัว ให้คงตัวส่วนไว้แล้วหารเฉพาะตัวเศษ"
+    "tip5": "เมื่อตัวเศษหารด้วยจำนวนนับลงตัว ให้คงตัวส่วนไว้แล้วหารเฉพาะตัวเศษ",
+    "conceptRule1": "ผลหารของจำนวนนับกับจำนวนนับ เขียนเป็นเศษส่วนโดยให้ตัวตั้งเป็นเศษและตัวหารเป็นส่วน",
+    "conceptRule2": "เมื่อตัวเศษหารด้วยจำนวนนับลงตัว ให้คงตัวส่วนไว้แล้วหารเฉพาะตัวเศษ",
+    "conceptRule3": "การหารเศษส่วนด้วยจำนวนนับ ทำได้โดยคูณด้วยเศษส่วนที่มีเศษเป็น 1 และส่วนเป็นจำนวนนับนั้น",
+    "conceptRule4": "การหารจำนวนคละด้วยจำนวนนับ ให้เปลี่ยนเป็นเศษเกินก่อนแล้วจึงเปลี่ยนเป็นการคูณ",
+    "conceptFraction": "เศษส่วน",
+    "conceptMixed": "จำนวนคละ",
+    "conceptImproper": "เศษเกิน"
   },
   "tl": {
     "subject": "Matematika",
@@ -1896,7 +1952,14 @@ window.TEXTBOOK_LOCALES = {
     "conceptMixedArrow": "mixed number → improper fraction → hatiin",
     "conceptNatural": "bilang",
     "practiceLocked": "Sagutan at suriin ang bawat sagot para makapagpalit ng mga tanong.",
-    "tip5": "Kapag nahahati nang eksakto ang numerator sa natural number, panatilihin ang denominator at hatiin lang ang numerator."
+    "tip5": "Kapag nahahati nang eksakto ang numerator sa natural number, panatilihin ang denominator at hatiin lang ang numerator.",
+    "conceptRule1": "Ang quotient ng dalawang natural number ay maisusulat na fraction kung saan dividend ang numerator at divisor ang denominator.",
+    "conceptRule2": "Kapag nahahati ang numerator sa natural number, panatilihin ang denominator at hatiin lang ang numerator.",
+    "conceptRule3": "Ang paghahati ng fraction sa natural number ay katumbas ng pag-multiply sa unit fraction na 1 over natural number.",
+    "conceptRule4": "Palitan muna ang mixed number ng improper fraction, pagkatapos ay gawing multiplication.",
+    "conceptFraction": "fraction",
+    "conceptMixed": "mixed number",
+    "conceptImproper": "improper fraction"
   },
   "km": {
     "subject": "គណិតវិទ្យា",
@@ -2107,7 +2170,14 @@ window.TEXTBOOK_LOCALES = {
     "conceptMixedArrow": "ចំនួនចម្រុះ → ប្រភាគលើស → ចែក",
     "conceptNatural": "ចំនួនធម្មជាតិ",
     "practiceLocked": "ឆ្លើយគ្រប់សំណួរ រួចចុចពិនិត្យចម្លើយនីមួយៗ ដើម្បីប្ដូរលំហាត់។",
-    "tip5": "ពេលភាគយកចែកដាច់នឹងចំនួនគត់ធម្មជាតិ រក្សាភាគបែងដដែល ហើយចែកតែភាគយក។"
+    "tip5": "ពេលភាគយកចែកដាច់នឹងចំនួនគត់ធម្មជាតិ រក្សាភាគបែងដដែល ហើយចែកតែភាគយក។",
+    "conceptRule1": "ផលចែកនៃចំនួនគត់ពីរអាចសរសេរជាប្រភាគ ដែលតួត្រូវចែកជាភាគយក និងតួចែកជាភាគបែង។",
+    "conceptRule2": "ពេលភាគយកចែកដាច់នឹងចំនួនគត់ រក្សាភាគបែងដដែល ហើយចែកតែភាគយក។",
+    "conceptRule3": "ការចែកប្រភាគនឹងចំនួនគត់ ត្រូវប្តូរជាគុណនឹងប្រភាគដែលមានភាគយក 1 និងភាគបែងជាចំនួនគត់នោះ។",
+    "conceptRule4": "ប្តូរចំនួនចម្រុះទៅជាប្រភាគមិនសុទ្ធសិន រួចប្តូរជាផលគុណដើម្បីគណនា។",
+    "conceptFraction": "ប្រភាគ",
+    "conceptMixed": "ចំនួនចម្រុះ",
+    "conceptImproper": "ប្រភាគមិនសុទ្ធ"
   },
   "mn": {
     "subject": "Математик",
@@ -2318,7 +2388,14 @@ window.TEXTBOOK_LOCALES = {
     "conceptMixedArrow": "холимог бутархай → засагдах бутархай → хуваах",
     "conceptNatural": "натурал тоо",
     "practiceLocked": "Бүх бодлогыг бодож, хариу бүрийг шалгасны дараа бодлогоо сольж болно.",
-    "tip5": "Хүртвэр нь натурал тоонд бүхэл хуваагдвал хуваарийг хэвээр үлдээж, зөвхөн хүртвэрийг хуваана."
+    "tip5": "Хүртвэр нь натурал тоонд бүхэл хуваагдвал хуваарийг хэвээр үлдээж, зөвхөн хүртвэрийг хуваана.",
+    "conceptRule1": "Натурал тооны ноогдворыг хуваагдагч нь хүртвэр, хуваагч нь хуваарь болох бутархайгаар бичнэ.",
+    "conceptRule2": "Хүртвэр нь натурал тоонд бүхэл хуваагдвал хуваарийг хэвээр үлдээж, зөвхөн хүртвэрийг хуваана.",
+    "conceptRule3": "Бутархайг натурал тоонд хуваахдаа 1-ийг тэр тоонд хуваасан бутархайгаар үржүүлнэ.",
+    "conceptRule4": "Холимог тоог эхлээд засагдах бутархай болгоод, дараа нь үржвэрээр бодно.",
+    "conceptFraction": "бутархай",
+    "conceptMixed": "холимог",
+    "conceptImproper": "засагдах"
   },
   "uz": {
     "subject": "Matematika",
@@ -2529,6 +2606,13 @@ window.TEXTBOOK_LOCALES = {
     "conceptMixedArrow": "aralash son → noto‘g‘ri kasr → bo‘lish",
     "conceptNatural": "natural son",
     "practiceLocked": "Yangi mashqlar olish uchun barcha savollarga javob bering va har bir javobni tekshiring.",
-    "tip5": "Surat natural songa qoldiqsiz bo'linsa, maxraj o'zgarmaydi va faqat surat bo'linadi."
+    "tip5": "Surat natural songa qoldiqsiz bo'linsa, maxraj o'zgarmaydi va faqat surat bo'linadi.",
+    "conceptRule1": "Natural sonlar bo'linmasini bo'linuvchi suratda, bo'luvchi maxrajda bo'lgan kasr sifatida yozish mumkin.",
+    "conceptRule2": "Surat natural songa qoldiqsiz bo'linsa, maxraj o'zgarmaydi va faqat surat bo'linadi.",
+    "conceptRule3": "Kasrni natural songa bo'lish — uni 1 taqsim shu natural son kasriga ko'paytirish demakdir.",
+    "conceptRule4": "Aralash sonni avval noto'g'ri kasrga aylantirib, so'ng ko'paytirish orqali hisoblang.",
+    "conceptFraction": "kasr",
+    "conceptMixed": "aralash son",
+    "conceptImproper": "noto'g'ri kasr"
   }
 };
