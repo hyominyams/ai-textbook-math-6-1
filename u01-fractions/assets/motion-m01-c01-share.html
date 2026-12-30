@@ -44,10 +44,10 @@ svg text { font-family: var(--font); }
 .eq { font-family: var(--n); color: var(--rose-deep); white-space: nowrap; }
 /* 재생 전: 첫 장면 그림 옆(세로 화면은 아래)에 학습 목표 카드 */
 .poster { position: absolute; inset: 0; width: 100%; border: 0; padding: .8rem; display: flex; align-items: center; justify-content: flex-end; background: none; color: var(--rose-deep); }
-.card { width: 47%; padding: 1rem .9rem 1.05rem; display: flex; flex-direction: column; align-items: center; gap: .8rem; background: rgba(255, 255, 255, .84); backdrop-filter: blur(3px); border: 1px solid #fff; border-radius: 1.1rem; box-shadow: 0 .5rem 1.6rem rgba(120, 60, 40, .18); }
+.card { width: 47%; padding: 1rem .9rem 1.05rem; display: flex; flex-direction: column; align-items: center; gap: .8rem; background: rgba(255, 255, 255, .95); backdrop-filter: blur(4px); border: 1.5px solid #f3cfd8; border-radius: 1.1rem; box-shadow: 0 .5rem 1.6rem rgba(120, 60, 40, .18); }
 .stage.tall .poster { align-items: flex-end; justify-content: center; } .stage.tall .card { width: 100%; }
 .poster[hidden] { display: none; }
-.poster strong { font: 800 calc(1.32rem * var(--k, 1))/1.55 var(--disp); text-wrap: balance; }
+.poster strong { font: 800 calc(1.24rem * var(--k, 1))/1.7 var(--font); color: #1e293b; letter-spacing: -0.02em; text-wrap: balance; } .poster strong .fr, .poster strong .eq { color: #e11d48; margin: 0 .22em; }
 .poster .go { padding: .62rem 1.15rem; border-radius: 2rem; background: var(--rose); color: #fff; font: 800 calc(1.08rem * var(--k, 1))/1.25 var(--font); display: inline-flex; align-items: center; gap: .45rem; box-shadow: 0 .3rem .9rem rgba(159, 18, 57, .32); }
 .poster:hover .go { background: #be123c; }
 /* 단계 끝: 자막 자리가 핵심 결론 배너로 바뀐다 */
