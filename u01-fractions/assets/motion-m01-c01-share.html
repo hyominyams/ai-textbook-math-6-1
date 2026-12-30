@@ -9,9 +9,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Noto+Sans+Thai:wght@500;700;800&family=Noto+Sans+Khmer:wght@500;700;800&display=swap">
 <style>
 :root { --rose: #E11D48; --rose-deep: #9F1239; --rose-pastel: #FFE4E6; --rose-soft: #FFF1F2; --navy: #2B4C7E; --ink: #2a2230; --line: #f6cfd6;
-  --num: #E11D48; --den: #2B4C7E; --hit: #E11D48; --half: #FBB6C3; --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; --disp: "NanumSquareRound", var(--font); --n: "Outfit", "NanumSquareRound", "Segoe UI", sans-serif; }
+  --num: #E11D48; --den: #2B4C7E; --hit: #E11D48; --half: #FBB6C3; --deep: #a3142f; --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; --disp: "NanumSquareRound", var(--font); --n: "Outfit", "NanumSquareRound", "Segoe UI", sans-serif; }
 /* 색약 모드: Okabe-Ito */
-.cvd-mode { --num: #C44B00; --den: #0072B2; --hit: #D55E00; --half: #F6CFA8; }
+.cvd-mode { --num: #C44B00; --den: #0072B2; --hit: #D55E00; --half: #F6CFA8; --deep: #8a3c00; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { font-size: clamp(10px, min(2.96vw, 4.21vh), 27px); }
 html, body { width: 100%; height: 100%; overflow: hidden; }
@@ -19,15 +19,17 @@ body { font-family: var(--font); color: var(--ink); background: #FFFDF9; word-br
 button { font: inherit; cursor: pointer; }
 :focus-visible { outline: .18rem solid var(--navy); outline-offset: .1rem; }
 .i { width: 1.15em; height: 1.15em; flex: none; }
-.bar { flex: none; padding: .42rem .6rem .1rem; background: var(--rose-soft); border-bottom: 1px solid var(--line); }
+.bar { flex: none; padding: .42rem .6rem 0; background: var(--rose-soft); border-bottom: 1px solid var(--line); }
 .row { display: flex; gap: .35rem; align-items: center; }
 .row button { height: 1.95rem; padding: 0 .62rem; border-radius: .55rem; border: 1px solid #f3b8c3; background: #fff; color: var(--rose-deep); font-size: calc(.84rem * var(--k, 1)); font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; }
 .row button:hover { background: var(--rose-pastel); }
-.row #play { background: var(--rose); border-color: var(--rose); color: #fff; min-width: 9.2rem; }
+.row #play { background: var(--rose); border-color: var(--rose); color: #fff; min-width: 8.6rem; }
 .row #play:hover { background: #be123c; }
-.tabs { display: flex; gap: .3rem; margin-inline: auto; }
+.tabs { display: flex; gap: .35rem; padding: .3rem 0 .38rem; }
+.tabs button { flex: 1 1 0; min-width: 0; min-height: 2rem; padding: .18rem .3rem; border-radius: .55rem; border: 1px solid #f3b8c3; background: #fff; color: var(--rose-deep); font: 700 calc(.9rem * var(--k, 1))/1.2 var(--font); text-wrap: balance; }
+.tabs button:hover { background: var(--rose-pastel); }
 .tabs button[aria-current=step] { background: var(--rose-deep); border-color: var(--rose-deep); color: #fff; }
-.track { position: relative; height: 1.15rem; display: flex; align-items: center; }
+.track { flex: 1; min-width: 0; position: relative; height: 1.15rem; display: flex; align-items: center; }
 .track input { -webkit-appearance: none; appearance: none; width: 100%; height: .42rem; border-radius: 1rem; cursor: pointer; background: linear-gradient(90deg, var(--rose) var(--v, 0%), #f8d3da var(--v, 0%)); }
 .track input::-webkit-slider-thumb { -webkit-appearance: none; width: .95rem; height: .95rem; border-radius: 50%; background: #fff; border: .2rem solid var(--rose); }
 .track input::-moz-range-thumb { width: .6rem; height: .6rem; border-radius: 50%; background: #fff; border: .2rem solid var(--rose); }
@@ -38,21 +40,34 @@ svg text { font-family: var(--font); }
 .cap { flex: none; height: 3.7rem; padding: 0 .9rem; background: #fff; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: center; text-align: center; font-size: calc(1.04rem * var(--k, 1)); font-weight: 700; line-height: 1.6; text-wrap: balance; }
 .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font: 700 .86em/1.12 var(--n); margin: 0 .12em; color: var(--rose-deep); }
 .fr b { font-weight: 700; padding: 0 .2em; } .fr b + b { border-top: .11em solid; }
+.nb { white-space: nowrap; }
 .eq { font-family: var(--n); color: var(--rose-deep); white-space: nowrap; }
-.poster { position: absolute; inset: 0; width: 100%; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7rem; background: none; color: var(--rose-deep); }
-/* 재생 전에는 장면을 숨겨 질문과 겹치지 않게 한다 */
-.stage:has(> .poster:not([hidden])) > svg { visibility: hidden; }
+/* 재생 전: 첫 장면 그림 옆(세로 화면은 아래)에 학습 목표 카드 */
+.poster { position: absolute; inset: 0; width: 100%; border: 0; padding: .8rem; display: flex; align-items: center; justify-content: flex-end; background: none; color: var(--rose-deep); }
+.card { width: 47%; padding: 1rem .9rem 1.05rem; display: flex; flex-direction: column; align-items: center; gap: .8rem; background: rgba(255, 255, 255, .84); backdrop-filter: blur(3px); border: 1px solid #fff; border-radius: 1.1rem; box-shadow: 0 .5rem 1.6rem rgba(120, 60, 40, .18); }
+.stage.tall .poster { align-items: flex-end; justify-content: center; } .stage.tall .card { width: 100%; }
 .poster[hidden] { display: none; }
-.poster strong { font: 800 1.55rem/1.7 var(--disp); padding: 0 1rem; }
-.poster .go { width: 3.7rem; height: 3.7rem; border-radius: 50%; background: var(--rose); color: #fff; display: grid; place-items: center; box-shadow: 0 .4rem 1.2rem rgba(159, 18, 57, .3); }
-.poster .go svg { width: 1.7rem; height: 1.7rem; }
+.poster strong { font: 800 calc(1.32rem * var(--k, 1))/1.55 var(--disp); text-wrap: balance; }
+.poster .go { padding: .62rem 1.15rem; border-radius: 2rem; background: var(--rose); color: #fff; font: 800 calc(1.08rem * var(--k, 1))/1.25 var(--font); display: inline-flex; align-items: center; gap: .45rem; box-shadow: 0 .3rem .9rem rgba(159, 18, 57, .32); }
+.poster:hover .go { background: #be123c; }
+/* 단계 끝: 자막 자리가 핵심 결론 배너로 바뀐다 */
+.cap.key { background: var(--rose-deep); border-color: var(--rose-deep); color: #fff; }
+.cap.key p { display: flex; align-items: center; justify-content: center; gap: .1em .75em; animation: key .45s cubic-bezier(.2, 1.5, .4, 1); }
+.cap.key .fr, .cap.key .eq { color: inherit; }
+.core { flex: none; padding: .1em .7em; border-radius: 2em; background: #fff; color: var(--rose-deep); font-size: .88em; font-weight: 800; line-height: 1.6; white-space: nowrap; }
+.big { flex: none; font: 800 1.62em/1.2 var(--disp); } .big .fr { font-size: .84em; } .big.say { flex: 0 1 auto; font-size: 1.42em; }
+.big .eq { font-weight: 700; }
+@keyframes key { from { transform: scale(.7); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cap.key p { animation: none; } }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-@media (max-aspect-ratio: 11/10) { html { font-size: clamp(9.5px, min(3.3vw, 3.3vh), 26px); } .cap { height: 4.6rem; } }
-@media (max-width: 430px) { .row { gap: .25rem; } .row button { padding: 0 .5rem; } .row #play { min-width: 8.4rem; } #again span { display: none; } }
+@media (max-aspect-ratio: 11/10) { html { font-size: clamp(9.5px, min(3.3vw, 3.3vh), 26px); } .cap { height: 4.9rem; } .cap.key p { gap: 0 .6em; } }
+@media (max-width: 430px) { .row { gap: .25rem; } .row button { padding: 0 .5rem; } .row #play { min-width: 7.4rem; } #again span { display: none; } }
 /* 한국어 밖의 언어 */
 html:not(:lang(ko)) body { word-break: normal; }
 :lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", Pretendard, sans-serif; --disp: var(--font); }
 :lang(km) { --font: "Noto Sans Khmer", "Khmer UI", "Leelawadee UI", Pretendard, sans-serif; --disp: var(--font); }
+/* 부엌 식탁 */
+.stage { background: repeating-linear-gradient(0deg, transparent 0 3.900rem, rgba(190, 130, 70, .16) 3.900rem 4rem), linear-gradient(#fdf4e6, #f8e2c4); }
 </style>
 </head>
 <body>
@@ -64,108 +79,21 @@ html:not(:lang(ko)) body { word-break: normal; }
 <div class="bar">
   <div class="row">
     <button type="button" id="play"><svg class="i" aria-hidden="true"><use id="playI" href="#i-play"></use></svg><span id="playT"></span></button>
-    <div class="tabs"><button type="button"></button><button type="button"></button><button type="button"></button></div>
+    <div class="track"><input type="range" id="seek" min="0" step="any" value="0"><i></i><i></i></div>
     <button type="button" id="again"><svg class="i" aria-hidden="true"><use href="#i-again"></use></svg><span id="againT"></span></button>
   </div>
-  <div class="track"><input type="range" id="seek" min="0" step="any" value="0"><i></i><i></i></div>
+  <div class="tabs"><button type="button"></button><button type="button"></button><button type="button"></button></div>
 </div>
 <div class="stage" id="stage">
   <svg id="scene" role="img"></svg>
-  <button type="button" class="poster" id="poster"><strong id="ask"></strong><span class="go"><svg aria-hidden="true"><use href="#i-play"></use></svg></span></button>
+  <button type="button" class="poster" id="poster"><span class="card"><strong id="ask"></strong><span class="go"><svg class="i" aria-hidden="true"><use href="#i-play"></use></svg><span id="goT"></span></span></span></button>
 </div>
 <div class="cap" id="cap" aria-live="polite"><p></p></div>
 <script>
-const DUR = [9, 11, 11], CUE = [[0, 2.8, 5.6], [0, 3, 7.4], [0, 3.1, 7.2]];
-const UI = { play: '자동 설명 보기', pause: '일시정지', again: '다시 보기', seek: '재생 위치', step: ['1단계', '2단계', '3단계'] };
-const T = {
-  ko: { ...UI, title: '왜 2 ÷ 3 = 2/3일까?', ask: '왜 <2 ÷ 3>은 {2/3}일까요?', who: '친구', share: '친구 1의 몫', two: '이 2개', top: '분자', bottom: '분모', a: '나누어지는 수', b: '나누는 수', rule: '나눗셈의 몫을 분수로!',
-    cap: [['케이크 1개를 3명이 똑같이 나누려고 해요. 먼저 3등분해요.', '3조각을 한 명에게 한 조각씩 나누어 주어요.', '한 명이 받는 양은 케이크 1개의 {1/3}이에요. 그래서 <1 ÷ 3> = {1/3}이에요.'],
-      ['이번에는 케이크 2개를 3명이 똑같이 나누어요. 케이크를 각각 3등분해요.', '첫 번째 케이크에서 {1/3}, 두 번째 케이크에서 {1/3}씩 받아요.', '한 명이 받는 양은 {1/3}이 2개이므로 {2/3}예요.'],
-      ['<2 ÷ 3>에서 2는 나누어지는 수, 3은 나누는 수예요.', '나누어지는 수 2는 분자로, 나누는 수 3은 분모로 가요.', '(자연수) ÷ (자연수)의 몫은 분수로 나타낼 수 있어요.|나누어지는 수가 분자, 나누는 수가 분모예요.']] },
-  'ko-easy': { ...UI, play: '설명 보기', pause: '잠깐 멈춤', title: '2 ÷ 3은 왜 2/3일까?', ask: '<2 ÷ 3>은 왜 {2/3}일까요?', who: '친구', share: '친구 1이 받은 양', two: '이 2개', top: '분자', bottom: '분모', a: '나누어지는 수', b: '나누는 수', rule: '이렇게 바꿔요!',
-    cap: [['케이크가 1개 있어요. 똑같이 3조각으로 잘라요.', '친구 3명이 한 조각씩 받아요.', '한 명은 {1/3}을 받았어요. <1 ÷ 3> = {1/3}이에요.'],
-      ['케이크가 2개 있어요. 하나씩 똑같이 3조각으로 잘라요.', '한 명이 첫째 케이크에서 한 조각, 둘째 케이크에서 한 조각을 받아요.', '{1/3}이 2개예요. 그래서 {2/3}예요.'],
-      ['<2 ÷ 3>을 봐요. 앞의 수는 2, 뒤의 수는 3이에요.', '앞의 수 2는 위로 가요. 뒤의 수 3은 아래로 가요.', '앞의 수는 분자(위), 뒤의 수는 분모(아래)가 돼요.']] },
-  en: { play: 'Play all', pause: 'Pause', again: 'Replay', seek: 'Playback position', step: ['Step 1', 'Step 2', 'Step 3'], title: 'Why is 2 ÷ 3 = 2/3?', ask: 'Why does <2 ÷ 3> equal {2/3}?', who: 'Friend', share: 'Friend 1 gets', two: ' × 2 pieces', top: 'numerator', bottom: 'denominator', a: 'dividend', b: 'divisor', rule: 'A quotient as a fraction!',
-    cap: [['Three friends share 1 cake equally. First, cut it into 3 equal pieces.', 'Each friend gets one piece.', 'Each friend gets {1/3} of a cake, so <1 ÷ 3> = {1/3}.'],
-      ['Now three friends share 2 cakes. Cut each cake into 3 equal pieces.', 'Each friend gets {1/3} of the first cake and {1/3} of the second.', 'Two pieces of {1/3} make {2/3}.'],
-      ['In <2 ÷ 3>, 2 is the dividend and 3 is the divisor.', 'The dividend 2 moves to the top. The divisor 3 moves to the bottom.', 'The dividend becomes the numerator, and the divisor becomes the denominator.']] },
-  zh: {play: "自动讲解",pause: "暂停",again: "重看",seek: "播放位置",step: ["第 1 步","第 2 步","第 3 步"],title: "为什么 2 ÷ 3 = 2/3？",ask: "为什么 <2 ÷ 3> 等于 {2/3}？",who: "朋友",share: "朋友 1 得到",two: "有 2 个",top: "分子",bottom: "分母",a: "被除数",b: "除数",rule: "把商写成分数！",cap: [["3 个人平均分 1 个蛋糕。先切成 3 等份。","把 3 块蛋糕分给每人一块。","每人得到 1 个蛋糕的 {1/3}，所以 <1 ÷ 3> = {1/3}。"],["现在 3 个人平均分 2 个蛋糕。每个蛋糕都切成 3 等份。","每人从第一个蛋糕得到 {1/3}，从第二个蛋糕也得到 {1/3}。","2 个 {1/3} 就是 {2/3}。"],["在 <2 ÷ 3> 中，2 是被除数，3 是除数。","被除数 2 变成分子，除数 3 变成分母。","自然数除以自然数，商可以写成分数。|被除数作分子，除数作分母。"]]},
-  vi: {play: "Xem giải thích",pause: "Tạm dừng",again: "Xem lại",seek: "Vị trí phát",step: ["Bước 1","Bước 2","Bước 3"],title: "Vì sao 2 ÷ 3 = 2/3?",ask: "Vì sao <2 ÷ 3> bằng {2/3}?",who: "Bạn",share: "Bạn 1 được",two: "× 2 phần",top: "tử số",bottom: "mẫu số",a: "số bị chia",b: "số chia",rule: "Viết thương thành phân số!",cap: [["Ba bạn chia đều 1 cái bánh. Trước hết, cắt thành 3 phần bằng nhau.","Mỗi bạn nhận một miếng.","Mỗi bạn được {1/3} cái bánh, nên <1 ÷ 3> = {1/3}."],["Bây giờ ba bạn chia đều 2 cái bánh. Cắt mỗi bánh thành 3 phần bằng nhau.","Mỗi bạn được {1/3} bánh thứ nhất và {1/3} bánh thứ hai.","Hai phần {1/3} là {2/3}."],["Trong <2 ÷ 3>, 2 là số bị chia, 3 là số chia.","Số bị chia 2 lên làm tử số. Số chia 3 xuống làm mẫu số.","Thương của hai số tự nhiên viết được thành phân số.|Số bị chia là tử số, số chia là mẫu số."]]},
-  ja: {play: "説明を見る",pause: "一時停止",again: "もう一度",seek: "再生位置",step: ["ステップ1","ステップ2","ステップ3"],title: "なぜ 2 ÷ 3 = 2/3？",ask: "なぜ <2 ÷ 3> は {2/3} なの？",who: "友だち",share: "友だち1の分",two: "が 2 個",top: "分子",bottom: "分母",a: "わられる数",b: "わる数",rule: "商を分数で表そう！",cap: [["ケーキ1個を3人で等しく分けます。まず3等分します。","3切れを1人に1切れずつ配ります。","1人分はケーキ1個の {1/3} です。だから <1 ÷ 3> = {1/3} です。"],["今度はケーキ2個を3人で等しく分けます。それぞれ3等分します。","1個目から {1/3}、2個目からも {1/3} ずつもらいます。","1人分は {1/3} が2個で {2/3} です。"],["<2 ÷ 3> の 2 はわられる数、3 はわる数です。","わられる数 2 は分子へ、わる数 3 は分母へ動きます。","自然数どうしのわり算の商は分数で表せます。|わられる数が分子、わる数が分母です。"]]},
-  ru: {play: "Смотреть",pause: "Пауза",again: "Ещё раз",seek: "Место в ролике",step: ["Шаг 1","Шаг 2","Шаг 3"],title: "Почему 2 ÷ 3 = 2/3?",ask: "Почему <2 ÷ 3> — это {2/3}?",who: "Друг",share: "Доля друга 1",two: "× 2 куска",top: "числитель",bottom: "знаменатель",a: "делимое",b: "делитель",rule: "Частное в виде дроби!",cap: [["Трое друзей делят 1 торт поровну. Сначала разрежем его на 3 равные части.","Каждый получает по одному куску.","Каждому досталась {1/3} торта, значит <1 ÷ 3> = {1/3}."],["Теперь трое делят 2 торта. Каждый торт режем на 3 равные части.","Каждый получает {1/3} первого торта и {1/3} второго.","Два куска по {1/3} — это {2/3}."],["В записи <2 ÷ 3> число 2 — делимое, а 3 — делитель.","Делимое 2 идёт в числитель, делитель 3 — в знаменатель.","Частное натуральных чисел можно записать дробью.|Делимое — числитель, делитель — знаменатель."]]},
-  th: {play: "ดูคำอธิบาย",pause: "หยุดชั่วคราว",again: "ดูอีกครั้ง",seek: "ตำแหน่งการเล่น",step: ["ขั้นที่ 1","ขั้นที่ 2","ขั้นที่ 3"],title: "ทำไม 2 ÷ 3 = 2/3?",ask: "ทำไม <2 ÷ 3> จึงเท่ากับ {2/3}?",who: "เพื่อน",share: "เพื่อน 1 ได้",two: "จำนวน 2 ชิ้น",top: "เศษ",bottom: "ส่วน",a: "ตัวตั้ง",b: "ตัวหาร",rule: "เขียนผลหารเป็นเศษส่วน!",cap: [["เพื่อน 3 คนแบ่งเค้ก 1 ก้อนเท่า ๆ กัน เริ่มจากตัดเป็น 3 ส่วนเท่ากัน","แจกให้คนละ 1 ชิ้น","แต่ละคนได้ {1/3} ของเค้ก ดังนั้น <1 ÷ 3> = {1/3}"],["คราวนี้ 3 คนแบ่งเค้ก 2 ก้อนเท่า ๆ กัน ตัดแต่ละก้อนเป็น 3 ส่วนเท่ากัน","แต่ละคนได้ {1/3} จากก้อนแรก และ {1/3} จากก้อนที่สอง","{1/3} จำนวน 2 ชิ้น รวมเป็น {2/3}"],["ใน <2 ÷ 3> เลข 2 คือตัวตั้ง เลข 3 คือตัวหาร","ตัวตั้ง 2 ขึ้นไปเป็นเศษ ตัวหาร 3 ลงไปเป็นส่วน","ผลหารของจำนวนนับเขียนเป็นเศษส่วนได้|ตัวตั้งเป็นเศษ ตัวหารเป็นส่วน"]]},
-  tl: {play: "Panoorin",pause: "I-pause",again: "Ulitin",seek: "Posisyon ng video",step: ["Hakbang 1","Hakbang 2","Hakbang 3"],title: "Bakit 2 ÷ 3 = 2/3?",ask: "Bakit ang <2 ÷ 3> ay {2/3}?",who: "Kaibigan",share: "Sa kaibigan 1",two: "× 2 piraso",top: "numerator",bottom: "denominator",a: "dividend",b: "divisor",rule: "Quotient bilang fraction!",cap: [["Pantay na maghahati ang 3 magkakaibigan sa 1 cake. Hatiin muna ito sa 3.","Tig-isang piraso ang bawat isa.","{1/3} ng cake ang sa bawat isa, kaya <1 ÷ 3> = {1/3}."],["Ngayon, 2 cake ang paghahatian ng 3. Hatiin ang bawat cake sa 3 pantay na bahagi.","Bawat isa ay may {1/3} ng unang cake at {1/3} ng ikalawa.","Ang dalawang {1/3} ay {2/3}."],["Sa <2 ÷ 3>, 2 ang dividend at 3 ang divisor.","Aakyat ang dividend na 2. Bababa ang divisor na 3.","Maisusulat ang quotient bilang fraction.|Dividend ang numerator, divisor ang denominator."]]},
-  km: {play: "មើលការពន្យល់",pause: "ផ្អាក",again: "មើលម្តងទៀត",seek: "ទីតាំងចាក់",step: ["ជំហាន 1","ជំហាន 2","ជំហាន 3"],title: "ហេតុអ្វី 2 ÷ 3 = 2/3?",ask: "ហេតុអ្វី <2 ÷ 3> ស្មើ {2/3}?",who: "មិត្ត",share: "មិត្ត 1 បាន",two: "ចំនួន 2 ដុំ",top: "ភាគយក",bottom: "ភាគបែង",a: "តួត្រូវចែក",b: "តួចែក",rule: "សរសេរផលចែកជាប្រភាគ!",cap: [["មិត្ត 3 នាក់ចែកនំខេក 1 ស្មើគ្នា។ ដំបូងកាត់ជា 3 ចំណែកស្មើគ្នា។","ម្នាក់ៗទទួលបានមួយដុំ។","ម្នាក់ៗបាន {1/3} នៃនំ ដូច្នេះ <1 ÷ 3> = {1/3}។"],["ឥឡូវ 3 នាក់ចែកនំខេក 2។ កាត់នំនីមួយៗជា 3 ចំណែកស្មើគ្នា។","ម្នាក់ៗបាន {1/3} ពីនំទីមួយ និង {1/3} ពីនំទីពីរ។","{1/3} ចំនួន 2 ដុំ ស្មើ {2/3}។"],["ក្នុង <2 ÷ 3> លេខ 2 ជាតួត្រូវចែក លេខ 3 ជាតួចែក។","តួត្រូវចែក 2 ទៅជាភាគយក តួចែក 3 ទៅជាភាគបែង។","ផលចែកអាចសរសេរជាប្រភាគបាន។|តួត្រូវចែកជាភាគយក តួចែកជាភាគបែង។"]]},
-  mn: {play: "Тайлбар үзэх",pause: "Түр зогсоох",again: "Дахин үзэх",seek: "Тоглуулах байрлал",step: ["1-р алхам","2-р алхам","3-р алхам"],title: "Яагаад 2 ÷ 3 = 2/3 вэ?",ask: "Яагаад <2 ÷ 3> нь {2/3} вэ?",who: "Найз",share: "1-р найзын хувь",two: "× 2 зүсэм",top: "хүртвэр",bottom: "хуваарь",a: "хуваагдагч",b: "хуваагч",rule: "Ноогдворыг бутархайгаар!",cap: [["3 найз 1 бялууг тэнцүү хуваана. Эхлээд 3 тэнцүү хэсэг болгоно.","Хүн бүр нэг зүсэм авна.","Нэг хүнд бялууны {1/3} ногдоно. Тиймээс <1 ÷ 3> = {1/3}."],["Одоо 3 найз 2 бялуу хуваана. Бялуу бүрийг 3 тэнцүү хэсэг болгоно.","Хүн бүр эхний бялуунаас {1/3}, хоёр дахиас {1/3} авна.","Хоёр ширхэг {1/3} нь {2/3} болно."],["<2 ÷ 3>-д 2 нь хуваагдагч, 3 нь хуваагч.","Хуваагдагч 2 нь хүртвэр, хуваагч 3 нь хуваарь болно.","Натурал тоонуудын ноогдворыг бутархайгаар бичиж болно.|Хуваагдагч нь хүртвэр, хуваагч нь хуваарь."]]},
-  uz: {play: "Izohni ko'rish",pause: "To'xtatish",again: "Qayta ko'rish",seek: "Ijro joyi",step: ["1-qadam","2-qadam","3-qadam"],title: "Nega 2 ÷ 3 = 2/3?",ask: "Nega <2 ÷ 3> bu {2/3}?",who: "Do'st",share: "1-do'st ulushi",two: "× 2 bo'lak",top: "surat",bottom: "maxraj",a: "bo'linuvchi",b: "bo'luvchi",rule: "Bo'linmani kasr qilamiz!",cap: [["3 do'st 1 ta tortni teng bo'ladi. Avval uni 3 ta teng bo'lakka kesamiz.","Har kim bittadan bo'lak oladi.","Har kimga tortning {1/3} qismi tegdi. Demak, <1 ÷ 3> = {1/3}."],["Endi 3 do'st 2 ta tortni bo'ladi. Har bir tortni 3 ta teng bo'lakka kesamiz.","Har kim birinchi tortdan {1/3}, ikkinchisidan ham {1/3} oladi.","Ikkita {1/3} — bu {2/3}."],["<2 ÷ 3> da 2 — bo'linuvchi, 3 — bo'luvchi.","Bo'linuvchi 2 suratga, bo'luvchi 3 maxrajga o'tadi.","Natural sonlar bo'linmasini kasr bilan yozish mumkin.|Bo'linuvchi — surat, bo'luvchi — maxraj."]]}
-};
-const DEFS = `<defs><radialGradient id="cream" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="44"><stop stop-color="#fffdf8"/><stop offset=".78" stop-color="#fff1e2"/><stop offset=".8" stop-color="#ffd9df"/><stop offset=".9" stop-color="#ffc4ce"/><stop offset=".91" stop-color="#e8ae68"/><stop offset="1" stop-color="#c98842"/></radialGradient>
-<radialGradient id="berry" cx=".35" cy=".3" r=".8"><stop stop-color="#ff8a98"/><stop offset=".5" stop-color="#ea3b55"/><stop offset="1" stop-color="#b3142f"/></radialGradient>
-<radialGradient id="dish"><stop offset=".72" stop-color="#ffffff"/><stop offset=".76" stop-color="#e3e8f1"/><stop offset=".82" stop-color="#fbfcff"/><stop offset="1" stop-color="#dfe5ef"/></radialGradient>
-<linearGradient id="steel" x2="0" y2="1"><stop stop-color="#f7f9fc"/><stop offset="1" stop-color="#aeb9c9"/></linearGradient></defs>`;
-const R = 44, rad = d => d * Math.PI / 180, at = (r, d) => [r * Math.cos(rad(d)), r * Math.sin(rad(d))];
-/* 한 조각: 위쪽에서 시작하는 120° 부채꼴 */
-const slicePath = () => { const [a, b] = at(R, -90), [c, d] = at(R, 30); return `M0 0L${f(a)} ${f(b)}A${R} ${R} 0 0 1 ${f(c)} ${f(d)}Z`; };
-const berry = r => { const [x, y] = at(24, -30); return `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(-r)})"><ellipse cy="2.500" rx="8" ry="3" cx="1" fill="#e9bfa6" opacity=".6"/><path d="M0 8C-7 4-8-3-4-6-1-7.500 1-7.500 4-6 8-3 7 4 0 8Z" fill="url(#berry)"/><path d="M-5-6 0-3.500 5-6 1.500-8.500 0-10.500-1.500-8.500Z" fill="#4d9a58"/><g fill="#ffe9b0"><circle cx="-2.500" cy="-1" r=".7"/><circle cx="2.500" cy="-1" r=".7"/><circle cy="3" r=".7"/></g></g>`; };
-const slice = (x, y, r, edge = 1, o = 1, lift = 0) => g(x, y, `<path d="${slicePath()}" transform="translate(${f(1.5 + lift * 3)} ${f(2 + lift * 7)}) rotate(${f(r)})" fill="#8a5a3a" opacity=".16"/><g transform="rotate(${f(r)})"><path d="${slicePath()}" fill="url(#cream)"/><path d="${slicePath()}" fill="none" stroke="#b06a35" stroke-width="1.500" stroke-linejoin="round" opacity="${f(edge)}"/>${berry(r)}</g>`, o, 1 + lift * .08);
-const whole = (x, y, o) => g(x, y, `<ellipse cx="2" cy="5" rx="45" ry="44" fill="#8a5a3a" opacity=".16"/><circle r="${R}" fill="url(#cream)"/>${[0, 120, 240].map(r => `<g transform="rotate(${r})">${berry(r)}</g>`).join('')}`, o);
-const knife = (x, y, r, o) => g(x, y, '<path d="M0 0C9-9 24-9 40-7V2H8C4 2 1 1 0 0Z" fill="url(#steel)" stroke="#8b98ab" stroke-width=".8"/><rect x="40" y="-8" width="25" height="10.500" rx="4" fill="#8a4b2d"/><circle cx="47" cy="-2.800" r="1.200" fill="#f1d3b5"/><circle cx="58" cy="-2.800" r="1.200" fill="#f1d3b5"/>', o, 1, r);
-const plate = (x, y, hot, o = 1) => g(x, y, `<ellipse cy="5" rx="51" ry="50" fill="#6b5a4a" opacity=".13"/><circle r="50" fill="url(#dish)"/><circle r="50" fill="none" stroke="${hot > 0 ? 'var(--num)' : '#cfd7e4'}" stroke-width="${f(1 + hot * 2.6)}"/><circle r="${R}" fill="none" stroke="#c3ccdb" stroke-dasharray="3 4"/><path d="M0 0V-44M0 0L38.100 22M0 0L-38.100 22" stroke="#d5dce8" stroke-dasharray="3 4"/>`, o);
-const PX = [57, 165, 273], PY = 172, CY = 51;
-/* 케이크 하나를 자르고(cut) 세 접시로 나르기(go) */
-function cake(s, cx, cut, go, slot) {
-  let out = '', gone = s > cut + 2.1;
-  if (!gone) {
-    out += whole(cx, CY, 1);
-    [-90, 30, 150].forEach((d, i) => { const a = cut + i * .7, k = p(s, a, a + .55); if (k) { const [x1, y1] = at(R + 1, d), [x2, y2] = at((R + 1) * (1 - k), d); out += `<path d="M${f(cx + x1)} ${f(CY + y1)}L${f(cx + x2)} ${f(CY + y2)}" stroke="#a4552a" stroke-width="2" stroke-linecap="round"/>`; if (s < a + .68) out += knife(cx + x2, CY + y2, d, Math.min(1, p(s, a - .1, a + .08) * 4) * (1 - p(s, a + .55, a + .68))); } });
-  }
-  return { out, bits: !gone ? [] : [0, 1, 2].map(i => {
-    const k = p(s, go + i * .55, go + i * .55 + 1.05), open = p(s, cut + 2.1, cut + 2.5) * 5, [ox, oy] = at(open, i * 120 - 30), end = slot * 120;
-    return { k, svg: slice(mix(cx + ox, PX[i], k), mix(CY + oy, PY, k) - Math.sin(k * Math.PI) * 12, mix(i * 120, end, k), 1, 1, Math.sin(k * Math.PI)) };
-  }) };
-}
-const plates = (hot, o, share, k) => PX.map((x, i) => plate(x, PY, i ? 0 : hot, o) + g(x, 244, i || !k ? label(T[lang].who + ' ' + (i + 1), 14, '#5d5265', 'middle', 700, 102) : '', o)).join('') + (k ? g(PX[0], 246, share, 1, k) : '');
-const formula = b => b.wide ? [336, 8] : [70, 268];
-function table(b, inner) { return g(b.wide ? 2 : 5, b.wide ? 3 : 0, inner); }
-const SCENE = [
-  (s, b) => {
-    const c = cake(s, 165, .9, 3.5, 0), done = pop(s, 6), [fx, fy] = formula(b), o = p(s, 0, .4);
-    return table(b, plates(p(s, 5.7, 6.1), o, frac(1, 3, 15), done) + c.out + c.bits.map(x => x.svg).join('')) +
-      g(fx, fy, eq(1, s, .3, 6) + g(100, 172, `<g transform="translate(14 0)">${label(T[lang].share, 16, 'var(--rose-deep)', 'end', 700, 110)}</g>${g(34, 0, frac(1, 3, 19))}`, p(s, 6.4, 6.9)));
-  },
-  (s, b) => {
-    const A = cake(s, 98, .5, 3.3, 0), B = cake(s, 232, .5, 5.3, 1), [fx, fy] = formula(b), o = p(s, 0, .4);
-    const two = g(0, 0, frac(2, 3, 15), 1, 1), k = pop(s, 8.6);
-    return table(b, plates(p(s, 7.3, 7.7), o, two, k) + A.out + B.out + [...A.bits, ...B.bits].sort((x, y) => (x.k > 0 && x.k < 1) - (y.k > 0 && y.k < 1)).map(x => x.svg).join('')) +
-      g(fx, fy, eq(2, s, .3, 8.6) +
-        g(38, 178, frac(1, 3, 21), 1, pop(s, 4.4)) + g(70, 178, plus(24), p(s, 6.1, 6.5)) + g(102, 178, frac(1, 3, 21), 1, pop(s, 6.3)) + g(134, 178, equal(24), p(s, 7.6, 8)) + g(166, 178, frac(2, 3, 21), 1, pop(s, 7.9)) +
-        g(100, 229, `<g transform="translate(-26 0)">${frac(1, 3, 12)}</g><g transform="translate(-18 0)">${label(T[lang].two, 14, 'var(--rose-deep)', 'start', 700, 112)}</g>`, p(s, 7.4, 7.9)));
-  },
-  (s, b) => {
-    const u = T[lang], S = 46, y = 92, x2 = 48, xd = 98, x3 = 148, xe = 198, xf = 250, o = p(s, 0, .5), k2 = p(s, 3.4, 4.7), k3 = p(s, 4.9, 6.2), kb = p(s, 2.7, 3.4), w = barW(S, 1), ring = beat(s, 7, 8.2);
-    const [fx, fy] = b.wide ? [190, 0] : [2, 246], plateAt = b.wide ? [98, 120] : [170, 92], kp = b.wide ? 1.45 : 1.3;
-    const fly = (c, x0, y1, k, color) => g(mix(x0, xf, k), mix(y, y1, k) - Math.sin(k * Math.PI) * (y1 < y ? 34 : -34), num(c, S, color), k > 0 ? 1 : 0);
-    return g(...plateAt, plate(0, 0, 1) + slice(0, 0, 0) + slice(0, 0, 120), o, kp) + g(plateAt[0], plateAt[1] + 50 * kp + 26, frac(2, 3, 17), o) +
-      g(fx, fy, (ring ? `<rect x="${xf - 24}" y="${y - 60}" width="48" height="122" rx="12" fill="var(--rose-pastel)" opacity="${f(ring)}"/>` : '') +
-        g(x2, y, num(2, S, 'var(--num)'), o, 1 + beat(s, .9, 1.7) * .25) + g(xd, y, divide(S), o) + g(x3, y, num(3, S, 'var(--den)'), o, 1 + beat(s, 1.7, 2.5) * .25) +
-        g(x2, y - 42, label(u.a, 13.5, 'var(--num)', 'middle', 700, 98), p(s, .9, 1.3)) + g(x3, y + 42, label(u.b, 13.5, 'var(--den)', 'middle', 700, 130), p(s, 1.7, 2.1)) +
-        g(xe, y, equal(S), kb) + (kb ? g(mix(xd, xf, kb), y, `<path d="M${f(-mix(S * .27, w / 2, kb))} 0H${f(mix(S * .27, w / 2, kb))}" stroke="var(--ink)" stroke-width="4.200" stroke-linecap="round"/>`) : '') +
-        fly(2, x2, y - S * .58, k2, 'var(--num)') + fly(3, x3, y + S * .6, k3, 'var(--den)') +
-        g(xf, y - 62, label(u.top, 14, 'var(--num)', 'middle', 700, 150), p(s, 4.6, 5)) + g(xf, y + 62, label(u.bottom, 14, 'var(--den)', 'middle', 700, 150), p(s, 6.1, 6.5)) +
-        g(168, 216, rule(u.rule), p(s, 7.3, 7.9)));
-  }
-];
-const tri = c => `<path d="M0-9 9.500 7.500H-9.500Z" fill="${c}"/>`, dot = c => `<circle r="8.500" fill="${c}"/>`;
-const rule = text => `<rect x="-150" y="-42" width="300" height="88" rx="14" fill="#fff" stroke="#f3b8c3" stroke-width="1.500"/>${g(0, -25, label(text, 14, 'var(--rose-deep)', 'middle', 800, 280))}${g(-78, 14, tri('var(--num)'))}${g(-40, 14, divide(26))}${g(-2, 14, dot('var(--den)'))}${g(36, 14, equal(26))}${g(78, 14, `${g(0, -13, tri('var(--num)'), 1, .95)}<path d="M-14 0H14" stroke="var(--ink)" stroke-width="2.600" stroke-linecap="round"/>${g(0, 14, dot('var(--den)'))}`)}`;
-function eq(a, s, t0, t1) {
-  const o = p(s, t0, t0 + .4), k = pop(s, t1), S = 34, y = 82;
-  return g(22, y, num(a, S, 'var(--num)'), o) + g(59, y, divide(S), o) + g(96, y, num(3, S, 'var(--den)'), o) + g(133, y, equal(S), o) + g(172, y, num('?', S, '#a99fb0'), o * (1 - clamp(k * 3))) + g(172, y, frac(a, 3, 32), 1, k);
-}
-
+const DUR = [12, 14, 14], CUE = [[0, 3.3, 6.2], [0, 3, 7.2], [0, 3.1, 7.2]], KEY = [8.6, 10.4, 10.6];
 const $ = id => document.getElementById(id), svg = $('scene'), TOTAL = DUR.reduce((a, b) => a + b), START = DUR.map((_, i) => DUR.slice(0, i).reduce((a, b) => a + b, 0));
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let lang = 'ko', t = 0, stopAt = 0, playing = false, last = 0, box, shownCap = '';
+let lang = 'ko', t = 0, cover = true, stopAt = 0, playing = false, last = 0, box, shownCap = '';
 
 /* 그리기 도구: 모든 장면은 시각 t 하나로 정해진다 */
 const clamp = x => Math.min(1, Math.max(0, x)), mix = (a, b, k) => a + (b - a) * k, f = x => +x.toFixed(2);
@@ -190,22 +118,124 @@ const plus = (s, color = 'var(--ink)') => `<path d="M${f(-s * .23)} 0H${f(s * .2
 const barW = (s, n) => s * (.5 + n * .42);
 const frac = (n, d, s, cn = 'var(--num)', cd = 'var(--den)', w = 1) => `<g>${g(0, -s * .58, num(n, s, cn))}<path d="M${f(-barW(s, w) / 2)} 0H${f(barW(s, w) / 2)}" stroke="var(--ink)" stroke-width="${f(s * .09)}" stroke-linecap="round"/>${g(0, s * .6, num(d, s, cd))}</g>`;
 
+const T = {
+  ko: { play: "자동 설명 보기", pause: "일시정지", again: "다시 보기", seek: "재생 위치", go: "원리 영상 보기", core: "핵심", intro: "약 {n}초 동안 세 단계로 알아봐요.", step: ["① 빵 1개 나누기","② 빵 2개 나누기","③ 분수로 쓰기"], title: "왜 2 ÷ 3 = 2/3일까?", ask: "빵 2개를 3명이 똑같이 나누면|왜 {2/3}가 될까요?", who: "친구", share: "친구 1의 몫", top: "분자", bottom: "분모", a: "나누어지는 수", b: "나누는 수", cap: [["빵 1개를 3명이 똑같이 나누려고 해요. 먼저 3등분해요.","3조각을 한 명에게 한 조각씩 나누어 주어요.","한 명이 받는 양은 빵 1개의 {1/3}이에요."],["이번에는 빵 2개를 3명이 똑같이 나누어요. 빵을 각각 3등분해요.","첫 번째 빵에서 {1/3}, 두 번째 빵에서 {1/3}씩 받아요.","한 명이 받는 양은 {1/3}이 2개이므로 {2/3}예요."],["<2 ÷ 3>에서 2는 나누어지는 수, 3은 나누는 수예요.","나누어지는 수 2는 분자로, 나누는 수 3은 분모로 가요.","(자연수) ÷ (자연수)의 몫은 분수로 나타낼 수 있어요.|나누어지는 수가 분자, 나누는 수가 분모예요."]], key: [["<1 ÷ 3 => {1/3}","한 명은 빵 1개의 {1/3}!"],["<2 ÷ 3 => {2/3}","{1/3}이 2개면 {2/3}!"],["<▲ ÷ ● => {▲/●}","앞의 수는 분자, 뒤의 수는 분모!"]]},
+  "ko-easy": { play: "설명 보기", pause: "잠깐 멈춤", again: "다시 보기", seek: "재생 위치", go: "영상 보기", core: "핵심", intro: "{n}초쯤 걸려요. 세 단계로 봐요.", step: ["① 빵 1개 나누기","② 빵 2개 나누기","③ 분수로 쓰기"], title: "2 ÷ 3은 왜 2/3일까?", ask: "빵 2개를 3명이 똑같이 나눠요.|왜 {2/3}가 될까요?", who: "친구", share: "친구 1이 받은 양", top: "분자", bottom: "분모", a: "나누어지는 수", b: "나누는 수", cap: [["빵이 1개 있어요. 똑같이 3조각으로 잘라요.","친구 3명이 한 조각씩 받아요.","한 명은 빵 1개의 {1/3}을 받았어요."],["빵이 2개 있어요. 하나씩 똑같이 3조각으로 잘라요.","첫째 빵에서 {1/3}, 둘째 빵에서 {1/3}을 받아요.","{1/3}이 2개예요. 그래서 {2/3}예요."],["<2 ÷ 3>을 봐요. 앞의 수는 2, 뒤의 수는 3이에요.","앞의 수 2는 위로 가요. 뒤의 수 3은 아래로 가요.","앞의 수는 분자(위), 뒤의 수는 분모(아래)가 돼요."]], key: [["<1 ÷ 3 => {1/3}","한 명은 빵 1개의 {1/3}!"],["<2 ÷ 3 => {2/3}","{1/3}이 2개면 {2/3}!"],["<▲ ÷ ● => {▲/●}","앞의 수는 위로, 뒤의 수는 아래로!"]]},
+  en: { play: "Play all", pause: "Pause", again: "Replay", seek: "Playback position", go: "Watch how it works", core: "Key idea", intro: "About {n} seconds, in three steps.", step: ["① Share 1 loaf","② Share 2 loaves","③ Write a fraction"], title: "Why is 2 ÷ 3 = 2/3?", ask: "Three friends share 2 loaves of bread equally.|Why does each get {2/3}?", who: "Friend", share: "Friend 1 gets", top: "numerator", bottom: "denominator", a: "dividend", b: "divisor", cap: [["Three friends share 1 loaf of bread equally. First, cut it into 3 equal pieces.","Each friend gets one piece.","Each friend gets {1/3} of the loaf."],["Now three friends share 2 loaves. Cut each loaf into 3 equal pieces.","Each friend gets {1/3} of the first loaf and {1/3} of the second.","Two pieces of {1/3} make {2/3}."],["In <2 ÷ 3>, 2 is the dividend and 3 is the divisor.","The dividend 2 moves to the top. The divisor 3 moves to the bottom.","The dividend becomes the numerator, and the divisor becomes the denominator."]], key: [["<1 ÷ 3 => {1/3}","Each gets {1/3} of a loaf!"],["<2 ÷ 3 => {2/3}","Two pieces of {1/3} make {2/3}!"],["<▲ ÷ ● => {▲/●}","First number on top, second below!"]]},
+  zh: { play: "自动讲解", pause: "暂停", again: "重看", seek: "播放位置", go: "看原理动画", core: "重点", intro: "约 {n} 秒，分三步讲解。", step: ["① 分1个面包","② 分2个面包","③ 写成分数"], title: "为什么 2 ÷ 3 = 2/3？", ask: "3个人平均分2个面包，|为什么每人得到 {2/3} 个？", who: "朋友", share: "朋友 1 得到", top: "分子", bottom: "分母", a: "被除数", b: "除数", cap: [["3个人平均分1个面包。先切成3等份。","把3块面包分给每人一块。","每人得到1个面包的 {1/3}。"],["现在3个人平均分2个面包。每个面包都切成3等份。","每人从第一个面包得到 {1/3}，从第二个面包也得到 {1/3}。","每人得到2个 {1/3}，也就是 {2/3}。"],["在 <2 ÷ 3> 中，2 是被除数，3 是除数。","被除数 2 变成分子，除数 3 变成分母。","自然数除以自然数，商可以写成分数。|被除数作分子，除数作分母。"]], key: [["<1 ÷ 3 => {1/3}","每人得到1个面包的 {1/3}！"],["<2 ÷ 3 => {2/3}","2个 {1/3} 就是 {2/3}！"],["<▲ ÷ ● => {▲/●}","被除数作分子，除数作分母！"]]},
+  vi: { play: "Xem giải thích", pause: "Tạm dừng", again: "Xem lại", seek: "Vị trí phát", go: "Xem video", core: "Ghi nhớ", intro: "Khoảng {n} giây, gồm ba bước.", step: ["① Chia 1 bánh mì","② Chia 2 bánh mì","③ Viết phân số"], title: "Vì sao 2 ÷ 3 = 2/3?", ask: "Ba bạn chia đều 2 chiếc bánh mì.|Vì sao mỗi bạn được {2/3}?", who: "Bạn", share: "Bạn 1 được", top: "tử số", bottom: "mẫu số", a: "số bị chia", b: "số chia", cap: [["Ba bạn chia đều 1 chiếc bánh mì. Trước hết, cắt thành 3 phần bằng nhau.","Mỗi bạn nhận một miếng.","Mỗi bạn được {1/3} chiếc bánh."],["Bây giờ ba bạn chia đều 2 chiếc bánh mì. Cắt mỗi chiếc thành 3 phần bằng nhau.","Mỗi bạn được {1/3} chiếc thứ nhất và {1/3} chiếc thứ hai.","Mỗi bạn được hai phần {1/3}, tức là {2/3}."],["Trong <2 ÷ 3>, 2 là số bị chia, 3 là số chia.","Số bị chia 2 lên làm tử số. Số chia 3 xuống làm mẫu số.","Thương của hai số tự nhiên viết được thành phân số.|Số bị chia là tử số, số chia là mẫu số."]], key: [["<1 ÷ 3 => {1/3}","Mỗi bạn được {1/3} chiếc bánh!"],["<2 ÷ 3 => {2/3}","Hai phần {1/3} là {2/3}!"],["<▲ ÷ ● => {▲/●}","Số bị chia là tử số, số chia là mẫu số!"]]},
+  ja: { play: "説明を見る", pause: "一時停止", again: "もう一度", seek: "再生位置", go: "しくみを見る", core: "ポイント", intro: "約{n}秒、3つのステップで学びます。", step: ["① パン1個を分ける","② パン2個を分ける","③ 分数で書く"], title: "なぜ 2 ÷ 3 = 2/3？", ask: "パン2個を3人で等しく分けると、|なぜ {2/3} になるの？", who: "友だち", share: "友だち1の分", top: "分子", bottom: "分母", a: "わられる数", b: "わる数", cap: [["パン1個を3人で等しく分けます。まず3等分します。","3切れを1人に1切れずつ配ります。","1人分はパン1個の {1/3} です。"],["今度はパン2個を3人で等しく分けます。それぞれ3等分します。","1個目から {1/3}、2個目からも {1/3} ずつもらいます。","1人分は {1/3} が2個で {2/3} です。"],["<2 ÷ 3> の 2 はわられる数、3 はわる数です。","わられる数 2 は分子へ、わる数 3 は分母へ動きます。","自然数どうしのわり算の商は分数で表せます。|わられる数が分子、わる数が分母です。"]], key: [["<1 ÷ 3 => {1/3}","1人分はパン1個の {1/3}！"],["<2 ÷ 3 => {2/3}","{1/3} が2個で {2/3}！"],["<▲ ÷ ● => {▲/●}","わられる数が分子、わる数が分母！"]]},
+  ru: { play: "Смотреть", pause: "Пауза", again: "Ещё раз", seek: "Место в ролике", go: "Смотреть видео", core: "Главное", intro: "Около {n} секунд, три шага.", step: ["① Делим 1 хлеб","② Делим 2 хлеба","③ Пишем дробь"], title: "Почему 2 ÷ 3 = 2/3?", ask: "Трое делят поровну 2 буханки хлеба.|Почему каждому достаётся {2/3}?", who: "Друг", share: "Доля друга 1", top: "числитель", bottom: "знаменатель", a: "делимое", b: "делитель", cap: [["Трое друзей делят 1 буханку хлеба поровну. Сначала разрежем её на 3 равные части.","Каждый получает по одному куску.","Каждому досталась {1/3} буханки."],["Теперь трое делят 2 буханки. Каждую режем на 3 равные части.","Каждый получает {1/3} первой буханки и {1/3} второй.","Два куска по {1/3} — это {2/3}."],["В записи <2 ÷ 3> число 2 — делимое, а 3 — делитель.","Делимое 2 идёт в числитель, делитель 3 — в знаменатель.","Частное натуральных чисел можно записать дробью.|Делимое — числитель, делитель — знаменатель."]], key: [["<1 ÷ 3 => {1/3}","Каждому — {1/3} буханки!"],["<2 ÷ 3 => {2/3}","Два куска по {1/3} — это {2/3}!"],["<▲ ÷ ● => {▲/●}","Делимое — сверху, делитель — снизу!"]]},
+  th: { play: "ดูคำอธิบาย", pause: "หยุดชั่วคราว", again: "ดูอีกครั้ง", seek: "ตำแหน่งการเล่น", go: "ดูวิดีโอหลักการ", core: "สรุป", intro: "ประมาณ {n} วินาที มี 3 ขั้น", step: ["① แบ่งขนมปัง 1 ก้อน","② แบ่งขนมปัง 2 ก้อน","③ เขียนเป็นเศษส่วน"], title: "ทำไม 2 ÷ 3 = 2/3?", ask: "แบ่งขนมปัง 2 ก้อนให้ 3 คนเท่า ๆ กัน|ทำไมแต่ละคนได้ {2/3}?", who: "เพื่อน", share: "เพื่อน 1 ได้", top: "เศษ", bottom: "ส่วน", a: "ตัวตั้ง", b: "ตัวหาร", cap: [["เพื่อน 3 คนแบ่งขนมปัง 1 ก้อนเท่า ๆ กัน เริ่มจากตัดเป็น 3 ส่วนเท่ากัน","แจกให้คนละ 1 ชิ้น","แต่ละคนได้ {1/3} ของขนมปัง 1 ก้อน"],["คราวนี้ 3 คนแบ่งขนมปัง 2 ก้อนเท่า ๆ กัน ตัดแต่ละก้อนเป็น 3 ส่วนเท่ากัน","แต่ละคนได้ {1/3} จากก้อนแรก และ {1/3} จากก้อนที่สอง","{1/3} จำนวน 2 ชิ้น รวมเป็น {2/3}"],["ใน <2 ÷ 3> เลข 2 คือตัวตั้ง เลข 3 คือตัวหาร","ตัวตั้ง 2 ขึ้นไปเป็นเศษ ตัวหาร 3 ลงไปเป็นส่วน","ผลหารของจำนวนนับเขียนเป็นเศษส่วนได้|ตัวตั้งเป็นเศษ ตัวหารเป็นส่วน"]], key: [["<1 ÷ 3 => {1/3}","แต่ละคนได้ {1/3} ของก้อน!"],["<2 ÷ 3 => {2/3}","{1/3} สองชิ้นรวมเป็น {2/3}!"],["<▲ ÷ ● => {▲/●}","ตัวตั้งเป็นเศษ ตัวหารเป็นส่วน!"]]},
+  tl: { play: "Panoorin", pause: "I-pause", again: "Ulitin", seek: "Posisyon ng video", go: "Panoorin ang video", core: "Tandaan", intro: "Mga {n} segundo, tatlong hakbang.", step: ["① Hatiin ang 1 tinapay","② Hatiin ang 2 tinapay","③ Isulat na fraction"], title: "Bakit 2 ÷ 3 = 2/3?", ask: "Pantay na hinati ng 3 bata ang 2 tinapay.|Bakit {2/3} ang bawat isa?", who: "Kaibigan", share: "Sa kaibigan 1", top: "numerator", bottom: "denominator", a: "dividend", b: "divisor", cap: [["Pantay na maghahati ang 3 magkakaibigan sa 1 tinapay. Hatiin muna ito sa 3 pantay na piraso.","Tig-isang piraso ang bawat isa.","{1/3} ng tinapay ang sa bawat isa."],["Ngayon, 2 tinapay ang paghahatian ng 3. Hatiin ang bawat tinapay sa 3 pantay na piraso.","Bawat isa ay may {1/3} ng unang tinapay at {1/3} ng ikalawa.","Ang dalawang {1/3} ay {2/3}."],["Sa <2 ÷ 3>, 2 ang dividend at 3 ang divisor.","Aakyat ang dividend na 2. Bababa ang divisor na 3.","Maisusulat ang quotient bilang fraction.|Dividend ang numerator, divisor ang denominator."]], key: [["<1 ÷ 3 => {1/3}","Tig-{1/3} ng tinapay ang bawat isa!"],["<2 ÷ 3 => {2/3}","Ang dalawang {1/3} ay {2/3}!"],["<▲ ÷ ● => {▲/●}","Numerator ang dividend, denominator ang divisor!"]]},
+  km: { play: "មើលការពន្យល់", pause: "ផ្អាក", again: "មើលម្តងទៀត", seek: "ទីតាំងចាក់", go: "មើលវីដេអូ", core: "ចំណាំ", intro: "ប្រហែល {n} វិនាទី មានបីជំហាន។", step: ["① ចែកនំប៉័ង 1","② ចែកនំប៉័ង 2","③ សរសេរជាប្រភាគ"], title: "ហេតុអ្វី 2 ÷ 3 = 2/3?", ask: "ចែកនំប៉័ង 2 ដុំឱ្យ 3 នាក់ស្មើគ្នា|ហេតុអ្វីម្នាក់ៗបាន {2/3}?", who: "មិត្ត", share: "មិត្ត 1 បាន", top: "ភាគយក", bottom: "ភាគបែង", a: "តួត្រូវចែក", b: "តួចែក", cap: [["មិត្ត 3 នាក់ចែកនំប៉័ង 1 ដុំស្មើគ្នា។ ដំបូងកាត់ជា 3 ចំណែកស្មើគ្នា។","ម្នាក់ៗទទួលបានមួយចំណែក។","ម្នាក់ៗបាន {1/3} នៃនំប៉័ងមួយដុំ។"],["ឥឡូវ 3 នាក់ចែកនំប៉័ង 2 ដុំ។ កាត់ដុំនីមួយៗជា 3 ចំណែកស្មើគ្នា។","ម្នាក់ៗបាន {1/3} ពីដុំទីមួយ និង {1/3} ពីដុំទីពីរ។","{1/3} ចំនួន 2 ស្មើ {2/3}។"],["ក្នុង <2 ÷ 3> លេខ 2 ជាតួត្រូវចែក លេខ 3 ជាតួចែក។","តួត្រូវចែក 2 ទៅជាភាគយក តួចែក 3 ទៅជាភាគបែង។","ផលចែកអាចសរសេរជាប្រភាគបាន។|តួត្រូវចែកជាភាគយក តួចែកជាភាគបែង។"]], key: [["<1 ÷ 3 => {1/3}","ម្នាក់ៗបាន {1/3} នៃនំប៉័ង!"],["<2 ÷ 3 => {2/3}","{1/3} ចំនួន 2 ស្មើ {2/3}!"],["<▲ ÷ ● => {▲/●}","តួត្រូវចែកជាភាគយក តួចែកជាភាគបែង!"]]},
+  mn: { play: "Тайлбар үзэх", pause: "Түр зогсоох", again: "Дахин үзэх", seek: "Тоглуулах байрлал", go: "Зарчмыг үзэх", core: "Гол санаа", intro: "Ойролцоогоор {n} секунд, гурван алхам.", step: ["① 1 талх хуваах","② 2 талх хуваах","③ Бутархайгаар бичих"], title: "Яагаад 2 ÷ 3 = 2/3 вэ?", ask: "3 хүн 2 талхыг тэнцүү хуваавал|яагаад {2/3} болох вэ?", who: "Найз", share: "1-р найзын хувь", top: "хүртвэр", bottom: "хуваарь", a: "хуваагдагч", b: "хуваагч", cap: [["3 найз 1 талхыг тэнцүү хуваана. Эхлээд 3 тэнцүү хэсэг болгоно.","Хүн бүр нэг хэсэг авна.","Нэг хүнд 1 талхны {1/3} ногдоно."],["Одоо 3 найз 2 талх хуваана. Талх бүрийг 3 тэнцүү хэсэг болгоно.","Хүн бүр эхний талхнаас {1/3}, хоёр дахиас {1/3} авна.","Хоёр ширхэг {1/3} нь {2/3} болно."],["<2 ÷ 3>-д 2 нь хуваагдагч, 3 нь хуваагч.","Хуваагдагч 2 нь хүртвэр, хуваагч 3 нь хуваарь болно.","Натурал тоонуудын ноогдворыг бутархайгаар бичиж болно.|Хуваагдагч нь хүртвэр, хуваагч нь хуваарь."]], key: [["<1 ÷ 3 => {1/3}","Нэг хүнд талхны {1/3} ногдоно!"],["<2 ÷ 3 => {2/3}","Хоёр ширхэг {1/3} нь {2/3}!"],["<▲ ÷ ● => {▲/●}","Хуваагдагч нь хүртвэр, хуваагч нь хуваарь!"]]},
+  uz: { play: "Izohni ko'rish", pause: "To'xtatish", again: "Qayta ko'rish", seek: "Ijro joyi", go: "Videoni ko'rish", core: "Xulosa", intro: "Taxminan {n} soniya, uch qadam.", step: ["① 1 ta nonni bo'lish","② 2 ta nonni bo'lish","③ Kasr bilan yozish"], title: "Nega 2 ÷ 3 = 2/3?", ask: "3 kishi 2 ta nonni teng bo'lsa,|nega {2/3} bo'ladi?", who: "Do'st", share: "1-do'st ulushi", top: "surat", bottom: "maxraj", a: "bo'linuvchi", b: "bo'luvchi", cap: [["3 do'st 1 ta nonni teng bo'ladi. Avval uni 3 ta teng bo'lakka kesamiz.","Har kim bittadan bo'lak oladi.","Har kimga nonning {1/3} qismi tegdi."],["Endi 3 do'st 2 ta nonni bo'ladi. Har bir nonni 3 ta teng bo'lakka kesamiz.","Har kim birinchi nondan {1/3}, ikkinchisidan ham {1/3} oladi.","Ikkita {1/3} — bu {2/3}."],["<2 ÷ 3> da 2 — bo'linuvchi, 3 — bo'luvchi.","Bo'linuvchi 2 suratga, bo'luvchi 3 maxrajga o'tadi.","Natural sonlar bo'linmasini kasr bilan yozish mumkin.|Bo'linuvchi — surat, bo'luvchi — maxraj."]], key: [["<1 ÷ 3 => {1/3}","Har kimga nonning {1/3} qismi!"],["<2 ÷ 3 => {2/3}","Ikkita {1/3} — bu {2/3}!"],["<▲ ÷ ● => {▲/●}","Bo'linuvchi — surat, bo'luvchi — maxraj!"]]}
+};
+const DEFS = `<defs><linearGradient id="crust" gradientUnits="userSpaceOnUse" x1="0" y1="-24" x2="0" y2="17"><stop stop-color="#b9601f"/><stop offset=".3" stop-color="#d98230"/><stop offset=".62" stop-color="#f2ae48"/><stop offset="1" stop-color="#fbd88a"/></linearGradient>
+<linearGradient id="board" x2="0" y2="1"><stop stop-color="#efc08a"/><stop offset="1" stop-color="#e2a668"/></linearGradient>
+<linearGradient id="steel"><stop stop-color="#f7f9fc"/><stop offset="1" stop-color="#aab6c7"/></linearGradient>
+<linearGradient id="dish" x2="0" y2="1"><stop stop-color="#d9d3ec"/><stop offset="1" stop-color="#f7f4ff"/></linearGradient></defs>`;
+/* 빵: 끝이 둥근 덩어리. 세 조각의 넓이가 정확히 같도록 자를 자리 C를 넓이로 구한다 */
+const A = 48, B = 21, half = x => B * (1 - Math.min(1, Math.abs(x / A)) ** 6) ** (1 / 2.6);
+const C = (() => { const n = 4000, h = i => half((i + .5) * A / n); let all = 0, sum = 0, i = 0; for (; i < n; i++) all += h(i); for (i = 0; sum < all / 3; i++) sum += h(i); return i * A / n; })();
+const PART = [[-A, -C], [-C, C], [C, A]], CREST = 1.1, BASE = .8;
+const outline = (x0, x1) => { const n = 26, xs = [...Array(n + 1)].map((_, i) => x0 + (x1 - x0) * (1 - Math.cos(Math.PI * i / n)) / 2); return 'M' + [...xs.map(x => `${f(x)} ${f(-half(x) * CREST)}`), ...xs.reverse().map(x => `${f(x)} ${f(half(x) * BASE)}`)].join('L') + 'Z'; };
+const SLASH = '<path d="M-7-17C3-18 9-9 9 1C3-2-4-8-7-17Z" fill="#fbe2ae" stroke="#a9571b" stroke-width=".9" stroke-linejoin="round"/>';
+const gloss = (x0, x1) => { const xs = [0, .25, .5, .75, 1].map(k => mix(Math.max(x0, -A * .86) + 4, Math.min(x1, A * .86) - 4, k)); return `<path d="M${xs.map(x => `${f(x)} ${f(-half(x) * .86)}`).join('L')}" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" opacity=".32"/>`; };
+/* 조각 i(왼쪽 0, 가운데 1, 오른쪽 2). face: 잘린 단면이 보이는 정도 */
+const PIECES = PART.map(([a, b], i) => ({ body: `<path d="${outline(a, b)}" fill="url(#crust)" stroke="#7a3e14" stroke-width="1.500" stroke-linejoin="round"/>${gloss(a, b)}<g transform="translate(${f(i === 1 ? 0 : (a + b) / 2)} 0)">${SLASH}</g>`, face: i > 1 ? '' : `<path d="M${f(b)} ${f(-half(b) * CREST)}q5.500 2 5.500 9V${f(half(b) * BASE - 5)}q0 4-5.500 5Z" fill="#fff0cd" stroke="#7a3e14" stroke-width="1.200" stroke-linejoin="round"/>` }));
+const piece = (x, y, i, face = 1, k = 1) => g(x, y, (face > 0 ? `<g opacity="${f(face)}">${PIECES[i].face}</g>` : '') + PIECES[i].body, 1, k);
+const LOAF = outline(-A, A), whole = (x, y) => g(x, y, `<path d="${LOAF}" fill="url(#crust)" stroke="#7a3e14" stroke-width="1.500" stroke-linejoin="round"/>${gloss(-A, A)}${PART.map(([a, b], i) => `<g transform="translate(${f(i === 1 ? 0 : (a + b) / 2)} 0)">${SLASH}</g>`).join('')}`);
+const shade = (x, y, w, o = .2) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(w)}" ry="4" fill="#7a3e14" opacity="${o}"/>`;
+const tray = (x, y, w) => g(x, y, `<ellipse cy="17" rx="${w / 2}" ry="7" fill="#7a5a3a" opacity=".16"/><rect x="${-w / 2}" y="-10" width="${w}" height="24" rx="8" fill="#c98a4c" stroke="#8a5424" stroke-width="1.300"/><rect x="${-w / 2}" y="-14" width="${w}" height="22" rx="8" fill="url(#board)" stroke="#8a5424" stroke-width="1.300"/><path d="M${-w / 2 + 14}-7H${w / 2 - 30}M${-w / 2 + 40} 2H${w / 2 - 14}" stroke="#d2945a" stroke-width="1.200" stroke-linecap="round" opacity=".7"/>`);
+const plate = (x, y, hot = 0, o = 1) => g(x, y, `<ellipse cy="7" rx="50" ry="13" fill="#6b5a7a" opacity=".16"/><path d="M-52 0C-48 14-24 18 0 18S48 14 52 0Z" fill="#c4bbdf" stroke="#6f6390" stroke-width="1.200"/><ellipse rx="52" ry="14" fill="#fbfaff" stroke="${hot > .02 ? 'var(--num)' : '#6f6390'}" stroke-width="${f(1.2 + hot * 2)}"/><ellipse cy=".5" rx="36" ry="8" fill="url(#dish)"/>`, o);
+const knife = (x, y, o) => g(x, y, '<path d="M0 0C-6-8-7-20-6.500-44H2V-2Z" fill="url(#steel)" stroke="#76859a" stroke-width=".9" stroke-linejoin="round"/><rect x="-6" y="-66" width="8.500" height="23" rx="3.500" fill="#8a4b2d" stroke="#5c2f18" stroke-width=".9"/><circle cx="-1.800" cy="-60" r="1.100" fill="#f1d3b5"/><circle cx="-1.800" cy="-50" r="1.100" fill="#f1d3b5"/>', o);
+const PX = [57, 167, 277], PY = 172, CY = 54, SIT = PY - B * BASE - 2;   // 접시 가운데, 도마 위 빵, 접시 위 빵의 높이
+const NAME = ['#7c5cbf', '#2f7d4f', '#b8487a'];
+const tag = (i, o) => { const text = T[lang].who + ' ' + (i + 1), w = Math.min(100, wide(text, 13, 700) + 18); return g(PX[i], 209, `<rect x="${f(-w / 2)}" y="-11" width="${f(w)}" height="22" rx="11" fill="#fff" stroke="${NAME[i]}" stroke-width="1.400"/>` + label(text, 13, NAME[i], 'middle', 700, 88), o); };
+/* 빵 하나: cut부터 두 번 자르고, go부터 세 친구의 접시로 옮긴다. turn: 친구 i가 받는 조각은 (i + turn)번째 */
+function loaf(s, cx, cut, go, turn) {
+  if (s < cut + 1.55) {
+    let out = shade(cx, CY + 17, 46) + whole(cx, CY);
+    [-C, C].forEach((x, i) => {
+      const a = cut + i * .75, k = p(s, a, a + .5), y0 = CY - 25, y1 = CY + 16;
+      out += `<path d="M${f(cx + x)} ${y0 - 4}V${y1 + 3}" stroke="#fff" stroke-width="2.200" stroke-dasharray="4 3" opacity="${f(p(s, .3, .7) * (k ? 0 : 1))}"/>`;
+      if (k) out += `<path d="M${f(cx + x)} ${f(y0 + 2)}V${f(mix(y0 + 2, y1, k))}" stroke="#7a3e14" stroke-width="1.800"/>`;
+      out += knife(cx + x, mix(y0 - 4, y1 + 2, k), p(s, a - .22, a - .02) * (1 - p(s, a + .55, a + .68)));
+      if (k > .5 && s < a + .75) out += [-1, 1, -1.8, 1.6].map((d, j) => `<circle cx="${f(cx + x + d * 9 * (s - a))}" cy="${f(y1 - 3 - j * 2 + 14 * (s - a - .3) ** 2)}" r="1.300" fill="#d98230"/>`).join('');
+    });
+    return { out, bits: [] };
+  }
+  const open = p(s, cut + 1.55, cut + 2);
+  return { out: '', bits: [0, 1, 2].map(i => {
+    const n = (i + turn) % 3, k = p(s, go + i * .45, go + i * .45 + .95), up = Math.sin(k * Math.PI);
+    const x = mix(cx + (n - 1) * 7 * open, PX[i], k), y = mix(CY, SIT, k) - up * 10;
+    return { k, n, svg: (k < .02 ? shade(x + (PART[n][0] + PART[n][1]) / 2, CY + 17, 15) : '') + piece(x, y, n, open) };
+  }) };
+}
+const slots = o => PX.map(x => g(x, SIT, `<path d="${LOAF}" fill="#fff" fill-opacity=".45" stroke="#8b7bb5" stroke-width="1.300" stroke-dasharray="4 3"/>`, o)).join('');
+/* 움직이는 조각은 위에, 접시 위에서는 왼쪽 조각부터 그린다 */
+const stack = bits => bits.sort((a, b) => (a.k > 0 && a.k < 1) - (b.k > 0 && b.k < 1) || a.n - b.n).map(x => x.svg).join('');
+const got = (s, a, n) => PX.map((x, i) => g(x, 107, `<rect x="-15" y="-19" width="30" height="38" rx="8" fill="#fff" stroke="var(--num)" stroke-width="1.300"/>` + frac(n, 3, 14), 1, pop(s, a + i * .15))).join('');
+const panel = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#fff" fill-opacity=".9" stroke="#eccfa8" stroke-width="1.300"/>`;
+const desk = b => b.wide ? 0 : 3, side = b => b.wide ? [342, 0] : [72, 256];
+/* 넓은 화면의 재생 전 그림: 왼쪽에 도마와 접시, 오른쪽은 학습 목표 카드 자리 */
+const COVER = b => g(b.wide ? 2 : 4, b.wide ? 18 : 44, tray(167, 66, 262) + [102, 232].map(x => shade(x, CY + 18, 60) + g(x, CY + 17 - 17 * 1.3, whole(0, 0), 1, 1.3)).join('') + PX.map(x => plate(x, 148)).join(''), 1, b.wide ? .8 : 1);
+const SCENE = [
+  (s, b) => {
+    const c = loaf(s, 167, .9, 3.6, 0), [fx, fy] = side(b), o = p(s, 0, .4), done = 6.3;
+    return g(desk(b), 0, tray(167, 66, 262) + PX.map((x, i) => plate(x, PY, p(s, done, done + .4))).join('') + slots(p(s, 3.4, 3.8)) + [0, 1, 2].map(i => tag(i, o)).join('') + c.out + stack(c.bits) + got(s, done, 1)) +
+      g(fx, fy, panel(-2, 20, 194, 200) + eq(1, s, .3, 6.8) + g(95, 160, label(T[lang].share, 15, 'var(--rose-deep)', 'middle', 700, 172), p(s, 6.2, 6.6)) + g(95, 192, frac(1, 3, 17), 1, pop(s, 6.4)));
+  },
+  (s, b) => {
+    const P = loaf(s, 98, .6, 3.2, 0), Q = loaf(s, 236, .6, 5.2, 1), [fx, fy] = side(b), o = p(s, 0, .4);
+    return g(desk(b), 0, tray(167, 66, 262) + PX.map((x, i) => plate(x, PY, p(s, 7.2, 7.6))).join('') + slots(p(s, 3, 3.4)) + [0, 1, 2].map(i => tag(i, o)).join('') + P.out + Q.out + stack([...P.bits, ...Q.bits]) + got(s, 7.3, 2)) +
+      g(fx, fy, panel(-2, 20, 194, 200) + eq(2, s, .3, 9) + g(95, 146, label(T[lang].share, 15, 'var(--rose-deep)', 'middle', 700, 172), p(s, 4.2, 4.6)) +
+        g(24, 187, frac(1, 3, 19), 1, pop(s, 4.4)) + g(57, 187, plus(22), p(s, 6.1, 6.5)) + g(90, 187, frac(1, 3, 19), 1, pop(s, 6.4)) + g(125, 187, equal(22), p(s, 7.5, 7.9)) + g(160, 187, frac(2, 3, 23), 1, pop(s, 7.9)));
+  },
+  (s, b) => {
+    const u = T[lang], S = 46, y = 122, x2 = 52, xd = 102, x3 = 152, xe = 202, xf = 256, o = p(s, 0, .5), k2 = p(s, 3.4, 4.7), k3 = p(s, 4.9, 6.2), kb = p(s, 2.7, 3.4), w = barW(S, 1), ring = p(s, 7, 7.5);
+    const [fx, fy] = b.wide ? [196, 0] : [9, 262], [px, py, kp] = b.wide ? [96, 110, 1.55] : [170, 112, 1.9];
+    const fly = (c, x0, y1, k, color) => g(mix(x0, xf, k), mix(y, y1, k) - Math.sin(k * Math.PI) * (y1 < y ? 34 : -34), num(c, S, color), k > 0 ? 1 : 0);
+    return g(px, py, plate(0, 14, .6) + g(0, 14 - B * BASE - 2, `<path d="${LOAF}" fill="#fff" fill-opacity=".45" stroke="#8b7bb5" stroke-width="1.300" stroke-dasharray="4 3"/>` + piece(0, 0, 0) + piece(0, 0, 1)), o, kp) + g(px, py + (b.wide ? 90 : 96), frac(2, 3, 19), o) +
+      g(fx, fy, panel(-2, 14, 326, 216) + (ring ? `<rect x="${xf - 26}" y="${y - 62}" width="52" height="126" rx="12" fill="var(--rose-pastel)" stroke="var(--num)" stroke-width="${f(1.5 + beat(s, 7, 8.4) * 3)}" opacity="${f(ring)}"/>` : '') +
+        g(x2, y, num(2, S, 'var(--num)'), o, 1 + beat(s, .9, 1.7) * .25) + g(xd, y, divide(S), o) + g(x3, y, num(3, S, 'var(--den)'), o, 1 + beat(s, 1.7, 2.5) * .25) +
+        g(x2, y - 47, label(u.a, 13.5, 'var(--num)', 'middle', 700, 98), p(s, .9, 1.3)) + g(x3, y + 47, label(u.b, 13.5, 'var(--den)', 'middle', 700, 116), p(s, 1.7, 2.1)) +
+        g(xe, y, equal(S), kb) + (kb ? g(mix(xd, xf, kb), y, `<path d="M${f(-mix(S * .27, w / 2, kb))} 0H${f(mix(S * .27, w / 2, kb))}" stroke="var(--ink)" stroke-width="4.200" stroke-linecap="round"/>`) : '') +
+        fly(2, x2, y - S * .58, k2, 'var(--num)') + fly(3, x3, y + S * .6, k3, 'var(--den)') +
+        g(xf, y - 77, label(u.top, 14, 'var(--num)', 'middle', 700, 126), p(s, 4.6, 5)) + g(xf, y + 79, label(u.bottom, 14, 'var(--den)', 'middle', 700, 126), p(s, 6.1, 6.5)));
+  }
+];
+function eq(a, s, t0, t1) {
+  const o = p(s, t0, t0 + .4), k = pop(s, t1), S = 34, y = 78;
+  return g(20, y, num(a, S, 'var(--num)'), o) + g(56, y, divide(S), o) + g(92, y, num(3, S, 'var(--den)'), o) + g(128, y, equal(S), o) + g(165, y, num('?', S, '#a99fb0'), o * (1 - clamp(k * 3))) + g(165, y, frac(a, 3, 32), 1, k);
+}
+
 /* 자막 속 {1/3} 은 세로 분수, <2 ÷ 3> 은 수식 */
 const readFr = (a, b) => lang.startsWith('ko') ? b + '분의 ' + a : lang === 'en' ? a + ' over ' + b : a + '/' + b;
-const rich = s => s.replace('|', '\u0003').replace(/<([^>]+)>/g, (_, e) => '\u0001' + e + '\u0002').replace(/\{(\w+)\/(\w+)\}/g, (_, a, b) => `<span class="fr" role="img" aria-label="${readFr(a, b)}"><b>${a}</b><b>${b}</b></span>`).replace(/\u0001/g, '<span class="eq">').replace(/\u0002/g, '</span>').replace('\u0003', '<br>');
+/* 이어진 수식과 바로 뒤의 조사·문장부호는 줄이 갈리지 않게 묶는다 */
+const keep = s => s.replace(lang.startsWith('ko') ? /(?:<[^>]+>|\{[^}]+\})(?:[ =]+(?:<[^>]+>|\{[^}]+\}))*[^\s<{|]*/g : /(?:<[^>]+>|\{[^}]+\})(?:[ =]+(?:<[^>]+>|\{[^}]+\}))*[.,!?。！？，、]*/g, x => '\u0004' + x + '\u0005');
+const rich = s => keep(s).replace('|', '\u0003').replace(/<([^>]+)>/g, (_, e) => '\u0001' + e + '\u0002').replace(/\{([^/}]+)\/([^}]+)\}/g, (_, a, b) => `<span class="fr" role="img" aria-label="${readFr(a, b)}"><b>${a}</b><b>${b}</b></span>`).replace(/\u0001/g, '<span class="eq">').replace(/\u0002/g, '</span>').replace('\u0003', '<br>').replace(/\u0004/g, '<span class="nb">').replace(/\u0005/g, '</span>');
 
 /* 긴 자막과 단추 글은 칸에 맞게 줄인다 */
 function shrink(el, full) { for (let k = 1; ; k -= .04) { el.style.setProperty('--k', k); if (k <= .76 || !full()) break; } }
 const fitCap = () => { const e = $('cap'), q = e.firstElementChild; shrink(e, () => q.offsetHeight > e.clientHeight - 4 || q.scrollWidth > e.clientWidth); };
-const fitRow = () => { const e = document.querySelector('.row'); shrink(e, () => e.scrollWidth > e.clientWidth || [...e.querySelectorAll('button')].some(b => b.scrollWidth > b.clientWidth + 1)); };
+const fitRow = () => { for (const e of document.querySelectorAll('.row, .tabs')) shrink(e, () => e.scrollWidth > e.clientWidth || [...e.querySelectorAll('button')].some(b => b.scrollWidth > b.clientWidth + 1 || b.offsetHeight > parseFloat(getComputedStyle(b).fontSize) * 3.6)); };
+/* 학습 목표 카드가 그림을 가리지 않게 */
+const fitCard = () => { const e = document.querySelector('.card'), r = $('stage'); if (cover) shrink(e, () => e.scrollWidth > e.clientWidth + 1 || e.offsetHeight > r.clientHeight * (box && !box.wide ? .47 : .9)); };
 const stepAt = s => s >= START[2] ? 2 : s >= START[1] ? 1 : 0;
 function draw() {
+  cover = !$('poster').hidden;
   const k = stepAt(t), s = calm ? DUR[k] - .01 : t - START[k];
-  svg.innerHTML = DEFS + SCENE[k](s, box);
+  svg.innerHTML = DEFS + (cover ? COVER(box) : SCENE[k](s, box));
   let c = 0; CUE[k].forEach((at, i) => { if (t - START[k] >= at) c = i; });
-  const text = T[lang].cap[k][c];
-  if (text !== shownCap) { shownCap = text; $('cap').firstElementChild.innerHTML = rich(text); fitCap(); }
-  document.querySelectorAll('.tabs button').forEach((b, i) => i === k ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
+  const u = T[lang], end = !cover && t - START[k] >= KEY[k], text = cover ? u.intro.replace('{n}', Math.round(TOTAL)) : end ? u.key[k].join('\n') : u.cap[k][c];
+  if (text !== shownCap) {
+    shownCap = text; $('cap').classList.toggle('key', end);
+    $('cap').firstElementChild.innerHTML = end ? `<span class="core">${u.core}</span><span class="big${u.key[k][1] ? '' : ' say'}">${rich(u.key[k][0])}</span>${u.key[k][1] ? `<span>${rich(u.key[k][1])}</span>` : ''}` : rich(text); fitCap();
+  }
+  document.querySelectorAll('.tabs button').forEach((b, i) => i === k && !cover ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
   $('seek').value = t; $('seek').style.setProperty('--v', t / TOTAL * 100 + '%');
   $('seek').setAttribute('aria-valuetext', T[lang].step[k]);
 }
@@ -219,7 +249,7 @@ function tick(now) {
   draw(); if (playing) requestAnimationFrame(tick);
 }
 function run(from, to) {
-  $('poster').hidden = true; t = from; stopAt = to; last = performance.now();
+  $('poster').hidden = true; cover = false; t = from; stopAt = to; last = performance.now();
   if (!playing) { playing = true; requestAnimationFrame(tick); }
   buttons(); draw();
 }
@@ -235,17 +265,17 @@ START.slice(1).forEach((s, i) => { document.querySelectorAll('.track i')[i].styl
 /* 넓은 화면은 좌우, 긴 화면은 위아래로 배치 */
 function layout() {
   const r = $('stage').getBoundingClientRect(); if (!r.width || !r.height) return;
-  const wide = Math.min(r.width / 540, r.height / 270) >= Math.min(r.width / 340, r.height / 530);
-  box = { wide, w: wide ? 540 : 340, h: wide ? 270 : 530 };
-  svg.setAttribute('viewBox', `0 0 ${box.w} ${box.h}`); draw(); fitCap(); fitRow();
+  const wide = Math.min(r.width / 540, r.height / 244) >= Math.min(r.width / 340, r.height / 530);
+  box = { wide, w: wide ? 540 : 340, h: wide ? 244 : 530 }; $('stage').classList.toggle('tall', !wide);
+  svg.setAttribute('viewBox', `0 0 ${box.w} ${box.h}`); fitRow(); draw(); fitCap(); fitCard();
 }
 function setLang(l) {
   if (!Object.hasOwn(T, l)) l = 'en';   // 없는 언어는 모든 교구·영상에서 영어로
   lang = l; const u = T[l]; document.documentElement.lang = l === 'ko-easy' ? 'ko' : l; document.title = u.title;
-  $('ask').innerHTML = rich(u.ask); $('againT').textContent = u.again; $('again').setAttribute('aria-label', u.again); $('again').title = u.again;
-  $('poster').setAttribute('aria-label', u.play); $('seek').setAttribute('aria-label', u.seek); svg.setAttribute('aria-label', u.title);
+  $('ask').innerHTML = rich(u.ask); $('goT').textContent = u.go; $('againT').textContent = u.again; $('again').setAttribute('aria-label', u.again); $('again').title = u.again;
+  $('poster').removeAttribute('aria-label'); $('seek').setAttribute('aria-label', u.seek); svg.setAttribute('aria-label', u.title);
   document.querySelectorAll('.tabs button').forEach((b, i) => b.textContent = u.step[i]);
-  shownCap = ''; buttons(); if (box) draw();
+  shownCap = ''; buttons(); if (box) { draw(); fitCard(); }
 }
 addEventListener('message', e => {
   const m = e.data; if (!m || typeof m !== 'object') return;
@@ -253,7 +283,8 @@ addEventListener('message', e => {
   if (m.type === 'set-cvd') document.documentElement.classList.toggle('cvd-mode', !!m.enabled);
 });
 setLang('ko'); new ResizeObserver(layout).observe($('stage')); layout();
-document.fonts?.ready.then(() => { known.clear(); layout(); });
+const refit = () => { known.clear(); layout(); };
+document.fonts?.ready.then(refit); document.fonts?.addEventListener('loadingdone', refit);
 if (parent !== window) parent.postMessage({ type: 'module-ready' }, '*');
 </script>
 </body>

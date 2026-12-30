@@ -249,12 +249,9 @@
     .q-head {font-family:var(--disp);font-weight:800;font-size:15.5px}
     .q-block {scroll-margin-top:78px}
     .match-wrap {isolation:isolate}
-    .match-node {z-index:1}
+    .match-node {z-index:1} .match-svg {z-index:2}
     .match-node.paired {position:relative}
-    .match-node.paired::after {content:'';position:absolute;width:7px;height:7px;border-radius:50%;background:var(--green-deep);top:calc(50% - 3.5px)}
-    #leftCol .paired::after{right:-4px}
-    #rightCol .paired::after{left:-4px}
-    .is-wrong .match-node.paired::after{background:currentColor}
+    .match-svg circle{fill:var(--green-deep)}
     @media print {.match-node.paired::after{display:none}}
     @media screen and (min-width:821px) and (max-width:1020px){.exam-title{font-size:21px}}
     .data-box {padding:7px 10px}
@@ -357,20 +354,96 @@
       input::placeholder,textarea::placeholder{color:transparent!important}
     }
 
-   .m-frac-input input {width:3em;min-width:0;text-align:center;font:700 15px var(--font);border:1px solid var(--green-deep);border-radius:4px;background:white} .m-frac-input input.inp-good{border-color:var(--good);background:#ecfdf5}.m-frac-input input.inp-bad{border-color:var(--red);background:var(--red-soft)} @media print {.m-frac-input input{color:transparent!important;-webkit-text-fill-color:transparent!important}} .word-chip:has(.m-frac),.slot:has(.m-frac){height:auto;min-height:2.9em;vertical-align:middle;padding:3px 10px}.calc-box .m-frac-input{width:max-content;gap:5px;position:relative}.calc-box .m-frac-input input{width:50px;appearance:textfield}.calc-box .m-frac-input::after{content:"";position:absolute;top:50%;width:100%;height:1.5px;background:currentColor}.m-frac-input input::-webkit-inner-spin-button{appearance:none} @media print{.word-chip:has(.m-frac){font-size:9pt}.slot .m-frac{visibility:hidden}} </style>
+   .m-frac-input input {width:3em;min-width:0;text-align:center;font:700 15px var(--font);border:1px solid var(--green-deep);border-radius:4px;background:white} .m-frac-input input.inp-good{border-color:var(--good);background:#ecfdf5}.m-frac-input input.inp-bad{border-color:var(--red);background:var(--red-soft)} @media print {.m-frac-input input{color:transparent!important;-webkit-text-fill-color:transparent!important}} .word-chip:has(.m-frac),.slot:has(.m-frac){height:auto;min-height:2.9em;vertical-align:middle;padding:3px 10px}.calc-box .m-frac-input{width:max-content;gap:5px;position:relative}.calc-box .m-frac-input input{width:50px;appearance:textfield}.calc-box .m-frac-input::after{content:"";position:absolute;top:50%;width:100%;height:1.5px;background:currentColor}.m-frac-input input::-webkit-inner-spin-button{appearance:none} @media print{.word-chip:has(.m-frac){font-size:9pt}.slot .m-frac{visibility:hidden}} 
+    :root{--warm:#f69e50}
+    .cvd-mode{--warm:#e69f00}
+    .toolbar{flex-wrap:wrap;justify-content:space-between;gap:8px}
+    .toolbar-btns{gap:5px}
+    .toolbar-btns .btn{padding:7px 9px}
+    .btn[aria-pressed=true]{background:var(--green-deep);color:white;--ico-fill:rgba(255,255,255,.28)}
+    .q-head>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere;word-break:keep-all}
+    .q-head .q-pts{white-space:nowrap;flex:none}
+    .mc-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #q1 .mc-list{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .mc-opt{justify-content:center;gap:8px;font-size:15px}
+    .mc-circ{flex:none}
+    .m-expr{gap:.36em;font-weight:700}
+    .m-frac{font-family:var(--num);line-height:1.13;font-weight:700}
+    .m-frac>span{padding:.08em .17em}
+    .blank-sentence,.response,.mistake{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px}
+    .blank-sentence .m-expr{justify-content:center}
+    .slot{width:46px;min-width:42px;height:44px;padding:1px 4px}
+    .slot.current{outline:2px solid var(--green-pastel);outline-offset:2px}
+    .word-chip{display:inline-grid;place-items:center;min-width:54px;border-radius:10px;font-size:15px;background:var(--green-soft)}
+    .diagram{padding:5px 10px;background:#fafbfd;border:1px solid #dce6ef;border-radius:10px}
+    .diagram svg{max-height:110px}
+    .calc-box .m-frac-input{display:inline-grid;grid-template-rows:auto auto;gap:8px;position:relative;justify-items:stretch;align-items:center}
+    .calc-box .m-frac-input:after{content:"";position:absolute;top:50%;width:100%;border-top:1.7px solid currentColor}
+    .calc-box .m-frac-input .num-input{border:1.5px solid var(--green-deep);width:76px;height:32px;margin:0;border-radius:5px;background:white;font:700 16px var(--num);text-align:center}
+    .calc-box .m-frac-input .num-input.inp-good{background:var(--green-soft)}
+    .calc-box .m-frac-input .num-input.inp-bad{border:2px dashed var(--red)}
+    .match-col{gap:0}
+    .match-node{font-size:15px;height:auto;margin-block:4px}
+    .match-node .m-expr{gap:.6em}
+    .mistake{padding:9px 12px;margin:8px 0 12px;background:var(--green-soft);border-radius:9px;color:var(--green-deep)}
+    .mistake b{font-size:13px}
+    .essay-area{min-height:114px;font:15px/1.55 var(--font)}
+    .kw-row{gap:5px}
+    .kw-pill{border-radius:8px}
+    .score-box strong{font-variant-numeric:tabular-nums}
+    .exam-grid .q-block .grade-mark{pointer-events:none}
+    .cvd-mode .match-node.paired{background:#d8efff}
+    @media screen and (max-width:640px){
+      .toolbar{position:relative;top:auto}
+      .toolbar-btns .btn{font-size:11.5px;padding:6px}
+      #q1 .mc-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .mc-opt{font-size:13px;padding:5px 2px;gap:4px}
+      .mc-opt .m-expr{gap:.22em}
+      .blank-sentence .m-expr{gap:.17em}
+      .slot{margin:0 1px;width:38px;min-width:32px}
+      .word-chip{min-width:44px}
+      .match-node .m-expr{gap:.4em}
+      .q-block{scroll-margin-top:10px}
+      .mistake .m-expr{gap:.3em}
+    }
+    @media print{
+      .toolbar,.stamp,.score-box,.q-pts,.explain,.grade-mark,.kw-row,.match-svg,.screen,.sr,.mc-opt:after,.match-node:after{display:none!important}
+      .sheet .exam-header{margin-bottom:3mm;padding-bottom:2mm}
+      .exam-grid{gap:6mm}
+      .col{gap:3mm}
+      .q-block{padding-bottom:2.5mm}
+      .q-head{line-height:1.4;font-size:9.5pt}
+      .q-head .q-num{flex:none}
+      .diagram svg{height:19mm}
+      .diagram{padding:.7mm;margin:1mm 0}
+      .blank-sentence,.calc-box,.mistake{margin:1mm 0;padding:1mm;font-size:9pt;gap:2mm}
+      .match-node,.mc-opt,.word-chip{font-size:8.5pt;min-height:0;padding:.7mm;gap:1mm}
+      .word-chip{min-width:11mm}
+      .mc-list .m-expr{gap:.28em}
+      .sheet .slot,.slot.current{outline:none;min-width:10mm;width:10mm;height:8mm}
+      .slot>*{visibility:hidden}
+      .calc-box .m-frac-input{gap:1.2mm}
+      .calc-box .m-frac-input input.num-input{width:15mm;height:6mm}
+      .sheet textarea.essay-area{height:31mm;min-height:0;font-size:9pt;resize:none}
+      .mistake b{font-size:8pt}
+      .guide{margin:1mm;font-size:7pt}
+      .q-block .mc-opt.selected .mc-circ{color:inherit!important}
+      .sheet .slot,.sheet .word-chip,.sheet .match-node,.sheet .mc-opt,.sheet .mc-circ{opacity:1!important;box-shadow:none!important}
+    }
+  </style>
 </head>
 <body>
   <div class="toolbar">
     <div class="toolbar-left">
       <span class="tag">UNIT 01 TEST</span>
-      <span id="state" aria-live="polite">1회차 · 6문항 · 100점</span>
+      <span id="state" aria-live="polite">1회차 · 8문항 · 100점</span>
     </div>
     <div class="toolbar-btns">
       <button type="button" class="btn" id="newTestBtn"><svg class="ico"><use href="#ico-refresh"></use></svg> 새 문제지로 바꾸기</button>
       <button type="button" class="btn primary" id="gradeBtn"><svg class="ico"><use href="#ico-check-circle"></use></svg> 채점하기</button>
       <button type="button" class="btn" id="retryWrongBtn" hidden><svg class="ico"><use href="#ico-refresh"></use></svg> 오답만 다시 풀기</button>
       <button type="button" class="btn" id="resetBtn"><svg class="ico"><use href="#ico-refresh"></use></svg> 초기화</button>
-      <button type="button" class="btn" onclick="window.print()"><svg class="ico"><use href="#ico-book"></use></svg> A4 시험지 인쇄</button>
+      <button class="btn" id="easyBtn" aria-pressed="false">쉬운 한국어</button> <button class="btn" id="cvdBtn" aria-pressed="false">색약 모드</button> <button type="button" class="btn" onclick="window.print()"><svg class="ico"><use href="#ico-book"></use></svg> A4 시험지 인쇄</button>
     </div>
   </div>
 
@@ -384,7 +457,7 @@
     <header class="exam-header">
       <div>
         <div class="exam-kicker">초등학교 6학년 1학기 수학 · 2022 개정 교육과정</div>
-        <h1 class="exam-title"><span class="u-badge">1단원</span> 분수의 나눗셈 단원평가</h1>
+        <h1 class="exam-title"><span class="u-badge">1단원</span> 분수의 나눗셈 실전 단원평가</h1>
       </div>
       <div class="student-meta">
         <div class="meta-box">이름 <input type="text" maxlength="25" aria-label="학생 이름"></div>
@@ -395,59 +468,204 @@
       </div>
     </header>
 
-<div class="exam-grid"><div class="col"><article class="q-block" id="q1" data-pts="15" aria-labelledby="head1"><svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><path d="M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6" fill="none" stroke="#dc2626" stroke-width="3.1" stroke-linecap="round"/></svg>
-<svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg><h2 class="q-head" id="head1"><span class="q-num">01</span><span><span class="q-type">4지선다</span> 빵 2개를 3명이 똑같이 나눕니다. 한 사람이 받는 양은 몇 개인가요?</span><span class="q-pts">15점</span></h2><div class="mc-list" data-q="q1" data-ans="1" role="group" aria-labelledby="head1"><button class="mc-opt" data-v="0" aria-pressed="false"><span class="mc-circ">1</span><span><span class="m-frac" aria-label="2분의 3"><span>3</span><span>2</span></span></span></button><button class="mc-opt" data-v="1" aria-pressed="false"><span class="mc-circ">2</span><span><span class="m-frac" aria-label="3분의 2"><span>2</span><span>3</span></span></span></button><button class="mc-opt" data-v="2" aria-pressed="false"><span class="mc-circ">3</span><span><span class="m-frac" aria-label="3분의 1"><span>1</span><span>3</span></span></span></button><button class="mc-opt" data-v="3" aria-pressed="false"><span class="mc-circ">4</span><span><span class="m-frac" aria-label="2분의 1"><span>1</span><span>2</span></span></span></button></div><div class="explain" id="exp-q1"><b class="earned"></b><strong>정답 ②</strong> 2 ÷ 3 = <span class="m-frac" aria-label="3분의 2"><span>2</span><span>3</span></span>입니다.</div></article><article class="q-block" id="q2" data-pts="15" aria-labelledby="head2"><svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><path d="M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6" fill="none" stroke="#dc2626" stroke-width="3.1" stroke-linecap="round"/></svg>
-<svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg><h2 class="q-head" id="head2"><span class="q-num">02</span><span><span class="q-type">빈칸 채우기</span> <span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span> ÷ 2를 곱셈으로 바꾸어 계산합니다. 약분한 답이 되도록 보기에서 순서대로 고르세요.</span><span class="q-pts">15점</span></h2><div class="blank-sentence"><span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span> ÷ 2 = <span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span> × <button class="slot" data-slot="0" data-ans="1/2" aria-label="빈칸 1">?</button> = <button class="slot" data-slot="1" data-ans="3/8" aria-label="빈칸 2">?</button></div><div class="chip-bank"><button class="word-chip" data-word="2">2</button><button class="word-chip" data-word="1/2"><span class="m-frac"><span>1</span><span>2</span></span></button><button class="word-chip" data-word="3/8"><span class="m-frac"><span>3</span><span>8</span></span></button><button class="word-chip" data-word="3/4"><span class="m-frac"><span>3</span><span>4</span></span></button></div><p class="guide screen">보기를 누르면 첫 빈칸에 들어갑니다. 채운 칸을 누르면 취소됩니다.</p><div class="explain" id="exp-q2"><b class="earned"></b><strong>1/2 · 3/8</strong> 2로 나누는 것은 <span class="m-frac" aria-label="2분의 1"><span>1</span><span>2</span></span>을 곱하는 것과 같습니다.</div></article><article class="q-block" id="q3" data-pts="20" aria-labelledby="head3"><svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><path d="M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6" fill="none" stroke="#dc2626" stroke-width="3.1" stroke-linecap="round"/></svg>
-<svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg><h2 class="q-head" id="head3"><span class="q-num">03</span><span><span class="q-type">4지선다</span> <span class="m-frac" aria-label="7분의 6"><span>6</span><span>7</span></span> ÷ 3의 계산 결과를 고르세요. 가장 간단한 분수로 나타냅니다.</span><span class="q-pts">20점</span></h2><div class="mc-list" data-q="q3" data-ans="2" role="group" aria-labelledby="head3"><button class="mc-opt" data-v="0" aria-pressed="false"><span class="mc-circ">1</span><span><span class="m-frac" aria-label="21분의 6"><span>6</span><span>21</span></span></span></button><button class="mc-opt" data-v="1" aria-pressed="false"><span class="mc-circ">2</span><span><span class="m-frac" aria-label="7분의 3"><span>3</span><span>7</span></span></span></button><button class="mc-opt" data-v="2" aria-pressed="false"><span class="mc-circ">3</span><span><span class="m-frac" aria-label="7분의 2"><span>2</span><span>7</span></span></span></button><button class="mc-opt" data-v="3" aria-pressed="false"><span class="mc-circ">4</span><span><span class="m-frac" aria-label="2분의 7"><span>7</span><span>2</span></span></span></button></div><div class="explain" id="exp-q3"><b class="earned"></b><strong>정답 ③</strong> <span class="m-frac" aria-label="7분의 6"><span>6</span><span>7</span></span>은 <span class="m-frac" aria-label="7분의 1"><span>1</span><span>7</span></span>이 6개이므로 셋으로 나누면 각각 <span class="m-frac" aria-label="7분의 1"><span>1</span><span>7</span></span>이 2개입니다.</div></article></div><div class="col"><article class="q-block" id="q4" data-pts="15" aria-labelledby="head4"><svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><path d="M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6" fill="none" stroke="#dc2626" stroke-width="3.1" stroke-linecap="round"/></svg>
-<svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg><h2 class="q-head" id="head4"><span class="q-num">04</span><span><span class="q-type">직접 입력</span> 리본 3 m를 4명에게 똑같이 나누면 한 사람에게 몇 m씩 돌아가나요? 분자와 분모를 입력하세요. 크기가 같은 분수도 정답입니다.</span><span class="q-pts">15점</span></h2><div class="calc-box">3 ÷ 4 = <span class="m-frac-input"><input id="inp-q4a" type="number" min="0" step="1" inputmode="numeric" aria-label="답의 분자"><input id="inp-q4b" type="number" min="1" step="1" inputmode="numeric" aria-label="답의 분모"></span> m</div><div class="explain" id="exp-q4"><b class="earned"></b><strong><span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span> m</strong> 3 ÷ 4 = <span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span>입니다. 크기가 같은 분수도 정답입니다.</div></article><article class="q-block" id="q5" data-pts="15" aria-labelledby="head5"><svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><path d="M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6" fill="none" stroke="#dc2626" stroke-width="3.1" stroke-linecap="round"/></svg>
-<svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg><h2 class="q-head" id="head5"><span class="q-num">05</span><span><span class="q-type">선 긋기</span> 계산식과 그 값이 같도록 하나씩 연결하세요.</span><span class="q-pts">15점</span></h2><p class="guide screen">왼쪽과 오른쪽을 하나씩 누르세요. 같은 짝을 다시 고르면 선이 지워집니다.</p><div class="match-wrap" id="matchWrap"><div class="match-col" id="leftCol"><button class="match-node" data-side="L" data-id="0" aria-pressed="false"><span class="m-frac" aria-label="5분의 4"><span>4</span><span>5</span></span> ÷ 2</button><button class="match-node" data-side="L" data-id="1" aria-pressed="false"><span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span> ÷ 3</button><button class="match-node" data-side="L" data-id="2" aria-pressed="false"><span class="m-frac" aria-label="3분의 2"><span>2</span><span>3</span></span> ÷ 2</button></div><svg class="match-svg" id="matchSvg" aria-hidden="true" preserveAspectRatio="none"></svg><div class="match-col" id="rightCol"><button class="match-node" data-side="R" data-id="1" aria-pressed="false"><span class="m-frac" aria-label="4분의 1"><span>1</span><span>4</span></span></button><button class="match-node" data-side="R" data-id="2" aria-pressed="false"><span class="m-frac" aria-label="3분의 1"><span>1</span><span>3</span></span></button><button class="match-node" data-side="R" data-id="0" aria-pressed="false"><span class="m-frac" aria-label="5분의 2"><span>2</span><span>5</span></span></button></div></div><div class="sr" id="matchStatus" aria-live="polite"></div><div class="explain" id="exp-q5"><b class="earned"></b><strong>차례로 <span class="m-frac" aria-label="5분의 2"><span>2</span><span>5</span></span>, <span class="m-frac" aria-label="4분의 1"><span>1</span><span>4</span></span>, <span class="m-frac" aria-label="3분의 1"><span>1</span><span>3</span></span></strong> 한 몫에 나누는 수를 곱하면 처음 분수가 됩니다.</div></article><article class="q-block" id="q6" data-pts="20" aria-labelledby="head6"><svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><path d="M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6" fill="none" stroke="#dc2626" stroke-width="3.1" stroke-linecap="round"/></svg>
-<svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg><h2 class="q-head" id="head6"><span class="q-num">06</span><span><span class="q-type">서술형</span> <span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span> ÷ 2를 계산하는 방법과 답을 설명하세요.</span><span class="q-pts">20점</span></h2><textarea class="essay-area" id="essayInput" aria-label="계산 방법과 답" placeholder="계산하는 방법과 답을 써 보세요."></textarea><p class="screen" style="font-size:12px;line-height:1.45;margin:6px 0">정답을 포함해 세 묶음 이상 들어가면 20점, 그 밖에 두 묶음 이상이면 10점입니다.</p><div class="kw-row" id="kwRow"><b>핵심어 확인</b><span class="kw-pill" data-kw="곱|×">곱하기</span><span class="kw-pill" data-kw="1/2|2분의1|이분의일">곱하는 분수</span><span class="kw-pill" data-kw="3/8|8분의3|팔분의삼">계산한 답</span><span class="kw-pill" data-kw="나누|÷|등분">나누기</span><output id="hits">0 / 4</output></div><div class="explain" id="exp-q6"><b class="earned"></b><strong>예시 답안</strong> 2로 나누는 것은 <span class="m-frac" aria-label="2분의 1"><span>1</span><span>2</span></span>을 곱하는 것과 같으므로 <span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span> × <span class="m-frac" aria-label="2분의 1"><span>1</span><span>2</span></span> = <span class="m-frac" aria-label="8분의 3"><span>3</span><span>8</span></span>입니다.<span class="hand-tip">정답을 포함해 세 묶음 이상 들어가면 20점, 그 밖에 두 묶음 이상이면 10점입니다. 핵심어만으로 내용의 정확성을 판단할 수 없으므로 예시 답안과 비교하세요.</span></div></article></div></div></main>
+<div class="exam-grid"><div class="col" id="col1"></div><div class="col" id="col2"></div></div>
+</main>
 <script>
-
 'use strict';
-const $=id=>document.getElementById(id);
-const all=(s,root=document)=>[...root.querySelectorAll(s)];
-const cards=all('.q-block'), slots=all('.slot'), chips=all('.word-chip');
-const pairs=new Map(), nodes=all('.match-node'), essay=$('essayInput');
-let selected=null;
-const left=id=>nodes.find(n=>n.dataset.side==='L'&&n.dataset.id===id);
-const right=id=>nodes.find(n=>n.dataset.side==='R'&&n.dataset.id===id);
+const $=id=>document.getElementById(id), all=(s,root=document)=>[...root.querySelectorAll(s)];
+const sets=[
+ {q1:[3,2],q2:[4,5,6],q3:[3,5,2],q4:[1,1,4,2],q5:[[4,5,2],[3,4,3],[2,3,2]],q6:[5,8,3],q7:[5,6,2,'오렌지주스','L','컵']},
+ {q1:[4,3],q2:[6,7,4],q3:[4,7,3],q4:[2,1,3,4],q5:[[6,7,3],[4,9,2],[3,5,3]],q6:[3,5,4],q7:[4,5,3,'색 테이프','m','조각']},
+ {q1:[2,5],q2:[8,9,6],q3:[5,6,4],q4:[1,3,5,6],q5:[[8,9,4],[6,11,3],[4,7,2]],q6:[7,10,2],q7:[3,7,4,'찰흙','kg','덩이']},
+ {q1:[5,4],q2:[6,11,9],q3:[2,9,3],q4:[3,1,2,5],q5:[[6,13,2],[8,11,4],[9,10,3]],q6:[4,9,3],q7:[5,8,3,'쌀','kg','봉지']}
+];
+const gcd=(x,y)=>y?gcd(y,x%y):x;
+function reduce(x,y){const g=gcd(x,y);return [x/g,y/g]}
+const frac=(a,b)=>'<span class="m-frac" aria-label="'+b+'분의 '+a+'"><span>'+a+'</span><span>'+b+'</span></span>';
+const mixed=(w,a,b)=>'<span class="m-mixed">'+w+frac(a,b)+'</span>';
+const math=expr=>'<span class="m-expr">'+expr+'</span>';
+const rotate=(a,n)=>a.slice(n%a.length).concat(a.slice(0,n%a.length));
+function particle(value,forms){
+ const end=String(value).trim().slice(-1),code=end.charCodeAt(0);
+ const final=code>=44032&&code<=55203?(code-44032)%28!==0:/[013678]/.test(end);
+ return forms[final?0:1];
+}
+const obj=v=>particle(v,'을를'),subject=v=>particle(v,'이가'),topic=v=>particle(v,'은는');
+let round=0,easy=false,graded=false,selected=null,observer,slotIndex=0;
+let prompts=[],solutions=[],answers={},chipValues=[],filled=[],nodes=[];
+const pairs=new Map(),left=id=>nodes.find(n=>n.dataset.side==='L'&&n.dataset.id===id),right=id=>nodes.find(n=>n.dataset.side==='R'&&n.dataset.id===id);
 const pressed=(button,on)=>button.setAttribute('aria-pressed',String(on));
-const reduced=matchMedia('(prefers-reduced-motion:reduce)');
-function jump(target){
-  target.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
+const state=()=> (round+1)+'회차 · 8문항 · 100점';
+function drawing(label,height,body){
+ return '<div class="data-box diagram"><svg viewBox="0 0 400 '+height+'" role="img" aria-label="'+label+'" xmlns="http://www.w3.org/2000/svg">'+body+'</svg></div>';
 }
-function setSlot(slot,word=''){
-  slot.dataset.val=word;
-  slot.classList.toggle('filled',!!word);
-  slot.textContent=word||'?';
-  const fraction=chips.find(chip=>chip.dataset.word===word)?.querySelector('.m-frac');
-  if(fraction)slot.replaceChildren(fraction.cloneNode(true));
-  slot.setAttribute('aria-label','빈칸 '+(+slot.dataset.slot+1)+(word?' '+word+' 취소':''));
+function pizzas(count,n){
+ let svg='';
+ const r=Math.min(39,176/count),step=2*Math.PI/n;
+ for(let j=0;j<count;j++){
+   const x=200+(j-(count-1)/2)*(r*2+9);
+   svg+='<g class="pizza" transform="translate('+x+' 46)"><circle r="'+(r+2)+'" fill="#f2ba72" stroke="#95542e" stroke-width="1.8"/>';
+   for(let i=0;i<n;i++){
+     const start=i*step-Math.PI/2,end=start+step,point=(p,k)=>[Math.cos(p)*k,Math.sin(p)*k].join(' ');
+     svg+='<path class="slice" d="M0 0 L'+point(start,r-2)+' A'+(r-2)+' '+(r-2)+' 0 0 1 '+point(end,r-2)+' Z" fill="'+(i?'#ffedbd':'var(--warm)')+'" stroke="#75431d" stroke-width="1.3"/>';
+     svg+='<g transform="rotate('+((i+.5)*360/n)+')"><circle cy="'+(-r*.59)+'" r="4.5" fill="#ca4830" stroke="#9d3822"/><path d="M-4 '+(-r*.34)+'q5 -6 9 0q-4 5 -9 0" fill="#39744f"/></g>';
+   }
+   svg+='</g>';
+ }
+ return drawing('피자 '+count+'판을 각각 '+n+'등분한 그림. 판마다 같은 위치에 한 조각씩 진하게 표시했습니다.',92,svg);
 }
-function syncChips(){
-  for(const chip of chips){
-    const used=slots.some(s=>s.dataset.val===chip.dataset.word);
-    chip.disabled=used;
-    chip.classList.toggle('used',used);
-  }
+function areaModel(a,b,n){
+ const w=282/b,h=88/n;
+ let svg='<defs><pattern id="shade" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7L7 0" stroke="white" stroke-opacity=".65" stroke-width="2"/></pattern></defs>';
+ for(let j=0;j<n;j++)for(let i=0;i<b;i++){
+   const rect=' x="'+(29+i*w)+'" y="'+(8+j*h)+'" width="'+w+'" height="'+h+'"';
+   svg+='<rect class="cell'+(i<a?' painted':'')+'"'+rect+' fill="'+(i>=a?'#fff':j?'var(--green-pastel)':'var(--green-deep)')+'" stroke="#425770" stroke-width="1.2"/>';
+   if(i<a&&!j)svg+='<rect'+rect+' fill="url(#shade)"/>';
+ }
+ svg+='<path d="M319 9h6v'+(h-2)+'h-6" fill="none" stroke="var(--green-deep)" stroke-width="2"/><text x="333" y="'+(13+h/2)+'" fill="var(--green-deep)" font-size="14" font-weight="700">한 줄</text>';
+ return drawing('전체 '+b+'열 중 '+a+'열을 칠하고 가로로 '+n+'등분한 직사각형. 칠한 부분의 첫 줄에 빗금이 있습니다.',104,svg);
 }
-for(const list of all('.mc-list')){
-  list.onclick=e=>{
-    const opt=e.target.closest('.mc-opt');
-    if(!opt)return;
-    for(const btn of list.children){
-      btn.classList.toggle('selected',btn===opt);
-      pressed(btn,btn===opt);
-    }
-  };
+function ribbon(a,b){
+ const w=344/b,end=28+a*w;
+ let svg='<path d="M28 56H372" stroke="#29445e" stroke-width="2"/><path d="M28 15 H'+end+' L'+(end-8)+' 28 L'+end+' 41 H28 Z" fill="var(--green-pastel)" stroke="var(--green-deep)" stroke-width="1.8"/><path d="M34 21H'+(end-10)+'M34 35H'+(end-10)+'" stroke="var(--green-deep)" stroke-dasharray="4 3"/>';
+ for(let i=0;i<=b;i++){const x=28+i*w;svg+='<path class="tick" d="M'+x+' 47V65" stroke="#29445e" stroke-width="1.7"/>'}
+ svg+='<path d="M'+end+' 8V64" stroke="var(--green-deep)" stroke-width="2" stroke-dasharray="3 2"/><circle cx="'+end+'" cy="56" r="4" fill="var(--green-deep)"/><g text-anchor="middle" font-size="14" font-weight="700" fill="#29445e"><text x="28" y="82">0</text><text x="372" y="82">1 m</text></g>';
+ return drawing('1 m를 '+b+'등분한 자에서 리본은 0부터 '+a+'번째 눈금까지입니다.',87,svg);
 }
-for(const chip of chips)chip.onclick=()=>{
-  const slot=slots.find(s=>!s.dataset.val);
-  if(!slot)return;
-  setSlot(slot,chip.dataset.word);syncChips();
-};
-for(const slot of slots)slot.onclick=()=>{setSlot(slot);syncChips()};
+function card(i,kind,normal,simple,content,solution){
+ prompts[i]=[normal,simple];solutions[i]=solution;
+ const pts=i<=4?10:15;
+ return '<article class="q-block" id="q'+i+'" data-pts="'+pts+'" aria-labelledby="head'+i+'">'+"<svg class=\"grade-mark mark-o\" viewBox=\"0 0 46 46\" aria-hidden=\"true\"><path d=\"M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"3.1\" stroke-linecap=\"round\"/></svg>\n<svg class=\"grade-mark mark-x\" viewBox=\"0 0 46 46\" aria-hidden=\"true\"><path d=\"M38 5 Q28 21 9 41\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"3.8\" stroke-linecap=\"round\"/></svg>"+'<h2 class="q-head" id="head'+i+'"><span class="q-num">0'+i+'</span><span><span class="q-type">'+kind+'</span> <span class="prompt"></span></span><span class="q-pts">'+pts+'점</span></h2>'+content+'<div class="explain" id="exp-q'+i+'"></div></article>';
+}
+function choices(i,options,offset){
+ const values=rotate(options,offset);
+ answers[i]=values.indexOf(options[0]);
+ return '<div class="mc-list">'+values.map((v,j)=>'<button class="mc-opt" data-v="'+j+'" aria-pressed="false"><span class="mc-circ">'+(j+1)+'</span>'+v+'</button>').join('')+'</div>';
+}
+function inputs(i,unit=''){
+ const field=(key,name)=>'<input class="num-input" autocomplete="off" id="'+key+i+'" aria-label="'+i+'번 '+name+'" inputmode="numeric" maxlength="7">';
+ return '<div class="calc-box response"><span>답</span><span class="m-frac-input">'+field('num','분자')+field('den','분모')+'</span>'+unit+'</div>';
+}
+function essay(i,labels){
+ return '<textarea class="essay-area" id="essay'+i+'" aria-labelledby="head'+i+'" placeholder="식과 설명을 함께 쓰세요. 분수는 / 로 쓸 수 있어요."></textarea><div class="kw-row"><b>확인할 내용</b>'+labels.map(x=>'<span class="kw-pill">'+x+'</span>').join('')+'<output aria-live="polite"></output></div>';
+}
+function readPrompt(){
+ all('.prompt').forEach((node,i)=>node.innerHTML=prompts[i+1][easy?1:0]);
+ pressed($('easyBtn'),easy);
+}
+function build(){
+ const k=round%sets.length,z=sets[k];
+ let [a,b]=z.q1;
+ const first=card(1,'그림 나눗셈','피자 '+a+'판을 '+b+'명이 똑같이 나눕니다. 한 사람이 받는 양은 몇 판인가요?',
+ '피자 '+a+'판이 있어요. '+b+'명이 똑같이 나눠 먹어요. 한 명은 몇 판을 먹나요?',
+ pizzas(a,b)+choices(1,[[a,b],[b,a],[1,b],[a,a+b]].map(v=>frac(...v)+' 판'),k+2),
+ '한 판을 '+b+'등분한 조각을 한 사람당 '+a+'개씩 받습니다. '+math(a+' ÷ '+b+' = '+frac(a,b))+'판입니다.');
+ let n;[a,b,n]=z.q2;
+ const simple=reduce(a,b*n);
+ answers[2]=['1/'+n,simple.join('/')];
+ chipValues=rotate([answers[2][0],answers[2][1],n+'/1',a+'/'+(b*n)],k+1);
+ const second=card(2,'수식 칩','나눗셈을 곱셈으로 바꾸고, 계산한 결과를 약분하세요.','곱할 분수와 끝까지 약분한 답을 차례로 골라요.',
+ '<div class="blank-sentence">'+math(frac(a,b)+' ÷ '+n+' = '+frac(a,b)+' × <button class="slot" aria-label="곱하는 분수"></button> = <button class="slot" aria-label="약분한 답"></button>')+'</div><div class="chip-bank">'+chipValues.map((v,i)=>'<button class="word-chip" data-chip="'+i+'">'+frac(...v.split('/'))+'</button>').join('')+'</div><p class="guide">칩을 차례로 누르세요. 채운 칸을 누르면 비울 수 있어요.</p>',
+ math(frac(a,b)+' × '+frac(1,n)+' = '+frac(a,b*n)+' = '+frac(...simple))+'입니다. 분자와 분모를 '+gcd(a,b*n)+(gcd(a,b*n)===3?'으로':'로')+' 나누어 약분합니다.');
+ [a,b,n]=z.q3;
+ const expr=(x,y,d,u,v)=>math(frac(x,y)+' ÷ '+d+' = '+frac(u,v));
+ const third=card(3,'넓이 모형','전체 넓이는 1입니다. 색칠한 부분을 가로로 똑같이 나눴습니다. 빗금 친 한 줄의 식과 몫을 고르세요.',
+ '전체 넓이는 1이에요. 색칠한 곳을 가로로 똑같이 나눴어요. 빗금 친 첫 줄의 식과 답을 고르세요.',
+ areaModel(a,b,n)+choices(3,[expr(a,b,n,...reduce(a,b*n)),expr(a,b,n,a*n,b),expr(1,b,n,1,b*n),expr(a,b,b,a,b*b)],k+1),
+ '색칠한 부분은 '+frac(a,b)+'이고 가로줄은 '+n+'줄입니다. '+expr(a,b,n,...reduce(a,b*n))+'입니다.');
+ let [w,u,v,d]=z.q4;answers[4]=reduce(w*v+u,v*d);
+ const eq=math(mixed(w,u,v)+' ÷ '+d);
+ const fourth=card(4,'대분수',eq+'의 몫을 기약분수로 나타내세요.',eq+obj(d)+' 계산해요. 더 약분할 수 없는 분수로 쓰세요.',inputs(4),
+ math(mixed(w,u,v)+' = '+frac(w*v+u,v))+'이므로 '+math(frac(w*v+u,v)+' × '+frac(1,d)+' = '+frac(...answers[4]))+'입니다.');
+ $('col1').innerHTML=first+second+third+fourth;
+ const matches=z.q5.map(([x,y,m],j)=>[math(frac(x,y)+' ÷ '+m),frac(...reduce(x,y*m)),j]);
+ const side=(arr,i)=>arr.map(item=>'<button class="match-node" aria-pressed="false" data-side="'+(i?'R':'L')+'" data-id="'+item[2]+'">'+item[i]+'</button>').join('');
+ const fifth=card(5,'선 긋기','계산식과 그 몫을 하나씩 연결하세요.','왼쪽 식을 누르고 오른쪽에서 답을 찾아 눌러요.',
+ '<p class="guide">양쪽에서 하나씩 고르세요. 같은 짝을 다시 누르면 선이 사라져요.</p><div class="match-wrap" id="matchWrap"><div class="match-col" id="leftCol">'+side(matches,0)+'</div><svg id="matchSvg" preserveAspectRatio="none" class="match-svg" aria-hidden="true"></svg><div class="match-col" id="rightCol">'+side(rotate(matches,k%2+1),1)+'</div></div><div class="sr" id="matchStatus" aria-live="polite"></div>',
+ matches.map(row=>row[0]+' = '+row[1]).join('　'));
+ [a,b,n]=z.q6;answers[6]=reduce(a,b*n);
+ const sixth=card(6,'자료 해석','자에 놓인 리본을 '+n+'조각으로 똑같이 자릅니다. 한 조각의 길이는 몇 m인가요? 기약분수로 쓰세요.',
+ '리본 끝의 눈금을 보세요. 리본을 '+n+'조각으로 똑같이 잘라요. 한 조각은 몇 m인가요? 끝까지 약분해요.',
+ ribbon(a,b)+inputs(6,'m'),'1 m를 '+b+'등분한 눈금 '+a+'칸입니다. '+math(frac(a,b)+' ÷ '+n+' = '+frac(...answers[6]))+' m입니다.');
+ const [x,y,m,noun,unit,group]=z.q7;
+ answers[7]=reduce(x,y*m);
+ const context=noun+' '+frac(x,y)+' '+unit+(unit==='kg'?'을':'를')+' '+m+group+'에';
+ const story=k===0||k===3?context+' 똑같이 나눠 담습니다.':noun+' '+frac(x,y)+' '+unit+(unit==='kg'?'을':'를')+' 똑같이 '+m+group+(k===1?'으로':'로')+' 나눕니다.';
+ const seventh=card(7,'서술형',story+' 한 '+group+'의 양은 얼마인가요? 식을 세우고 계산 과정을 설명하세요.',
+ story+' 한 '+group+'에 얼마씩 돌아갈까요? 식과 푸는 방법을 함께 써요.',
+ essay(7,['나눗셈식','계산 과정','계산한 답']),
+ math(frac(x,y)+' ÷ '+m+' = '+frac(x,y)+' × '+frac(1,m)+' = '+frac(...answers[7]))+' '+unit+'입니다. '+m+obj(m)+' 나누는 수로 쓸 때는 '+frac(1,m)+obj(1)+' 곱합니다.');
+ const error=mistakes[k];
+ const eighth=card(8,'논술형',error.name+topic(error.name)+' 다음과 같이 풀었습니다. 잘못된 까닭을 설명하고 바른 식과 답을 쓰세요.',
+ error.name+subject(error.name)+' 푼 식을 보세요. 어디가 틀렸나요? 식을 고쳐 답을 쓰고 왜 그런지 설명해요.',
+ '<div class="mistake"><b>'+error.name+'의 풀이</b>'+math(error.shown)+'</div>'+essay(8,['잘못된 부분','바른 식','바른 답']),error.solution);
+ $('col2').innerHTML=fifth+sixth+seventh+eighth;
+ readPrompt();
+}
+
+const mistakes=[
+ {name:'민수',shown:frac(3,4)+' ÷ 2 = '+frac(3,4)+' × 2 = '+frac(6,4),
+  label:'나누는 수의 역수',answer:[3,8],fix:'3/4 × 1/2',
+  reason:/역수|뒤집|거꾸로|반으로|절반|분모.{0,8}(곱|2)|2.{0,10}(그대로|곱한|곱하|곱했|곱하면|곱해|아니)|1\/2.{0,7}곱/,
+  equations:['3/4×1/2','1/2×3/4','3/(4×2)'],
+  solution:'2를 그대로 곱하면 양이 2배가 됩니다. 둘로 똑같이 나누려면 절반을 구해야 합니다. '+math(frac(3,4)+' ÷ 2 = '+frac(3,4)+' × '+frac(1,2)+' = '+frac(3,8))+'입니다.'},
+ {name:'지윤',shown:mixed(1,2,3)+' ÷ 2 = '+frac(2,3)+' ÷ 2 = '+frac(1,3),
+  label:'자연수 부분',answer:[5,6],fix:'5/3 ÷ 2',
+  reason:/자연수|가분수|정수 부분|1.{0,8}(빠|빼|잊|더|놓|포함)|대분수.{0,8}(바꾸|고치|변환)/,
+  equations:['5/3÷2','5/3×1/2','1/2×5/3','1/2+1/3','(1+2/3)÷2'],
+  solution:'자연수 1을 빼놓았습니다. '+math(mixed(1,2,3)+' = '+frac(5,3))+'이므로 '+math(frac(5,3)+' ÷ 2 = '+frac(5,3)+' × '+frac(1,2)+' = '+frac(5,6))+'입니다.'},
+ {name:'하늘',shown:'5 ÷ 3 = '+frac(3,5),
+  label:'두 수의 순서',answer:[5,3],fix:'5 ÷ 3',
+  reason:/순서|뒤집|거꾸로|바뀌|바꿔|바꾸|바꾼|뒤바|분자|분모|나누어지는 수|나눠지는 수/,
+  equations:['5÷3=5/3','5×1/3','1/3×5'],
+  solution:'분자와 분모의 자리가 바뀌었습니다. 5가 분자, 3이 분모이므로 '+math('5 ÷ 3 = '+frac(5,3))+'입니다.'},
+ {name:'서우',shown:frac(4,5)+' ÷ 2 = '+frac(4,10)+' = '+frac(2,10),
+  label:'분자와 분모의 약분',answer:[2,5],fix:'4/10 = 2/5',
+  reason:/약분|분자만|분모도|분모.{0,8}(같|나누|나눠|그대로)|같은 수|둘 다|분자와 분모/,
+  equations:['4/10=2/5','4/5×1/2','1/2×4/5','(4÷2)/(10÷2)','4/5÷2=2/5'],
+  solution:'분자만 2로 나누었습니다. 약분하려면 분모도 같은 수로 나눕니다. '+math(frac(4,5)+' ÷ 2 = '+frac(4,10)+' = '+frac(2,5))+'입니다.'}
+];
+function normalizeMath(value){
+ return value.normalize('NFKC').replace(/[⁄∕]/g,'/').replace(/[＊*xX·]/g,'×')
+   .replace(/(\d+)\s*분의\s*(\d+)/g,'$2/$1')
+   .replace(/\s+/g,' ').replace(/\s*([×÷/=()+])\s*/g,'$1').trim();
+}
+function containsMath(text,expr){
+ const escaped=expr.replace(/[.*+?^$(){}|[\]\\]/g,'\\$&');
+ return new RegExp('(?:^|[^0-9./−-])'+escaped+'(?![0-9/]|\\.\\d)').test(text);
+}
+function finalAnswer(text,value){
+ // Only a standalone final fraction counts, never an operand in the next calculation.
+ const fractions=[...text.matchAll(/(^|[^\d./−-])(\d+)\/(\d+)(?![\d/]|[.]\d|[×÷+=])/g)];
+ if(!fractions.length)return false;
+ const last=fractions.at(-1);
+ return +last[2]===value[0] && +last[3]===value[1];
+}
+function written(i){
+ const text=normalizeMath($('essay'+i).value),has=expr=>containsMath(text,expr);
+ const k=round%sets.length;
+ let hit,labels;
+ if(i===7){
+   const [a,b,n]=sets[k].q7,f=a+'/'+b,reciprocal='1/'+n;
+   const division=has(f+'÷'+n)||has('('+f+')/'+n)||(has(f)&&has(String(n))&&/나누|나눠|등분/.test(text));
+   const product=has(f+'×'+reciprocal)||has(reciprocal+'×'+f)||has(a+'/('+b+'×'+n+')');
+   const reason=product||has(reciprocal)&&/곱/.test(text)||/분모.{0,12}곱/.test(text)&&has(String(n));
+   hit=[division,reason,finalAnswer(text,answers[7])];
+   labels=[f+' ÷ '+n,reciprocal+' 곱하기',answers[7].join('/')];
+ }else{
+   const m=mistakes[k],answer=m.answer.join('/');
+   const mixedThird=k===2&&/(?:5÷3|5\/3)=1(?:과| )\s*2\/3(?![0-9/])/.test(text);
+   const fixed=mixedThird||m.equations.some(has)||has(['3/4÷2','1과2/3÷2','5÷3','4/5÷2'][k]+'='+answer);
+   const reason=m.reason.test(text);
+   hit=[reason,fixed,finalAnswer(text,m.answer)||(mixedThird&&finalAnswer(text,[2,3]))];
+   labels=[m.label,m.fix,answer];
+ }
+ const row=$('q'+i);
+ all('.kw-pill',row).forEach((el,j)=>{el.textContent=labels[j];el.classList.toggle('hit',!!hit[j])});
+ row.querySelector('output').textContent=hit.filter(Boolean).length+' / 3';
+ const count=hit.filter(Boolean).length;
+ return hit[2]?count*5:Math.min(10,count*5);
+}
 function drawLines(){
   const svg=$('matchSvg'),rect=svg.getBoundingClientRect();
   if(!rect.width)return;
@@ -460,6 +678,10 @@ function drawLines(){
     line.setAttribute('d','M'+x1+' '+y+' C'+(x1+w*.42)+' '+y+' '+(x1+w*.58)+' '+z+' '+x2+' '+z);
     line.setAttribute('class',l===r?'pair-ok':'pair-miss');
     svg.append(line);
+    for(const [x,y0] of [[x1,y],[x2,z]]){
+      const dot=document.createElementNS(svg.namespaceURI,'circle');
+      dot.setAttribute('cx',x);dot.setAttribute('cy',y0);dot.setAttribute('r','3.5');svg.append(dot);
+    }
   }
 }
 function syncPairs(){
@@ -475,6 +697,9 @@ function syncPairs(){
   $('matchStatus').textContent=names.join(', ')||'연결한 선이 없습니다.';
   drawLines();
 }
+window.addEventListener('resize',drawLines);
+window.addEventListener('afterprint',drawLines);
+function bindLines(){
 for(const node of nodes)node.onclick=()=>{
   if(!selected||selected.dataset.side===node.dataset.side){
     selected=selected===node?null:node;
@@ -488,200 +713,112 @@ for(const node of nodes)node.onclick=()=>{
   }
   syncPairs();
 };
-const matchObserver=new ResizeObserver(drawLines);
-matchObserver.observe($('matchWrap'));
-nodes.forEach(node=>matchObserver.observe(node));
-function checkKeywords(){
-  const text=essay.value.normalize('NFKC').replace(/\s+/g,' ').replace(/(\d)\s*(\/|분의)\s*(?=\d)/g,'$1$2');
-  let count=0;
-  for(const p of all('.kw-pill')){
-    const hit=p.dataset.kw.split('|').some(k=>{if(!/\d/.test(k))return text.includes(k);return new RegExp('(^|[^0-9./])'+k+'(?![0-9/]|[.][0-9])').test(text)});
-    p.classList.toggle('hit',hit);if(hit)count++;
-  }
-  $('hits').textContent=count+' / 4';
-  return count;
+observer=new ResizeObserver(drawLines);
+observer.observe($('matchWrap'));observer.observe($('matchSvg'));
+nodes.forEach(node=>observer.observe(node));
+
 }
-essay.addEventListener('input',checkKeywords);
-function result(el,ok,prefix){
-  el.classList.add(prefix+(ok?'-good':'-bad'));
-  el.setAttribute('aria-invalid',String(!ok));
+function syncChips(){
+ all('.slot').forEach((b,i)=>{
+   const v=filled[i];b.classList.toggle('filled',!!v);b.classList.toggle('current',!v&&slotIndex===i);
+   b.innerHTML=v?frac(...v.split('/')):'?';
+   b.setAttribute('aria-label',(i?'약분한 답':'곱하는 분수')+(v?' '+v+' 지우기':' 빈칸'));
+ });
+ all('.word-chip').forEach((el,i)=>{
+   const used=filled.includes(chipValues[i]);el.disabled=used;el.classList.toggle('used',used);
+ });
 }
-function scoreCard(card){
-  const list=card.querySelector('.mc-list');
-  if(list){
-    const answer=list.children[list.dataset.ans];
-    answer.classList.add('ans-good');
-    const choice=list.querySelector('.selected');
-    if(choice&&choice!==answer)choice.classList.add('ans-bad');
-    return choice===answer?+card.dataset.pts:0;
-  }
-  if(card.id==='q2'){
-    for(const s of slots)result(s,s.dataset.val===s.dataset.ans,'slot');
-    return slots.every(s=>s.dataset.val===s.dataset.ans)?15:0;
-  }
-  if(card.id==='q4'){
-    const a=$('inp-q4a'),b=$('inp-q4b'),av=Number(a.value),bv=Number(b.value);
-    const ok=a.value.trim()!=='' && b.value.trim()!=='' && Number.isSafeInteger(av) && Number.isSafeInteger(bv) && av>0 && bv>0 && av*currentSet.q4[2]*currentSet.q4[3]===bv*(currentSet.q4[0]*currentSet.q4[2]+currentSet.q4[1]);
-    result(a,ok,'inp');result(b,ok,'inp');return ok?15:0;
-  }
-  if(card.id==='q5'){
-    selected=null;syncPairs();
-    return ['0','1','2'].every(k=>pairs.get(k)===k)?15:0;
-  }
-  const hits=checkKeywords();
-  return hits>=3 && all('.kw-pill')[2].classList.contains('hit')?20:hits>=2?10:0;
+function wire(){
+ all('.mc-opt').forEach(el=>el.onclick=()=>all('.mc-opt',el.parentNode).forEach(b=>{
+   pressed(b,b===el);b.classList.toggle('selected',b===el)
+ }));
+ all('.slot').forEach((el,i)=>el.onclick=()=>{filled[i]=null;slotIndex=i;syncChips()});
+ all('.word-chip').forEach((el,i)=>el.onclick=()=>{
+   if(filled.every(Boolean))return;
+   filled[slotIndex]=chipValues[i];slotIndex=filled.findIndex(x=>!x);syncChips();
+ });
+ syncChips();
+ nodes=all('.match-node');
+ bindLines();
+ syncPairs();
 }
-function lock(card,value){
-  for(const el of all('input,button,textarea',card))el.disabled=value;
+function scoreCard(i){
+ const card=$('q'+i);
+ if(i===1||i===3){
+   const selected=card.querySelector('.selected');
+   if(!selected)return 0;
+   const ok=+selected.dataset.v===answers[i];
+   selected.classList.add(ok?'ans-good':'ans-bad');return ok?10:0;
+ }
+ if(i===2){
+   const right=filled.map((x,j)=>x===answers[2][j]);
+   all('.slot').forEach((el,j)=>el.classList.add(right[j]?'slot-good':'slot-bad'));
+   return right.filter(Boolean).length*5;
+ }
+ if(i===4||i===6){
+   const valid=all('input',card).map((el,j)=>{
+     const v=el.value.normalize('NFKC').trim();
+     const ok=/^\d+$/.test(v)&&Number(v)===answers[i][j];
+     el.classList.add(ok?'inp-good':'inp-bad');return ok;
+   });
+   return valid.every(Boolean)?Number(card.dataset.pts):0;
+ }
+ if(i===5)return [...pairs].filter(([l,r])=>l===r).length*5;
+ return written(i);
 }
-function clearCard(card){
-  lock(card,false);
-  card.classList.remove('is-right','is-wrong','hide-correct');
-  card.querySelector('.explain').classList.remove('show');
-  for(const el of all('input,textarea,button',card)){
-    el.classList.remove('ans-good','ans-bad','slot-good','slot-bad','inp-good','inp-bad','selected');
-    el.removeAttribute('aria-invalid');
-    if(el.matches('input,textarea'))el.value='';
-    if(el.hasAttribute('aria-pressed'))pressed(el,false);
-  }
-  if(card.id==='q2'){slots.forEach(s=>setSlot(s));syncChips()}
-  if(card.id==='q5'){selected=null;pairs.clear();syncPairs()}
-  if(card.id==='q6')checkKeywords();
+function clearResult(){
+ $('scoreVal').textContent='—';$('scoreBox').classList.remove('graded');
+ $('stamp').classList.remove('show');$('gradeBtn').disabled=false;$('retryWrongBtn').hidden=true;
+ $('state').textContent=state();graded=false;
 }
-function showEssayNumbers(graded){
-  const pills=all('.kw-pill');
-  pills[1].textContent=graded?pills[1].dataset.answer:'곱하는 분수';
-  pills[2].textContent=graded?pills[2].dataset.answer:'계산한 답';
-}
-function clearScore(){
-  showEssayNumbers(false);
-  $('scoreBox').classList.remove('graded');$('scoreVal').textContent='—';
-  $('stamp').classList.remove('show');$('retryWrongBtn').hidden=true;
-  $('gradeBtn').disabled=false;
+function render(){
+ observer?.disconnect();selected=null;pairs.clear();filled=[null,null];slotIndex=0;
+ clearResult();build();wire();
 }
 $('gradeBtn').onclick=()=>{
-  let total=0;
-  for(const card of cards){
-    card.classList.remove('hide-correct');
-    const points=scoreCard(card);
-    total+=points;
-    card.classList.add(points===+card.dataset.pts?'is-right':'is-wrong');
-    card.querySelector('.earned').textContent=points+' / '+card.dataset.pts+'점';
-    card.querySelector('.explain').classList.add('show');
-    lock(card,true);
-  }
-  $('scoreVal').textContent=total;
-  $('scoreBox').classList.add('graded');
-  showEssayNumbers(true);
-  $('stampScore').textContent=total+'점';
-  $('stampText').textContent=total>=85?'참 잘했어요!':total>=60?'조금만 더!':'다시 도전!';
-  $('stamp').classList.add('show');
-  $('retryWrongBtn').hidden=total===100;
-  $('gradeBtn').disabled=true;
-  $('state').textContent=total+'점 · '+all('.is-right').length+'문항 정답';
-  window.scrollTo(0,0);
+ if(graded)return;
+ let total=0;
+ all('.q-block').forEach((card,j)=>{
+   const i=j+1,pts=scoreCard(i),ok=pts===+card.dataset.pts;
+   total+=pts;card.classList.remove('hide-correct');card.classList.toggle('is-right',ok);card.classList.toggle('is-wrong',!ok);
+   const e=$('exp-q'+i);
+   e.innerHTML='<b class="earned">'+pts+' / '+card.dataset.pts+'점</b>'+solutions[i]+(i>6?'<span class="hand-tip">식과 핵심어를 기준으로 채점했어요. 설명은 예시 답안과 비교하세요.</span>':'');
+   e.classList.add('show');all('button,input,textarea',card).forEach(b=>b.disabled=true);
+ });
+ graded=true;$('scoreVal').textContent=total;$('scoreBox').classList.add('graded');
+ $('stampScore').textContent=total+'점';$('stampText').textContent=total===100?'참 잘했어요!':total>=80?'잘했어요!':'다시 확인해요';
+ $('stamp').classList.add('show');$('retryWrongBtn').hidden=total===100;$('gradeBtn').disabled=true;
+ $('state').textContent=(round+1)+'회차 · '+total+'점 · '+all('.is-right').length+'문항 정답';
+ window.scrollTo(0,0);
 };
 $('retryWrongBtn').onclick=()=>{
-  for(const card of cards){
-    if(card.classList.contains('is-right'))card.classList.add('hide-correct');
-    else clearCard(card);
-  }
-  clearScore();
-  $('state').textContent='다시 풀기 · 정답 점수 유지';
-  const first=document.querySelector('.q-block:not(.hide-correct)');
-  first.querySelector('button,input,textarea').focus({preventScroll:true});jump(first);
-};
-$('resetBtn').onclick=()=>{
-  cards.forEach(clearCard);clearScore();
-  document.querySelector('.meta-box input').value='';
-  $('state').textContent=round+'회차 · 6문항 · 100점';
-  window.scrollTo(0,0);
-};
-
-// 네 유형 묶음은 모두 자연수로 나누며 회차마다 모든 문항의 숫자가 바뀝니다.
-const sets=[
- {q1:[7,4],q2:[4,5,6],q3:[6,7,3],q4:[1,1,4,2],q5:[[4,5,2],[3,4,3],[2,3,2]],q6:[5,6,2]},
- {q1:[8,5],q2:[6,7,4],q3:[8,9,4],q4:[2,1,3,4],q5:[[6,7,3],[4,9,2],[3,5,3]],q6:[4,5,3]},
- {q1:[9,7],q2:[8,9,6],q3:[9,10,3],q4:[1,3,5,6],q5:[[8,9,4],[6,11,3],[4,7,2]],q6:[3,7,4]},
- {q1:[11,6],q2:[6,11,9],q3:[4,5,2],q4:[3,1,2,5],q5:[[6,13,2],[8,11,4],[9,10,3]],q6:[5,8,3]}
-];
-let round=1, currentSet=sets[0];
-const fraction=(a,b)=>`<span class="m-frac" aria-label="${b}분의 ${a}"><span>${a}</span><span>${b}</span></span>`;
-const gcd=(a,b)=>b?gcd(b,a%b):a;
-const reducedFraction=(a,b)=>{const g=gcd(a,b);return [a/g,b/g]};
-const answerMarkup=(id,html)=>{$('exp-q'+id).innerHTML='<b class="earned"></b>'+html};
-const question=(id,kind,html)=>{const title=$('head'+id).children[1];title.dataset.original=title.innerHTML=`<span class="q-type">${kind}</span> ${html}`};
-function renderChoices(q,values,correct){
- const list=$('q'+q).querySelector('.mc-list');list.dataset.ans=correct;
- values.forEach(([a,b],i)=>{list.children[i].lastElementChild.innerHTML=fraction(a,b)});
-}
-function rotate(values,offset){
-  const start=offset%values.length;
-  return values.slice(start).concat(values.slice(0,start));
-}
-let easy=false;
-function refreshQuestions(){
- for(const el of all('.q-block h2 > :nth-child(2)')){
-  if(!el.dataset.original)continue;
-  el.innerHTML=easy?el.dataset.original.replace('똑같이 나눕니다.','똑같이 나눠요.').replace('한 사람이 받는 양은 몇 개인가요?', '한 명은 몇 개를 받나요?').replace('식을 곱셈으로 바꾸어 계산합니다. 약분한 답이 되도록 보기에서 순서대로 고르세요.', '를 곱셈으로 바꿔요. 곱할 분수와 약분한 답을 골라요.').replace('의 계산 결과를 고르세요. 가장 간단한 분수로 나타냅니다.', '를 계산해요. 가장 간단한 분수를 골라요.').replace('한 사람의 몫을 분수로 쓰세요. 크기가 같은 분수도 정답입니다.', '한 명이 받는 길이를 분수로 써요. 같은 값도 맞아요.').replace('하나에 얼마씩 돌아가는지 곱셈을 이용해 설명하세요.', '하나에 얼마씩 담을까요? 곱셈으로 풀이를 써요.').replace('선물 하나에 얼마씩 담을까요?', '선물 하나에 몇 m씩 쓸까요?'):el.dataset.original;
- }
-}
-function renderSet(set){
- const variant=(round-1)%sets.length;
- const answerIndex=position=>(position+4-variant)%4;
- const number=position=>String.fromCharCode(0x2460+answerIndex(position));
- let [a,b]=set.q1; let n;
- question(1,'4지선다',`빵 ${a}개를 ${b}명이 똑같이 나눕니다. 한 사람이 받는 양은 몇 개인가요?`);
- renderChoices(1,rotate([[b,a],[a,b],[1,b],[1,a]],variant),answerIndex(1));
- answerMarkup(1,`<strong>정답 ${number(1)}</strong> ${a} ÷ ${b} = ${fraction(a,b)}입니다.`);
- [a,b,n]=set.q2;
- const [ca,cb]=reducedFraction(a,b*n),first=`1/${n}`,last=`${ca}/${cb}`;
- question(2,'빈칸 채우기',`${fraction(a,b)} ÷ ${n} 식을 곱셈으로 바꾸어 계산합니다. 보기에서 순서대로 고르세요.`);
- const blank=$('q2').querySelector('.blank-sentence');
- // Reuse the original slot elements so their event handlers remain attached.
- blank.replaceChildren();blank.insertAdjacentHTML('beforeend',`${fraction(a,b)} ÷ ${n} = ${fraction(a,b)} × `);
- blank.append(slots[0]);blank.append(' = ');blank.append(slots[1]);
- slots[0].dataset.ans=first;slots[1].dataset.ans=last;
- rotate([String(n),first,last,`${a}/${b}`],variant).forEach((value,i)=>{
-   chips[i].dataset.word=value;const parts=value.split('/');
-   chips[i].innerHTML=parts.length===2?fraction(parts[0],parts[1]):value;
+ const keep=all('.q-block').map(card=>card.classList.contains('is-right'));
+ const saved=all('.q-block').map(card=>all('input,textarea',card).map(x=>x.value));
+ const oldSlots=filled.slice(),oldPairs=[...pairs],oldChoices=[1,3].map(i=>$('q'+i).querySelector('.selected')?.dataset.v);
+ render();
+ [1,3].forEach((i,j)=>{if(keep[i-1])all('.mc-opt',$('q'+i))[oldChoices[j]].click()});
+ if(keep[1]){filled=oldSlots;slotIndex=-1;syncChips()}
+ if(keep[4]){for(const [l,r] of oldPairs)pairs.set(l,r);syncPairs()}
+ all('.q-block').forEach((card,j)=>{
+   if(!keep[j])return;
+   all('input,textarea',card).forEach((el,k)=>el.value=saved[j][k]);
+   card.classList.add('hide-correct');all('input,textarea,button',card).forEach(x=>x.disabled=true);
  });
- answerMarkup(2,`<strong>${fraction(1,n)} · ${fraction(ca,cb)}</strong> ${fraction(a,b)} × ${fraction(1,n)} = ${fraction(a,b*n)}입니다. 분자와 분모를 ${gcd(a,b*n)}(으)로 나누어 약분합니다.`);
- [a,b,n]=set.q3;const k=a/n;
- question(3,'4지선다',`${fraction(a,b)} ÷ ${n}의 계산 결과를 고르세요. 가장 간단한 분수로 나타냅니다.`);
- renderChoices(3,rotate([[1,b],[a,b],[k,b],[b,k]],variant),answerIndex(2));
- answerMarkup(3,`<strong>정답 ${number(2)}</strong> 크기가 ${fraction(1,b)}인 조각 ${a}개를 ${n}등분하면 한 묶음은 ${k}개입니다.`);
- const [whole,top,bottom,divisor]=set.q4;
- const total=whole*bottom+top;
- const mixed='<span class="m-mixed">'+whole+fraction(top,bottom)+'</span>';
- question(4,'직접 입력','리본 '+mixed+' m를 '+divisor+'명에게 똑같이 나눕니다. 한 사람의 몫을 분수로 쓰세요. 크기가 같은 분수도 정답입니다.');
- const box=$('q4').querySelector('.calc-box'),input=box.querySelector('.m-frac-input');
- box.replaceChildren();box.insertAdjacentHTML('beforeend',mixed+' ÷ '+divisor+' = ');box.append(input,' m');
- answerMarkup(4,'<strong>'+fraction(...reducedFraction(total,bottom*divisor))+' m</strong> '+mixed+' ÷ '+divisor+' = '+fraction(total,bottom)+' × '+fraction(1,divisor)+' = '+fraction(total,bottom*divisor)+'입니다.');
- const results=[];
- const order=[[1,2,0],[2,0,1],[2,1,0],[1,0,2]][variant];
- all('#rightCol .match-node').forEach((node,i)=>node.dataset.id=String(order[i]));
- set.q5.forEach(([x,y,d],i)=>{left(String(i)).innerHTML=`${fraction(x,y)} ÷ ${d}`;const [u,v]=reducedFraction(x,y*d);results.push(fraction(u,v));right(String(i)).innerHTML=fraction(u,v)});
- answerMarkup(5,`<strong>차례로 ${results.join(', ')}</strong> 한 몫에 나누는 수를 곱하면 처음 분수가 됩니다.`);
- [a,b,n]=set.q6;const [ea,eb]=reducedFraction(a,b*n);
- const [noun,unit,group]=[['주스','L','컵'],['리본','m','선물'],['물감','L','통'],['밀가루','kg','봉지']][variant];
- question(6,'서술형',`${noun} ${fraction(a,b)} ${unit}${unit==='kg'?'을':'를'} ${group} ${n}개에 똑같이 나눕니다. ${group} 하나에 얼마씩 돌아가는지 곱셈을 이용해 설명하세요.`);
- const pills=all('.kw-pill');
- pills[1].dataset.kw=`1/${n}|${n}분의1`;pills[1].dataset.answer=`${n}분의 1`;
- pills[2].dataset.kw=`${ea}/${eb}|${eb}분의${ea}`;pills[2].dataset.answer=`${eb}분의 ${ea}`;
- answerMarkup(6,`<strong>예시 답안</strong> 전체를 ${n}등분한 한 몫은 ${fraction(1,n)}만큼이므로 곱셈으로 나타내면 ${fraction(a,b)} × ${fraction(1,n)} = ${fraction(ea,eb)} ${unit}입니다.<span class="hand-tip">정답을 포함해 세 묶음 이상 들어가면 20점, 그 밖에 두 묶음 이상이면 10점입니다. 핵심어만으로 내용의 정확성을 판단할 수 없으므로 예시 답안과 비교하세요.</span>`);
- showEssayNumbers(false);
- refreshQuestions();syncChips();syncPairs();checkKeywords();
-}
-renderSet(currentSet);
-$('newTestBtn').onclick=()=>{
- cards.forEach(clearCard);clearScore();round++;currentSet=sets[(round-1)%sets.length];renderSet(currentSet);
- $('state').textContent=round+'회차 · 6문항 · 100점';window.scrollTo(0,0);
+ $('state').textContent='오답만 다시 풀기 · 정답 점수 유지';
+ const first=document.querySelector('.q-block:not(.hide-correct)');first.scrollIntoView({block:'start'});
+ first.querySelector('input,button,textarea').focus({preventScroll:true});
 };
-window.addEventListener('message',event=>{
-  if(event.source===parent&&event.data?.type==='set-lang'){easy=event.data.lang==='ko-easy';refreshQuestions()}
-  if(event.source===parent&&event.data?.type==='set-cvd')document.body.classList.toggle('cvd-mode',!!event.data.enabled);
+$('resetBtn').onclick=()=>{render();document.querySelector('.meta-box input').value='';window.scrollTo(0,0)};
+$('newTestBtn').onclick=()=>{round++;render();window.scrollTo(0,0)};
+$('easyBtn').onclick=()=>{easy=!easy;readPrompt()};
+function setCvd(on){document.body.classList.toggle('cvd-mode',on);pressed($('cvdBtn'),on)}
+$('cvdBtn').onclick=()=>setCvd(!document.body.classList.contains('cvd-mode'));
+window.addEventListener('message',e=>{
+ if(e.source!==parent)return;
+ if(e.data?.type==='set-lang'){easy=e.data.lang==='ko-easy';readPrompt()}
+ if(e.data?.type==='set-cvd')setCvd(!!e.data.enabled);
 });
+render();
 if(window!==parent)parent.postMessage({type:'module-ready'},'*');
 
 </script>
