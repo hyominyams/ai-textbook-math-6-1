@@ -197,7 +197,16 @@ window.TEXTBOOK_LOCALES = {
     "story6": "미술 시간에 도화지의 3/4에 그린 밑그림을 두 사람이 똑같이 나누어 색칠합니다. 분자 3은 2로 나누어떨어지지 않는데, 칸을 더 잘게 나누면 어떻게 계산할 수 있을까요?",
     "story8": "전통 체험 교실에서 담근 매실청 2 1/3 L를 유리병 4개에 똑같이 담으려고 합니다. 한 병에 몇 L씩 담을 수 있을까요? 가분수로 바꿔 풀 때와 자연수 부분, 분수 부분을 따로 나눌 때를 비교해 봅시다.",
     "story10": "우리 반 나눔 장터에서 손님께 드릴 과일 주스 {juice} L를 컵 {cups}개에 똑같이 따르려고 합니다. 선물 상자를 묶을 리본 {ribbon} m도 같은 길이로 {pieces}조각을 내려고 합니다.",
-    "marketQuestion": "전체 양과 나누는 수를 찾아 한 컵의 주스 양과 리본 한 조각의 길이를 구해 볼까요?"
+    "marketQuestion": "전체 양과 나누는 수를 찾아 한 컵의 주스 양과 리본 한 조각의 길이를 구해 볼까요?",
+    "conceptTitle": "핵심 개념 · 약속하기",
+    "conceptExample": "보기",
+    "conceptDividend": "나누어지는 수",
+    "conceptNumerator": "분자",
+    "conceptDivisor": "나누는 수",
+    "conceptDenominator": "분모",
+    "conceptMixedWhy": "자연수 부분도 분수로 나타내면 같은 크기의 조각이 모두 몇 개인지 알 수 있어요.",
+    "conceptMixedArrow": "대분수 → 가분수 → 나누기",
+    "conceptNatural": "자연수"
   },
   "ko-easy": {
     "subject": "수학",
@@ -397,7 +406,16 @@ window.TEXTBOOK_LOCALES = {
     "story6": "도화지의 3/4에 밑그림이 있어요. 두 사람이 그 부분을 똑같이 나누어 색칠하려고 해요. 3은 2로 나누어떨어지지 않는데, 칸을 더 잘게 나누면 어떨까요?",
     "story8": "매실청 2 1/3 L를 병 4개에 똑같이 나누어 담아요. 가분수로 바꾸는 방법과 자연수와 분수를 따로 나누는 방법을 비교해 보아요.",
     "story10": "우리 반 장터에서 주스 {juice} L를 컵 {cups}개에 똑같이 따라요. 리본 {ribbon} m도 {pieces}조각으로 똑같이 잘라 선물을 포장해요.",
-    "marketQuestion": "전체 양과 나눌 수를 찾아 나눗셈식으로 풀어 볼까요?"
+    "marketQuestion": "전체 양과 나눌 수를 찾아 나눗셈식으로 풀어 볼까요?",
+    "conceptTitle": "핵심 개념 · 약속하기",
+    "conceptExample": "보기",
+    "conceptDividend": "나누어지는 수",
+    "conceptNumerator": "분자",
+    "conceptDivisor": "나누는 수",
+    "conceptDenominator": "분모",
+    "conceptMixedWhy": "자연수도 분수로 바꾸면 한꺼번에 나눌 수 있어요.",
+    "conceptMixedArrow": "대분수 → 가분수 → 나누기",
+    "conceptNatural": "자연수"
   },
   "en": {
     "subject": "Mathematics",
@@ -597,7 +615,16 @@ window.TEXTBOOK_LOCALES = {
     "story6": "A sketch covers 3/4 of a sheet of paper, and two students share that part equally to colour it. Since 3 is not divisible by 2, how could dividing the sections into smaller pieces help?",
     "story8": "At a traditional culture class, students pour 2 1/3 L of plum syrup equally into 4 bottles. Compare changing the mixed number to an improper fraction with dividing its whole and fractional parts separately.",
     "story10": "At the class fair, we pour {juice} L of juice equally into {cups} cups. We also cut {ribbon} m of ribbon into {pieces} equal pieces to wrap gifts.",
-    "marketQuestion": "Can you find the total amount and the number of equal parts in each situation and write a division equation?"
+    "marketQuestion": "Can you find the total amount and the number of equal parts in each situation and write a division equation?",
+    "conceptTitle": "Key concept · Remember",
+    "conceptExample": "Example",
+    "conceptDividend": "dividend",
+    "conceptNumerator": "numerator",
+    "conceptDivisor": "divisor",
+    "conceptDenominator": "denominator",
+    "conceptMixedWhy": "Change the mixed number to an equal improper fraction before dividing.",
+    "conceptMixedArrow": "mixed number → improper fraction → divide",
+    "conceptNatural": "whole number"
   },
   "zh": {
     "subject": "数学",
@@ -797,7 +824,16 @@ window.TEXTBOOK_LOCALES = {
     "story6": "画纸的3/4画了草图，两个人要平分这部分来涂色。分子3不能被2整除，把每格分得更小，能怎样计算呢？",
     "story8": "传统文化体验课上，大家把2 1/3 L梅子糖浆平分到4个玻璃瓶里。比较化成假分数的方法和把整数与分数分别相除的方法。",
     "story10": "班级义卖会上，我们把{juice} L果汁平均倒入{cups}个杯子。还把{ribbon} m彩带平均剪成{pieces}段来包装礼物。",
-    "marketQuestion": "你能找出每种情况的总量和分的份数，列出除法算式吗？"
+    "marketQuestion": "你能找出每种情况的总量和分的份数，列出除法算式吗？",
+    "conceptTitle": "核心概念 · 记一记",
+    "conceptExample": "例",
+    "conceptDividend": "被除数",
+    "conceptNumerator": "分子",
+    "conceptDivisor": "除数",
+    "conceptDenominator": "分母",
+    "conceptMixedWhy": "先把带分数化成大小相等的假分数，再进行除法。",
+    "conceptMixedArrow": "带分数 → 假分数 → 除法",
+    "conceptNatural": "自然数"
   },
   "vi": {
     "subject": "Toán học",
@@ -997,7 +1033,16 @@ window.TEXTBOOK_LOCALES = {
     "story6": "Một hình phác thảo chiếm 3/4 tờ giấy và hai bạn chia đều phần đó để tô màu. Vì 3 không chia hết cho 2, chia các ô nhỏ hơn sẽ giúp tính thế nào?",
     "story8": "Trong lớp trải nghiệm truyền thống, các bạn chia đều 2 1/3 L siro mơ vào 4 chai. Hãy so sánh cách đổi hỗn số thành phân số lớn hơn 1 với cách chia riêng phần nguyên và phần phân số.",
     "story10": "Ở hội chợ của lớp, chúng ta rót đều {juice} L nước trái cây vào {cups} cốc. Ta cũng cắt {ribbon} m ruy băng thành {pieces} đoạn bằng nhau để gói quà.",
-    "marketQuestion": "Em có thể tìm tổng lượng và số phần bằng nhau trong mỗi tình huống rồi lập phép chia không?"
+    "marketQuestion": "Em có thể tìm tổng lượng và số phần bằng nhau trong mỗi tình huống rồi lập phép chia không?",
+    "conceptTitle": "Kiến thức trọng tâm",
+    "conceptExample": "Ví dụ",
+    "conceptDividend": "số bị chia",
+    "conceptNumerator": "tử số",
+    "conceptDivisor": "số chia",
+    "conceptDenominator": "mẫu số",
+    "conceptMixedWhy": "Đổi hỗn số thành phân số bằng nó rồi thực hiện phép chia.",
+    "conceptMixedArrow": "hỗn số → phân số → chia",
+    "conceptNatural": "số tự nhiên"
   },
   "ja": {
     "subject": "算数",
@@ -1197,7 +1242,16 @@ window.TEXTBOOK_LOCALES = {
     "story6": "画用紙の3/4に描いた下絵を、2人で等しく分けて色を塗ります。分子の3は2で割り切れませんが、ますをさらに細かく分けるとどう計算できるでしょうか。",
     "story8": "伝統文化体験で作った梅シロップ2 1/3 Lを4本の瓶に等しく分けます。仮分数に直す方法と、整数部分と分数部分を別々に割る方法を比べましょう。",
     "story10": "クラスのバザーでジュース{juice} Lを{cups}個のコップに等しく注ぎます。リボン{ribbon} mも{pieces}等分して贈り物を包みます。",
-    "marketQuestion": "それぞれの全体の量と分ける数を見つけ、割り算の式を立てて解きましょう。"
+    "marketQuestion": "それぞれの全体の量と分ける数を見つけ、割り算の式を立てて解きましょう。",
+    "conceptTitle": "大切な考え方",
+    "conceptExample": "例",
+    "conceptDividend": "わられる数",
+    "conceptNumerator": "分子",
+    "conceptDivisor": "わる数",
+    "conceptDenominator": "分母",
+    "conceptMixedWhy": "帯分数を等しい仮分数に直してからわります。",
+    "conceptMixedArrow": "帯分数 → 仮分数 → わり算",
+    "conceptNatural": "自然数"
   },
   "ru": {
     "subject": "Математика",
@@ -1397,7 +1451,16 @@ window.TEXTBOOK_LOCALES = {
     "story6": "Эскиз занимает 3/4 листа, и двое учеников поровну делят эту часть, чтобы раскрасить её. Число 3 не делится на 2 без остатка: как помогут более мелкие части?",
     "story8": "На занятии по традиционной культуре ученики поровну разливают 2 1/3 л сливового сиропа в 4 бутылки. Сравните перевод в неправильную дробь с раздельным делением целой и дробной частей.",
     "story10": "На школьной ярмарке мы поровну разливаем {juice} л сока по стаканам. Стаканов — {cups}. Для подарков разрезаем {ribbon} м ленты на равные части. Число частей — {pieces}.",
-    "marketQuestion": "Найдите общее количество и число равных частей в каждой ситуации и составьте пример на деление."
+    "marketQuestion": "Найдите общее количество и число равных частей в каждой ситуации и составьте пример на деление.",
+    "conceptTitle": "Главное правило",
+    "conceptExample": "Пример",
+    "conceptDividend": "делимое",
+    "conceptNumerator": "числитель",
+    "conceptDivisor": "делитель",
+    "conceptDenominator": "знаменатель",
+    "conceptMixedWhy": "Перед делением замени смешанное число равной ему неправильной дробью.",
+    "conceptMixedArrow": "смешанное число → неправильная дробь → деление",
+    "conceptNatural": "натуральное число"
   },
   "th": {
     "subject": "คณิตศาสตร์",
@@ -1597,7 +1660,16 @@ window.TEXTBOOK_LOCALES = {
     "story6": "ภาพร่างอยู่บนกระดาษ 3/4 ของแผ่น และนักเรียน 2 คนจะแบ่งส่วนนั้นเท่า ๆ กันเพื่อระบายสี 3 หารด้วย 2 ไม่ลงตัว ถ้าแบ่งช่องให้เล็กลงจะช่วยคิดได้อย่างไร?",
     "story8": "ในชั้นเรียนวัฒนธรรมพื้นบ้าน นักเรียนแบ่งน้ำบ๊วย 2 1/3 L ใส่ขวด 4 ใบเท่า ๆ กัน ลองเปรียบเทียบวิธีเปลี่ยนเป็นเศษเกินกับวิธีหารส่วนจำนวนเต็มและเศษส่วนแยกกัน",
     "story10": "ที่งานตลาดนัดของห้อง เราเทน้ำผลไม้ {juice} L ลงในแก้ว {cups} ใบเท่า ๆ กัน และตัดริบบิ้น {ribbon} m เป็น {pieces} ชิ้นเท่า ๆ กันเพื่อห่อของขวัญ",
-    "marketQuestion": "ลองหาปริมาณทั้งหมดและจำนวนส่วนที่แบ่งในแต่ละสถานการณ์ แล้วเขียนประโยคสัญลักษณ์การหารได้ไหม?"
+    "marketQuestion": "ลองหาปริมาณทั้งหมดและจำนวนส่วนที่แบ่งในแต่ละสถานการณ์ แล้วเขียนประโยคสัญลักษณ์การหารได้ไหม?",
+    "conceptTitle": "แนวคิดสำคัญ",
+    "conceptExample": "ตัวอย่าง",
+    "conceptDividend": "ตัวตั้ง",
+    "conceptNumerator": "เศษ",
+    "conceptDivisor": "ตัวหาร",
+    "conceptDenominator": "ส่วน",
+    "conceptMixedWhy": "เปลี่ยนจำนวนคละเป็นเศษเกินที่มีค่าเท่ากันก่อนหาร",
+    "conceptMixedArrow": "จำนวนคละ → เศษเกิน → หาร",
+    "conceptNatural": "จำนวนนับ"
   },
   "tl": {
     "subject": "Matematika",
@@ -1797,7 +1869,16 @@ window.TEXTBOOK_LOCALES = {
     "story6": "May guhit sa 3/4 ng papel, at pantay itong paghahatian ng 2 mag-aaral upang kulayan. Hindi nahahati nang buo ang 3 sa 2; paano makatutulong ang paghahati ng mga bahagi sa mas maliliit?",
     "story8": "Sa klase tungkol sa tradisyon, pantay na ibinubuhos ang 2 1/3 L ng plum syrup sa 4 na bote. Ihambing ang pagpapalit nito sa improper fraction at ang magkahiwalay na paghahati sa buong bilang at fraction.",
     "story10": "Sa palengke ng aming klase, pantay naming ibinubuhos ang {juice} L ng juice sa {cups} baso. Pinuputol din namin ang {ribbon} m na laso sa {pieces} magkakapantay na piraso para sa mga regalo.",
-    "marketQuestion": "Mahahanap mo ba ang kabuuang dami at bilang ng pantay na bahagi sa bawat sitwasyon at makabubuo ng division equation?"
+    "marketQuestion": "Mahahanap mo ba ang kabuuang dami at bilang ng pantay na bahagi sa bawat sitwasyon at makabubuo ng division equation?",
+    "conceptTitle": "Mahalagang konsepto",
+    "conceptExample": "Halimbawa",
+    "conceptDividend": "dividend",
+    "conceptNumerator": "numerator",
+    "conceptDivisor": "divisor",
+    "conceptDenominator": "denominator",
+    "conceptMixedWhy": "Gawing katumbas na improper fraction ang mixed number bago hatiin.",
+    "conceptMixedArrow": "mixed number → improper fraction → hatiin",
+    "conceptNatural": "bilang"
   },
   "km": {
     "subject": "គណិតវិទ្យា",
@@ -1997,7 +2078,16 @@ window.TEXTBOOK_LOCALES = {
     "story6": "គំនូរព្រាងគ្របលើក្រដាស 3/4 ហើយសិស្ស 2 នាក់ចែកផ្នែកនោះស្មើៗគ្នាដើម្បីផាត់ពណ៌។ 3 ចែកនឹង 2 មិនដាច់ទេ តើការចែកក្រឡាឱ្យតូចជាងមុនអាចជួយគណនាបានដូចម្តេច?",
     "story8": "នៅថ្នាក់សិក្សាវប្បធម៌ប្រពៃណី សិស្សចែកទឹកស៊ីរ៉ូផ្លែព្រូន 2 1/3 L ដាក់ក្នុងដប 4 ស្មើៗគ្នា។ ប្រៀបធៀបវិធីបម្លែងទៅជាប្រភាគធំជាងមួយ និងវិធីចែកផ្នែកចំនួនគត់និងប្រភាគដោយឡែក។",
     "story10": "នៅផ្សារសប្បុរសធម៌ថ្នាក់យើង យើងចាក់ទឹកផ្លែឈើ {juice} L ក្នុងកែវ {cups} ឱ្យស្មើៗគ្នា។ យើងកាត់ខ្សែបូ {ribbon} m ជា {pieces} ចំណែកស្មើៗគ្នាសម្រាប់វេចខ្ចប់អំណោយ។",
-    "marketQuestion": "តើអ្នកអាចរកបរិមាណសរុបនិងចំនួនចំណែកស្មើៗគ្នា រួចសរសេរប្រមាណវិធីចែកសម្រាប់ស្ថានភាពនីមួយៗបានទេ?"
+    "marketQuestion": "តើអ្នកអាចរកបរិមាណសរុបនិងចំនួនចំណែកស្មើៗគ្នា រួចសរសេរប្រមាណវិធីចែកសម្រាប់ស្ថានភាពនីមួយៗបានទេ?",
+    "conceptTitle": "គំនិតសំខាន់",
+    "conceptExample": "ឧទាហរណ៍",
+    "conceptDividend": "តួត្រូវចែក",
+    "conceptNumerator": "ភាគយក",
+    "conceptDivisor": "តួចែក",
+    "conceptDenominator": "ភាគបែង",
+    "conceptMixedWhy": "ប្ដូរចំនួនចម្រុះទៅជាប្រភាគលើសដែលស្មើគ្នាមុនចែក។",
+    "conceptMixedArrow": "ចំនួនចម្រុះ → ប្រភាគលើស → ចែក",
+    "conceptNatural": "ចំនួនធម្មជាតិ"
   },
   "mn": {
     "subject": "Математик",
@@ -2197,7 +2287,16 @@ window.TEXTBOOK_LOCALES = {
     "story6": "Цаасны 3/4 дээр зурсан нооргийг 2 сурагч тэнцүү хувааж будна. 3 нь 2-т үлдэгдэлгүй хуваагдахгүй тул хэсгүүдийг жижиглэвэл хэрхэн бодож болох вэ?",
     "story8": "Уламжлалт соёлын хичээлээр 2 1/3 л чавганы сиропыг 4 шилэнд тэнцүү хийнэ. Зөв биш бутархай болгох арга болон бүхэл, бутархай хэсгийг тусад нь хуваах аргыг харьцуулаарай.",
     "story10": "Манай ангийн зах дээр {juice} L жүүсийг {cups} аяганд тэнцүү хийнэ. Мөн {ribbon} m туузыг {pieces} тэнцүү хэсэгт хайчилж бэлэг бооно.",
-    "marketQuestion": "Нөхцөл бүрийн нийт хэмжээ, тэнцүү хэсгийн тоог олж хуваах үйлдэл бичээрэй."
+    "marketQuestion": "Нөхцөл бүрийн нийт хэмжээ, тэнцүү хэсгийн тоог олж хуваах үйлдэл бичээрэй.",
+    "conceptTitle": "Гол ойлголт",
+    "conceptExample": "Жишээ",
+    "conceptDividend": "хуваагдагч",
+    "conceptNumerator": "хүртвэр",
+    "conceptDivisor": "хуваагч",
+    "conceptDenominator": "хуваарь",
+    "conceptMixedWhy": "Холимог бутархайг түүнтэй тэнцүү засагдах бутархай болгоод хуваана.",
+    "conceptMixedArrow": "холимог бутархай → засагдах бутархай → хуваах",
+    "conceptNatural": "натурал тоо"
   },
   "uz": {
     "subject": "Matematika",
@@ -2397,6 +2496,15 @@ window.TEXTBOOK_LOCALES = {
     "story6": "Qog‘ozning 3/4 qismiga chizilgan rasmni 2 o‘quvchi teng bo‘lib bo‘yaydi. 3 soni 2 ga qoldiqsiz bo‘linmaydi; qismlarni yanada maydalash hisoblashga qanday yordam beradi?",
     "story8": "Anʼanaviy madaniyat mashg‘ulotida 2 1/3 L olxo‘ri sharbati 4 ta idishga teng quyiladi. Aralash sonni noto‘g‘ri kasrga aylantirish va butun hamda kasr qismlarini alohida bo‘lish usullarini solishtiring.",
     "story10": "Sinfimiz yarmarkasida {juice} L sharbatni {cups} ta stakanga teng quyamiz. Sovg‘alarni o‘rash uchun {ribbon} m lentani {pieces} ta teng bo‘lakka kesamiz.",
-    "marketQuestion": "Har bir vaziyatdagi umumiy miqdor va teng qismlar sonini topib, bo‘lish amalini yoza olasizmi?"
+    "marketQuestion": "Har bir vaziyatdagi umumiy miqdor va teng qismlar sonini topib, bo‘lish amalini yoza olasizmi?",
+    "conceptTitle": "Asosiy tushuncha",
+    "conceptExample": "Misol",
+    "conceptDividend": "bo‘linuvchi",
+    "conceptNumerator": "surat",
+    "conceptDivisor": "bo‘luvchi",
+    "conceptDenominator": "maxraj",
+    "conceptMixedWhy": "Bo‘lishdan oldin aralash sonni unga teng noto‘g‘ri kasrga aylantiring.",
+    "conceptMixedArrow": "aralash son → noto‘g‘ri kasr → bo‘lish",
+    "conceptNatural": "natural son"
   }
 };

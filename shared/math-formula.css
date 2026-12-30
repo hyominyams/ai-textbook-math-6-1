@@ -10,3 +10,4 @@
 /* 나누는 수와 피제수는 각각 첫째, 둘째 자식으로 배치한다. */
 .m-longdiv { display:inline-flex; align-items:baseline; gap:.12em; vertical-align:middle; }
 .m-longdiv > :nth-child(2) { border-top:1.5px solid currentColor; border-left:1.5px solid currentColor; border-top-left-radius:.35em; padding:.08em .3em 0; }
+@media (max-width: 860px) { .m-frac-input > input { font-size: 16px; } }

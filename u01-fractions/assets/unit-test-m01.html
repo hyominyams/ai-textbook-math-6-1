@@ -377,9 +377,9 @@
     .word-chip{display:inline-grid;place-items:center;min-width:54px;border-radius:10px;font-size:15px;background:var(--green-soft)}
     .diagram{padding:5px 10px;background:#fafbfd;border:1px solid #dce6ef;border-radius:10px}
     .diagram svg{max-height:110px}
-    .calc-box .m-frac-input{display:inline-grid;grid-template-rows:auto auto;gap:8px;position:relative;justify-items:stretch;align-items:center}
-    .calc-box .m-frac-input:after{content:"";position:absolute;top:50%;width:100%;border-top:1.7px solid currentColor}
-    .calc-box .m-frac-input .num-input{border:1.5px solid var(--green-deep);width:76px;height:32px;margin:0;border-radius:5px;background:white;font:700 16px var(--num);text-align:center}
+    .calc-box .m-frac-input{display:inline-grid;grid-template-rows:auto auto;gap:10px;position:relative;justify-items:center;align-items:center;padding:2px 0}
+    .calc-box .m-frac-input:after{content:"";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);border-top:2px solid #1e2433;pointer-events:none}
+    .calc-box .m-frac-input > input.num-input{border:1.5px solid var(--green-deep);width:64px;height:34px;margin:0;border-radius:6px;background:white;font:700 16px var(--num);text-align:center}
     .calc-box .m-frac-input .num-input.inp-good{background:var(--green-soft)}
     .calc-box .m-frac-input .num-input.inp-bad{border:2px dashed var(--red)}
     .match-col{gap:0}

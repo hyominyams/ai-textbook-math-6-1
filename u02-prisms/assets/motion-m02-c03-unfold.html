@@ -18,47 +18,63 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { font-size: clamp(10px, min(2.96vw, 4.21vh), 27px); }
 html, body { width: 100%; height: 100%; overflow: hidden; }
-body { font-family: var(--font); color: var(--ink); background: #F8F9FF; word-break: keep-all; user-select: none; display: flex; flex-direction: column; }
+body { font-family: var(--font); color: var(--ink); background: #FFFDF9; word-break: keep-all; user-select: none; display: flex; flex-direction: column; }
 button { font: inherit; cursor: pointer; }
 :focus-visible { outline: .18rem solid var(--navy); outline-offset: .1rem; }
 .i { width: 1.15em; height: 1.15em; flex: none; }
-.bar { flex: none; padding: .42rem .6rem .1rem; background: var(--rose-soft); border-bottom: 1px solid var(--line); }
+.bar { flex: none; padding: .42rem .6rem 0; background: var(--rose-soft); border-bottom: 1px solid var(--line); }
 .row { display: flex; gap: .35rem; align-items: center; }
-.row button { height: 1.95rem; padding: 0 .62rem; border-radius: .55rem; border: 1px solid #c3caf5; background: #fff; color: var(--rose-deep); font-size: calc(.84rem * var(--k, 1)); font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; }
+.row button { height: 1.95rem; padding: 0 .62rem; border-radius: .55rem; border: 1px solid #c3caf5; background: #fff; color: var(--rose-deep); font-size: calc(max(.84rem, 11px) * var(--k, 1)); font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; }
 .row button:hover { background: var(--rose-pastel); }
-.row #play { background: var(--rose); border-color: var(--rose); color: #fff; min-width: 9.2rem; }
-.row #play:hover { background: #3730A3; }
-.tabs { display: flex; gap: .3rem; margin-inline: auto; }
+.row #play { background: var(--rose); border-color: var(--rose); color: #fff; min-width: 8.6rem; }
+.row #play:hover { background: #4338CA; }
+.tabs { display: flex; gap: .35rem; padding: .3rem 0 .38rem; }
+.tabs button { flex: 1 1 0; min-width: 0; min-height: 2rem; padding: .18rem .3rem; border-radius: .55rem; border: 1px solid #c3caf5; background: #fff; color: var(--rose-deep); font: 700 calc(.9rem * var(--k, 1))/1.2 var(--font); text-wrap: balance; }
+.tabs button:hover { background: var(--rose-pastel); }
 .tabs button[aria-current=step] { background: var(--rose-deep); border-color: var(--rose-deep); color: #fff; }
-.track { position: relative; height: 1.15rem; display: flex; align-items: center; }
+.track { flex: 1; min-width: 0; position: relative; height: 1.15rem; display: flex; align-items: center; }
 .track input { -webkit-appearance: none; appearance: none; width: 100%; height: .42rem; border-radius: 1rem; cursor: pointer; background: linear-gradient(90deg, var(--rose) var(--v, 0%), #cdd3fa var(--v, 0%)); }
 .track input::-webkit-slider-thumb { -webkit-appearance: none; width: .95rem; height: .95rem; border-radius: 50%; background: #fff; border: .2rem solid var(--rose); }
 .track input::-moz-range-thumb { width: .6rem; height: .6rem; border-radius: 50%; background: #fff; border: .2rem solid var(--rose); }
 .track i { position: absolute; width: .16rem; height: .42rem; background: #fff; pointer-events: none; }
-.stage { position: relative; flex: 1; min-height: 0; background-color: #F8F9FF; background-image: linear-gradient(#ffffff, #f3f5ff 60%, #e4e9fd);  }
+.stage { position: relative; flex: 1; min-height: 0; background-color: #FFFDF9; background-image: linear-gradient(#f7ece0 1px, transparent 1px), linear-gradient(90deg, #f7ece0 1px, transparent 1px); background-size: 1.5rem 1.5rem; background-position: center; }
 .stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 svg text { font-family: var(--font); }
 .cap { flex: none; height: 3.7rem; padding: 0 .9rem; background: #fff; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: center; text-align: center; font-size: calc(1.04rem * var(--k, 1)); font-weight: 700; line-height: 1.6; text-wrap: balance; }
-.poster { position: absolute; inset: 0; width: 100%; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7rem; background: none; color: var(--rose-deep); }
-/* 재생 전에는 장면을 숨겨 질문과 겹치지 않게 한다 */
-.stage:has(> .poster:not([hidden])) > :is(svg, canvas) { visibility: hidden; }
+.fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font: 700 .86em/1.12 var(--n); margin: 0 .12em; color: var(--rose-deep); }
+.fr b { font-weight: 700; padding: 0 .2em; } .fr b + b { border-top: .11em solid; }
+.nb { white-space: nowrap; }
+.eq { font-family: var(--n); color: var(--rose-deep); white-space: nowrap; }
+/* 재생 전: 첫 장면 그림 옆(세로 화면은 아래)에 학습 목표 카드 */
+.poster { position: absolute; inset: 0; width: 100%; border: 0; padding: .8rem; display: flex; align-items: center; justify-content: flex-end; background: none; color: var(--rose-deep); }
+.card { width: 47%; padding: 1rem .9rem 1.05rem; display: flex; flex-direction: column; align-items: center; gap: .8rem; background: rgba(255, 255, 255, .84); backdrop-filter: blur(3px); border: 1px solid #fff; border-radius: 1.1rem; box-shadow: 0 .5rem 1.6rem rgba(50, 50, 120, .18); }
+.stage.tall .poster { align-items: flex-end; justify-content: center; } .stage.tall .card { width: 100%; }
 .poster[hidden] { display: none; }
-.poster strong { font: 800 1.55rem/1.7 var(--disp); padding: 0 1rem; }
-.poster .go { width: 3.7rem; height: 3.7rem; border-radius: 50%; background: var(--rose); color: #fff; display: grid; place-items: center; box-shadow: 0 .4rem 1.2rem rgba(55, 48, 163, .3); }
-.poster .go svg { width: 1.7rem; height: 1.7rem; }
+.poster strong { font: 800 calc(1.32rem * var(--k, 1))/1.55 var(--disp); text-wrap: balance; }
+.poster .go { white-space: nowrap; padding: .62rem 1.05rem; border-radius: 2rem; background: var(--rose); color: #fff; font: 800 calc(1.08rem * var(--k, 1))/1.25 var(--font); display: inline-flex; align-items: center; gap: .45rem; box-shadow: 0 .3rem .9rem rgba(55, 48, 163, .32); }
+.poster:hover .go { background: #4338CA; }
+/* 단계 끝: 자막 자리가 핵심 결론 배너로 바뀐다 */
+.cap.key { background: var(--rose-deep); border-color: var(--rose-deep); color: #fff; }
+.cap.key p { display: flex; align-items: center; justify-content: center; gap: .1em .75em; animation: key .45s cubic-bezier(.2, 1.5, .4, 1); }
+.cap.key .fr, .cap.key .eq { color: inherit; }
+.core { flex: none; padding: .1em .7em; border-radius: 2em; background: #fff; color: var(--rose-deep); font-size: .88em; font-weight: 800; line-height: 1.6; white-space: nowrap; }
+.big { flex: none; font: 800 1.62em/1.2 var(--disp); } .big .fr { font-size: .84em; } .big.say { flex: 0 1 auto; font-size: 1.42em; }
+.big .eq { font-weight: 700; }
+@keyframes key { from { transform: scale(.7); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cap.key p { animation: none; } }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-@media (max-aspect-ratio: 11/10) { html { font-size: clamp(9.5px, min(3.3vw, 3.3vh), 26px); } .cap { height: 4.6rem; } }
-.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.row .track { flex: 1; min-width: 0; margin-inline: .35rem; } .row #play { min-width: 8.9rem; }
-.tabs { display: grid; grid-template-columns: auto auto auto; gap: .3rem; padding: .35rem 0 .3rem; } .tabs button { min-height: 1.75rem; padding: .15rem .5rem; border-radius: .5rem; border: 1px solid #c3caf5; background: #fff; color: var(--rose-deep); font-size: calc(.8rem * var(--k, 1)); font-weight: 700; line-height: 1.2; } .tabs button:hover { background: var(--rose-pastel); } .tabs button[aria-current=step]:hover { background: var(--rose-deep); }
-.cap { height: 3.2rem; line-height: 1.4; }
-.nogl { display: none; position: absolute; inset: 0; place-items: center; font-weight: 700; } .no-gl .nogl { display: grid; }
-@media (max-aspect-ratio: 1/1) { #again span { display: none; } .row button { font-size: calc(max(.88rem, 11.5px) * var(--k, 1)); } .tabs { grid-template-columns: 1fr 1fr; } .tabs button { font-size: calc(max(.8rem, 11.5px) * var(--k, 1)); } .tabs button:last-child { grid-column: 1 / -1; } }
-/* 한국어 밖의 언어: 낱말 단위 줄바꿈을 풀고 태국어·크메르어는 글꼴과 줄 간격을 넉넉하게 */
+@media (max-aspect-ratio: 11/10) { html { font-size: clamp(9.5px, min(3.3vw, 3.3vh), 26px); } .cap { height: 4.9rem; } .cap.key p { gap: 0 .6em; } }
+@media (max-width: 430px) { .row { gap: .25rem; } .row button { padding: 0 .5rem; } .row #play { min-width: 7.4rem; } #again span { display: none; } }
+/* 한국어 밖의 언어 */
 html:not(:lang(ko)) body { word-break: normal; }
 :lang(th) { --font: "Noto Sans Thai", "Leelawadee UI", Pretendard, sans-serif; --disp: var(--font); }
 :lang(km) { --font: "Noto Sans Khmer", "Khmer UI", "Leelawadee UI", Pretendard, sans-serif; --disp: var(--font); }
-:lang(th) .cap p { line-height: 1.55; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.nogl { display: none; position: absolute; inset: 0; place-items: center; font-weight: 700; } .no-gl .nogl { display: grid; }
+:lang(th) .cap.key p, :lang(km) .cap.key p, :lang(th) .big, :lang(km) .big, :lang(th) .two, :lang(km) .two { line-height: 1.65; }
+.two { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.3em; font: 800 1.2em/1.35 var(--disp); } .ln { width: 2.5em; height: .5em; margin-right: .4em; vertical-align: middle; }
+/* 공작용 모눈종이 */
+.stage { background: linear-gradient(rgba(110, 115, 200, .13) 1px, transparent 1px) center / 1.5rem 1.5rem, linear-gradient(90deg, rgba(110, 115, 200, .13) 1px, transparent 1px) center / 1.5rem 1.5rem, linear-gradient(#fdfcff, #eceefe); }
 </style>
 </head>
 <body>
@@ -68,10 +84,17 @@ html:not(:lang(ko)) body { word-break: normal; }
   <symbol id="i-again" viewBox="0 0 24 24"><path d="M5 12a7.500 7.500 0 1 0 2.400-5.500M7 2.800v4.200h4.200" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 <div class="bar">
-  <div class="row"><button type="button" id="play"><svg class="i" aria-hidden="true"><use id="playI" href="#i-play"></use></svg><span id="playT"></span></button><div class="track"><input type="range" id="seek" min="0" step="any" value="0"><i></i><i></i></div><button type="button" id="again"><svg class="i" aria-hidden="true"><use href="#i-again"></use></svg><span id="againT"></span></button></div>
+  <div class="row">
+    <button type="button" id="play"><svg class="i" aria-hidden="true"><use id="playI" href="#i-play"></use></svg><span id="playT"></span></button>
+    <div class="track"><input type="range" id="seek" min="0" step="any" value="0"><i></i><i></i></div>
+    <button type="button" id="again"><svg class="i" aria-hidden="true"><use href="#i-again"></use></svg><span id="againT"></span></button>
+  </div>
   <div class="tabs"><button type="button"></button><button type="button"></button><button type="button"></button></div>
 </div>
-<div class="stage" id="stage"><canvas id="view" tabindex="0" role="img"></canvas><svg id="over" aria-hidden="true"></svg><div class="nogl" id="nogl"></div><button type="button" class="poster" id="poster"><strong id="ask"></strong><span class="go"><svg aria-hidden="true"><use href="#i-play"></use></svg></span></button></div>
+<div class="stage" id="stage">
+  <canvas id="view" tabindex="0" role="img"></canvas><svg id="over" aria-hidden="true"></svg><div class="nogl" id="nogl"></div>
+  <button type="button" class="poster" id="poster"><span class="card"><strong id="ask"></strong><span class="go"><svg class="i" aria-hidden="true"><use href="#i-play"></use></svg><span id="goT"></span></span></span></button>
+</div>
 <div class="cap" id="cap" aria-live="polite"><p></p></div>
 <script>
 const $ = id => document.getElementById(id), V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
@@ -168,32 +191,48 @@ function buildNet({ sides, ext, H, mid, lids }) {
   return { group, panels, lids: lidList, cuts, folds, fold, points };
 }
 
-const DUR = [10, 10, 19], CUE = [[0, 2, 6.9], [0, 2.2, 7.4], [0, 3, 6, 10.4]];
-const UI = { play: '자동 설명 보기', pause: '일시정지', again: '다시 보기', seek: '재생 위치', step: ['1단계: 모서리 자르기', '2단계: 평면으로 펼치기', '3단계: 실선·점선과 만나는 선분 확인'] };
+const DUR = [12.8, 13.4, 22], CUE = [[0, 2, 6.9], [0, 2.2, 7.4], [0, 3, 6, 10.4]], KEY = [9.4, 10, 18.6];
+const UI = { play: '자동 설명 보기', pause: '일시정지', again: '다시 보기', seek: '재생 위치' };
 const T = {
-  ko: { ...UI, title: '각기둥을 전개도로 펼치기', ask: '각기둥의 모서리를 자르면|어떤 그림이 될까요?', cuts: '자른 모서리', cut: '실선: 잘린 모서리', bend: '점선: 접는 선', unit: '개', mark: '가나다라마', side: '옆면', lid: '밑면', nogl: '이 기기에서는 3D 화면을 열 수 없어요.',
+  ko: { ...UI, title: '각기둥을 전개도로 펼치기', ask: '모서리를 잘라 펼치면|어떤 그림이 될까요?', cuts: '자른 모서리', cut: '실선: 잘린 모서리', bend: '점선: 접는 선', unit: '개', mark: '가나다라마', side: '옆면', lid: '밑면', nogl: '이 기기에서는 3D 화면을 열 수 없어요.',
     cap: [['삼각기둥의 모서리는 모두 9개예요. 어디를 잘라야 펼칠 수 있을까요?', '두 밑면의 모서리를 위에서 2개, 아래에서 2개 잘라요.', '옆면과 옆면 사이의 모서리도 1개 잘라요. 자른 모서리는 모두 5개예요.'],
       ['자르지 않은 모서리 4개는 면과 면을 이어 주어요.', '이어진 모서리를 따라 두 밑면을 열고 옆면을 펼쳐요.', '각기둥의 모서리를 잘라 평면 위에 펼친 그림을 전개도라고 해요.'],
       ['전개도에서 잘린 모서리는 실선으로 그려요.', '접는 선은 점선으로 그려요.', '같은 색 선분은 접었을 때 서로 만나요. 만나는 선분끼리는 길이가 같아요.', '다시 접어 볼까요? 같은 색 선분이 딱 맞게 만나요!']] },
-  en: { play: 'Play all', pause: 'Pause', again: 'Replay', seek: 'Playback position', step: ['Step 1: Cut the edges', 'Step 2: Unfold it flat', 'Step 3: Solid, dashed and matching lines'], title: 'Unfolding a prism into its net', ask: 'What do we get when we cut|the edges of a prism?', cuts: 'Edges cut', cut: 'Solid: cut edge', bend: 'Dashed: fold line', unit: '', mark: 'ABCDE', side: 'side', lid: 'base', nogl: 'This device cannot show 3D graphics.',
+  en: { play: 'Play all', pause: 'Pause', again: 'Replay', seek: 'Playback position', title: 'Unfolding a prism into its net', ask: 'What do we get if|we cut a prism open?', cuts: 'Edges cut', cut: 'Solid: cut edge', bend: 'Dashed: fold line', unit: '', mark: 'ABCDE', side: 'side', lid: 'base', nogl: 'This device cannot show 3D graphics.',
     cap: [['A triangular prism has 9 edges. Which ones should we cut to unfold it?', 'Cut 2 edges of the top base and 2 edges of the bottom base.', 'Cut 1 edge between two side faces. That makes 5 cut edges.'],
       ['The 4 edges we did not cut still join the faces.', 'Open the bases and unfold the side faces along those edges.', 'The flat shape we get by cutting and unfolding a prism is called its net.'],
       ['In a net, cut edges are drawn as solid lines.', 'Fold lines are drawn as dashed lines.', 'Lines of the same color meet when folded. Matching lines have equal lengths.', 'Let’s fold it again. Lines of the same color meet exactly!']] }
 };
-T['ko-easy'] = { ...T.ko, play: '설명 보기', pause: '잠깐 멈춤', ask: '기둥의 모서리를 자르면|어떤 그림이 될까요?', cut: '실선: 자른 곳', bend: '점선: 접는 곳',
+T['ko-easy'] = { ...T.ko, play: '설명 보기', pause: '잠깐 멈춤', ask: '모서리를 잘라 펼치면|어떤 그림이 될까요?', cut: '실선: 자른 곳', bend: '점선: 접는 곳',
   cap: [['삼각기둥이에요. 모서리가 9개 있어요. 어디를 자를까요?', '위에서 2개, 아래에서 2개를 잘라요.', '옆에서도 1개를 잘라요. 모두 5개를 잘랐어요.'], ['안 자른 모서리는 4개예요. 면이 서로 붙어 있어요.', '붙은 곳을 따라 천천히 펼쳐요.', '납작하게 펼친 이 그림이 전개도예요.'], ['자른 곳은 실선(—)이에요.', '접는 곳은 점선(- -)이에요.', '같은 색 선은 접으면 만나요. 길이도 같아요.', '다시 접어 봐요. 같은 색 선이 딱 만나요!']] };
 const MORE = {
-  zh: { hint: "拖动来旋转", home: "初始方向", nogl: "此设备无法显示3D画面。", play: "自动讲解", pause: "暂停", again: "重看", seek: "播放位置", s1: "第1步：剪开棱", s2: "第2步：展开成平面", s3: "第3步：实线、虚线和重合的线段", title: "把棱柱展开成展开图", ask: "剪开棱柱的棱，|会得到什么图形？", cuts: "剪开的棱", cut: "实线：剪开的棱", bend: "虚线：折痕", side: "侧面", lid: "底面", a0: "三棱柱共有9条棱。剪开哪些才能展开呢？", a1: "上底面剪开2条棱，下底面剪开2条棱。", a2: "再剪开侧面之间的1条棱。一共剪开5条棱。", b0: "没有剪开的4条棱把面连在一起。", b1: "沿着相连的棱打开两个底面，展开侧面。", b2: "把棱柱的棱剪开，铺成平面的图形叫做展开图。", c0: "展开图中，剪开的棱画成实线。", c1: "折痕画成虚线。", c2: "颜色相同的线段折起来会重合。重合的线段长度相等。", c3: "再折一次吧！颜色相同的线段正好重合！"},
-  vi: { hint: "Kéo để xoay", home: "Hướng ban đầu", nogl: "Thiết bị này không hiển thị được hình 3D.", play: "Xem giải thích", pause: "Tạm dừng", again: "Xem lại", seek: "Vị trí phát", s1: "Bước 1: Cắt các cạnh", s2: "Bước 2: Mở ra mặt phẳng", s3: "Bước 3: Nét liền, nét đứt và các đoạn khớp nhau", title: "Mở hình lăng trụ thành hình khai triển", ask: "Cắt các cạnh của hình lăng trụ|thì được hình gì?", cuts: "Cạnh đã cắt", cut: "Nét liền: cạnh đã cắt", bend: "Nét đứt: đường gấp", side: "mặt bên", lid: "mặt đáy", a0: "Lăng trụ tam giác có 9 cạnh. Cần cắt những cạnh nào để mở ra?", a1: "Cắt 2 cạnh của đáy trên và 2 cạnh của đáy dưới.", a2: "Cắt thêm 1 cạnh giữa hai mặt bên. Tất cả là 5 cạnh đã cắt.", b0: "4 cạnh không cắt vẫn nối các mặt với nhau.", b1: "Mở hai mặt đáy và trải các mặt bên theo những cạnh còn nối.", b2: "Hình phẳng có được khi cắt và mở lăng trụ gọi là hình khai triển.", c0: "Trong hình khai triển, cạnh đã cắt được vẽ bằng nét liền.", c1: "Đường gấp được vẽ bằng nét đứt.", c2: "Các đoạn cùng màu sẽ gặp nhau khi gấp. Chúng dài bằng nhau.", c3: "Gấp lại nhé! Các đoạn cùng màu khớp với nhau!"},
-  ja: { hint: "ドラッグして回そう", home: "最初の向き", nogl: "この端末では3D画面を表示できません。", play: "説明を見る", pause: "一時停止", again: "もう一度", seek: "再生位置", s1: "ステップ1：辺を切る", s2: "ステップ2：平らにひらく", s3: "ステップ3：実線・点線と重なる線", title: "角柱をひらいて展開図にしよう", ask: "角柱の辺を切りひらくと、|どんな図になるかな？", cuts: "切った辺", cut: "実線：切った辺", bend: "点線：折る線", side: "側面", lid: "底面", a0: "三角柱の辺は全部で9本です。どこを切ればひらけるかな？", a1: "上の底面の辺を2本、下の底面の辺を2本切ります。", a2: "側面と側面の間の辺も1本切ります。切った辺は全部で5本です。", b0: "切らなかった4本の辺が、面と面をつないでいます。", b1: "つながった辺にそって底面をあけ、側面をひらきます。", b2: "角柱の辺を切って平らにひらいた図を展開図といいます。", c0: "展開図では、切った辺を実線でかきます。", c1: "折る線は点線でかきます。", c2: "同じ色の線は、組み立てると重なります。長さも同じです。", c3: "もう一度折ってみよう！同じ色の線がぴったり重なります！"},
-  ru: { hint: "Тяни, чтобы повернуть", home: "Сброс", nogl: "Это устройство не показывает 3D.", play: "Смотреть", pause: "Пауза", again: "Ещё раз", seek: "Место в ролике", s1: "Шаг 1: режем рёбра", s2: "Шаг 2: разворачиваем", s3: "Шаг 3: сплошные, пунктирные и совпадающие линии", title: "Как призма превращается в развёртку", ask: "Что получится, если разрезать|рёбра призмы?", cuts: "Разрезано рёбер:", cut: "Сплошная: разрез", bend: "Пунктир: сгиб", side: "боковая|грань", lid: "осн.", a0: "У треугольной призмы 9 рёбер. Какие разрезать, чтобы её развернуть?", a1: "Разрезаем 2 ребра верхнего основания и 2 ребра нижнего.", a2: "Режем ещё 1 ребро между боковыми гранями. Всего разрезали 5 рёбер.", b0: "4 неразрезанных ребра соединяют грани.", b1: "Открываем основания и разворачиваем боковые грани по этим рёбрам.", b2: "Плоская фигура, которая получилась, называется развёрткой призмы.", c0: "На развёртке разрезанные рёбра рисуют сплошной линией.", c1: "Линии сгиба рисуют пунктиром.", c2: "Линии одного цвета встретятся при складывании. Их длины равны.", c3: "Сложим снова! Линии одного цвета точно совпадают!"},
-  th: { hint: "ลากเพื่อหมุน", home: "มุมเริ่มต้น", nogl: "อุปกรณ์นี้แสดงภาพ 3 มิติไม่ได้", play: "ดูคำอธิบาย", pause: "หยุดชั่วคราว", again: "ดูอีกครั้ง", seek: "ตำแหน่งการเล่น", s1: "ขั้นที่ 1: ตัดขอบ", s2: "ขั้นที่ 2: คลี่ให้แบน", s3: "ขั้นที่ 3: เส้นทึบ เส้นประ และเส้นที่มาพบกัน", title: "คลี่ปริซึมเป็นรูปคลี่", ask: "ถ้าตัดขอบของปริซึม|จะได้รูปอะไร?", cuts: "ขอบที่ตัด", cut: "เส้นทึบ: ขอบที่ตัด", bend: "เส้นประ: รอยพับ", side: "ด้านข้าง", lid: "ฐาน", a0: "ปริซึมสามเหลี่ยมมีขอบ 9 ขอบ ต้องตัดขอบไหนจึงจะคลี่ได้?", a1: "ตัดขอบของฐานบน 2 ขอบ และฐานล่าง 2 ขอบ", a2: "ตัดขอบระหว่างด้านข้างอีก 1 ขอบ รวมตัดทั้งหมด 5 ขอบ", b0: "ขอบ 4 ขอบที่ไม่ได้ตัดยังเชื่อมหน้าต่าง ๆ ไว้", b1: "เปิดฐานทั้งสองและคลี่ด้านข้างตามขอบที่ยังติดกัน", b2: "รูปแบนที่ได้จากการตัดขอบแล้วคลี่ปริซึม เรียกว่ารูปคลี่", c0: "ในรูปคลี่ ขอบที่ตัดเขียนเป็นเส้นทึบ", c1: "รอยพับเขียนเป็นเส้นประ", c2: "เส้นสีเดียวกันจะมาพบกันเมื่อพับ และยาวเท่ากัน", c3: "ลองพับอีกครั้ง! เส้นสีเดียวกันพบกันพอดี!"},
-  tl: { hint: "I-drag para paikutin", home: "Ibalik ang ayos", nogl: "Hindi maipakita ang 3D sa device na ito.", play: "Panoorin", pause: "I-pause", again: "Ulitin", seek: "Posisyon ng video", s1: "Hakbang 1: Gupitin ang mga gilid", s2: "Hakbang 2: Ibuka nang patag", s3: "Hakbang 3: Buo, putol-putol at magkatapat na linya", title: "Ibuka ang prisma para maging net", ask: "Ano ang mabubuo kapag ginupit|ang mga gilid ng prisma?", cuts: "Nagupit na gilid:", cut: "Buo: ginupit na gilid", bend: "Putol-putol: tiklupan", side: "gilid na|mukha", lid: "base", a0: "May 9 na gilid ang tatsulok na prisma. Alin ang gugupitin para maibuka ito?", a1: "Gupitin ang 2 gilid ng base sa itaas at 2 gilid ng base sa ibaba.", a2: "Gupitin din ang 1 gilid sa pagitan ng mga gilid na mukha. 5 lahat ang nagupit.", b0: "Ang 4 na gilid na hindi ginupit ang nagdudugtong sa mga mukha.", b1: "Buksan ang mga base at ibuka ang mga gilid na mukha sa mga gilid na iyon.", b2: "Ang patag na hugis mula sa ginupit at ibinukang prisma ay tinatawag na net.", c0: "Sa net, buong linya ang mga ginupit na gilid.", c1: "Putol-putol na linya ang mga tiklupan.", c2: "Nagtatagpo kapag tiniklop ang mga linyang magkakulay. Magkasinghaba ang mga ito.", c3: "Tiklupin natin muli! Saktong nagtatagpo ang magkakulay na linya!"},
-  km: { hint: "អូសដើម្បីបង្វិល", home: "ទិសដើម", nogl: "ឧបករណ៍នេះមិនអាចបង្ហាញរូប 3D បានទេ។", play: "មើលការពន្យល់", pause: "ផ្អាក", again: "មើលម្តងទៀត", seek: "ទីតាំងចាក់", s1: "ជំហាន 1៖ កាត់គែម", s2: "ជំហាន 2៖ លាតឲ្យរាប", s3: "ជំហាន 3៖ បន្ទាត់ដិត ដាច់ៗ និងបន្ទាត់ជួបគ្នា", title: "លាតព្រីសជារូបលាត", ask: "បើកាត់គែមរបស់ព្រីស|តើបានរូបអ្វី?", cuts: "គែមកាត់", cut: "បន្ទាត់ដិត៖ គែមកាត់", bend: "បន្ទាត់ដាច់ៗ៖ បន្ទាត់បត់", side: "ចំហៀង", lid: "បាត", a0: "ព្រីសត្រីកោណមានគែម 9។ តើត្រូវកាត់គែមណាដើម្បីលាត?", a1: "កាត់គែម 2 នៃបាតលើ និងគែម 2 នៃបាតក្រោម។", a2: "កាត់គែម 1 ទៀតរវាងមុខចំហៀង។ សរុបកាត់គែម 5។", b0: "គែម 4 ដែលមិនបានកាត់ នៅតែភ្ជាប់មុខទាំងឡាយ។", b1: "បើកបាតទាំងពីរ ហើយលាតមុខចំហៀងតាមគែមដែលនៅជាប់។", b2: "រូបរាបដែលបានពីការកាត់ និងលាតព្រីស ហៅថារូបលាត។", c0: "ក្នុងរូបលាត គែមកាត់គូរជាបន្ទាត់ដិត។", c1: "បន្ទាត់បត់គូរជាបន្ទាត់ដាច់ៗ។", c2: "បន្ទាត់ពណ៌ដូចគ្នាជួបគ្នាពេលបត់ ហើយមានប្រវែងស្មើគ្នា។", c3: "តោះបត់ម្តងទៀត! បន្ទាត់ពណ៌ដូចគ្នាជួបគ្នាល្មម!"},
-  mn: { hint: "Чирж эргүүлээрэй", home: "Анхны", nogl: "Энэ төхөөрөмж 3D дүрс харуулж чадахгүй.", play: "Тайлбар үзэх", pause: "Түр зогсоох", again: "Дахин үзэх", seek: "Тоглуулах байрлал", s1: "1-р алхам: ирмэгийг зүсэх", s2: "2-р алхам: хавтгай болгож дэлгэх", s3: "3-р алхам: тасралтгүй, тасархай, давхцах шугам", title: "Призмийг дэлгээс болгох", ask: "Призмын ирмэгийг зүсвэл|ямар дүрс гарах вэ?", cuts: "Зүссэн ирмэг", cut: "Тасралтгүй: зүссэн ирмэг", bend: "Тасархай: нугалаас", side: "хажуу", lid: "суурь", a0: "Гурвалжин призм нийт 9 ирмэгтэй. Дэлгэхийн тулд алийг нь зүсэх вэ?", a1: "Дээд суурийн 2 ирмэг, доод суурийн 2 ирмэгийг зүснэ.", a2: "Хажуу талуудын хоорондох 1 ирмэгийг зүснэ. Нийт 5 ирмэг зүслээ.", b0: "Зүсээгүй 4 ирмэг талсуудыг холбож байна.", b1: "Холбоотой ирмэгүүдийн дагуу суурийг нээж, хажуу талуудыг дэлгэнэ.", b2: "Призмын ирмэгийг зүсэж хавтгайд дэлгэсэн дүрсийг дэлгээс гэнэ.", c0: "Дэлгээс дээр зүссэн ирмэгийг тасралтгүй шугамаар зурна.", c1: "Нугалаасыг тасархай шугамаар зурна.", c2: "Ижил өнгийн шугамууд эвхэхэд давхцана. Урт нь тэнцүү.", c3: "Дахин эвхье! Ижил өнгийн шугамууд яг давхцаж байна!"},
-  uz: { hint: "Aylantirish uchun suring", home: "Dastlabki holat", nogl: "Bu qurilma 3D tasvirni ko'rsata olmaydi.", play: "Izohni ko'rish", pause: "To'xtatish", again: "Qayta ko'rish", seek: "Ijro joyi", s1: "1-qadam: qirralarni kesish", s2: "2-qadam: tekis qilib yoyish", s3: "3-qadam: tutash, uzuq va ustma-ust tushuvchi chiziqlar", title: "Prizmani yoyilmaga aylantirish", ask: "Prizmaning qirralarini kessak,|qanday shakl chiqadi?", cuts: "Kesilgan qirra:", cut: "Tutash: kesilgan qirra", bend: "Uzuq: buklash chizig'i", side: "yon yoq", lid: "asos", a0: "Uchburchakli prizmaning 9 ta qirrasi bor. Yoyish uchun qaysilarini kesamiz?", a1: "Yuqori asosdan 2 ta, pastki asosdan 2 ta qirrani kesamiz.", a2: "Yon yoqlar orasidagi 1 ta qirrani ham kesamiz. Jami 5 ta qirra kesildi.", b0: "Kesilmagan 4 ta qirra yoqlarni bog'lab turadi.", b1: "Bog'langan qirralar bo'ylab asoslarni ochib, yon yoqlarni yoyamiz.", b2: "Prizma qirralarini kesib, tekislikka yoyilgan shakl yoyilma deyiladi.", c0: "Yoyilmada kesilgan qirralar tutash chiziq bilan chiziladi.", c1: "Buklash chiziqlari uzuq chiziq bilan chiziladi.", c2: "Bir xil rangli chiziqlar taxlaganda uchrashadi. Ularning uzunligi teng.", c3: "Yana taxlaymiz! Bir xil rangli chiziqlar aniq uchrashadi!"}
+  zh: { hint: "拖动来旋转", home: "初始方向", nogl: "此设备无法显示3D画面。", play: "自动讲解", pause: "暂停", again: "重看", seek: "播放位置", title: "把棱柱展开成展开图", ask: "剪开棱柱的棱，|会得到什么图形？", cuts: "剪开的棱", cut: "实线：剪开的棱", bend: "虚线：折痕", side: "侧面", lid: "底面", a0: "三棱柱共有9条棱。剪开哪些才能展开呢？", a1: "上底面剪开2条棱，下底面剪开2条棱。", a2: "再剪开侧面之间的1条棱。一共剪开5条棱。", b0: "没有剪开的4条棱把面连在一起。", b1: "沿着相连的棱打开两个底面，展开侧面。", b2: "把棱柱的棱剪开，铺成平面的图形叫做展开图。", c0: "展开图中，剪开的棱画成实线。", c1: "折痕画成虚线。", c2: "颜色相同的线段折起来会重合。重合的线段长度相等。", c3: "再折一次吧！颜色相同的线段正好重合！"},
+  vi: { hint: "Kéo để xoay", home: "Hướng ban đầu", nogl: "Thiết bị này không hiển thị được hình 3D.", play: "Xem giải thích", pause: "Tạm dừng", again: "Xem lại", seek: "Vị trí phát", title: "Mở hình lăng trụ thành hình khai triển", ask: "Cắt các cạnh của hình lăng trụ|thì được hình gì?", cuts: "Cạnh đã cắt", cut: "Nét liền: cạnh đã cắt", bend: "Nét đứt: đường gấp", side: "mặt bên", lid: "mặt đáy", a0: "Lăng trụ tam giác có 9 cạnh. Cần cắt những cạnh nào để mở ra?", a1: "Cắt 2 cạnh của đáy trên và 2 cạnh của đáy dưới.", a2: "Cắt thêm 1 cạnh giữa hai mặt bên. Tất cả là 5 cạnh đã cắt.", b0: "4 cạnh không cắt vẫn nối các mặt với nhau.", b1: "Mở hai mặt đáy và trải các mặt bên theo những cạnh còn nối.", b2: "Hình phẳng có được khi cắt và mở lăng trụ gọi là hình khai triển.", c0: "Trong hình khai triển, cạnh đã cắt được vẽ bằng nét liền.", c1: "Đường gấp được vẽ bằng nét đứt.", c2: "Các đoạn cùng màu sẽ gặp nhau khi gấp. Chúng dài bằng nhau.", c3: "Gấp lại nhé! Các đoạn cùng màu khớp với nhau!"},
+  ja: { hint: "ドラッグして回そう", home: "最初の向き", nogl: "この端末では3D画面を表示できません。", play: "説明を見る", pause: "一時停止", again: "もう一度", seek: "再生位置", title: "角柱をひらいて展開図にしよう", ask: "角柱の辺を切りひらくと、|どんな図になるかな？", cuts: "切った辺", cut: "実線：切った辺", bend: "点線：折る線", side: "側面", lid: "底面", a0: "三角柱の辺は全部で9本です。どこを切ればひらけるかな？", a1: "上の底面の辺を2本、下の底面の辺を2本切ります。", a2: "側面と側面の間の辺も1本切ります。切った辺は全部で5本です。", b0: "切らなかった4本の辺が、面と面をつないでいます。", b1: "つながった辺にそって底面をあけ、側面をひらきます。", b2: "角柱の辺を切って平らにひらいた図を展開図といいます。", c0: "展開図では、切った辺を実線でかきます。", c1: "折る線は点線でかきます。", c2: "同じ色の線は、組み立てると重なります。長さも同じです。", c3: "もう一度折ってみよう！同じ色の線がぴったり重なります！"},
+  ru: { hint: "Тяни, чтобы повернуть", home: "Сброс", nogl: "Это устройство не показывает 3D.", play: "Смотреть", pause: "Пауза", again: "Ещё раз", seek: "Место в ролике", title: "Как призма превращается в развёртку", ask: "Что получится, если разрезать|рёбра призмы?", cuts: "Разрезано рёбер:", cut: "Сплошная: разрез", bend: "Пунктир: сгиб", side: "боковая|грань", lid: "осн.", a0: "У треугольной призмы 9 рёбер. Какие разрезать, чтобы её развернуть?", a1: "Разрезаем 2 ребра верхнего основания и 2 ребра нижнего.", a2: "Режем ещё 1 ребро между боковыми гранями. Всего разрезали 5 рёбер.", b0: "4 неразрезанных ребра соединяют грани.", b1: "Открываем основания и разворачиваем боковые грани по этим рёбрам.", b2: "Плоская фигура, которая получилась, называется развёрткой призмы.", c0: "На развёртке разрезанные рёбра рисуют сплошной линией.", c1: "Линии сгиба рисуют пунктиром.", c2: "Линии одного цвета встретятся при складывании. Их длины равны.", c3: "Сложим снова! Линии одного цвета точно совпадают!"},
+  th: { hint: "ลากเพื่อหมุน", home: "มุมเริ่มต้น", nogl: "อุปกรณ์นี้แสดงภาพ 3 มิติไม่ได้", play: "ดูคำอธิบาย", pause: "หยุดชั่วคราว", again: "ดูอีกครั้ง", seek: "ตำแหน่งการเล่น", title: "คลี่ปริซึมเป็นรูปคลี่", ask: "ถ้าตัดขอบของปริซึม|จะได้รูปอะไร?", cuts: "ขอบที่ตัด", cut: "เส้นทึบ: ขอบที่ตัด", bend: "เส้นประ: รอยพับ", side: "ด้านข้าง", lid: "ฐาน", a0: "ปริซึมสามเหลี่ยมมีขอบ 9 ขอบ ต้องตัดขอบไหนจึงจะคลี่ได้?", a1: "ตัดขอบของฐานบน 2 ขอบ และฐานล่าง 2 ขอบ", a2: "ตัดขอบระหว่างด้านข้างอีก 1 ขอบ รวมตัดทั้งหมด 5 ขอบ", b0: "ขอบ 4 ขอบที่ไม่ได้ตัดยังเชื่อมหน้าต่าง ๆ ไว้", b1: "เปิดฐานทั้งสองและคลี่ด้านข้างตามขอบที่ยังติดกัน", b2: "รูปแบนที่ได้จากการตัดขอบแล้วคลี่ปริซึม เรียกว่ารูปคลี่", c0: "ในรูปคลี่ ขอบที่ตัดเขียนเป็นเส้นทึบ", c1: "รอยพับเขียนเป็นเส้นประ", c2: "เส้นสีเดียวกันจะมาพบกันเมื่อพับ และยาวเท่ากัน", c3: "ลองพับอีกครั้ง! เส้นสีเดียวกันพบกันพอดี!"},
+  tl: { hint: "I-drag para paikutin", home: "Ibalik ang ayos", nogl: "Hindi maipakita ang 3D sa device na ito.", play: "Panoorin", pause: "I-pause", again: "Ulitin", seek: "Posisyon ng video", title: "Ibuka ang prisma para maging net", ask: "Ano ang mabubuo kapag ginupit|ang mga gilid ng prisma?", cuts: "Nagupit na gilid:", cut: "Buo: ginupit na gilid", bend: "Putol-putol: tiklupan", side: "gilid na|mukha", lid: "base", a0: "May 9 na gilid ang tatsulok na prisma. Alin ang gugupitin para maibuka ito?", a1: "Gupitin ang 2 gilid ng base sa itaas at 2 gilid ng base sa ibaba.", a2: "Gupitin din ang 1 gilid sa pagitan ng mga gilid na mukha. 5 lahat ang nagupit.", b0: "Ang 4 na gilid na hindi ginupit ang nagdudugtong sa mga mukha.", b1: "Buksan ang mga base at ibuka ang mga gilid na mukha sa mga gilid na iyon.", b2: "Ang patag na hugis mula sa ginupit at ibinukang prisma ay tinatawag na net.", c0: "Sa net, buong linya ang mga ginupit na gilid.", c1: "Putol-putol na linya ang mga tiklupan.", c2: "Nagtatagpo kapag tiniklop ang mga linyang magkakulay. Magkasinghaba ang mga ito.", c3: "Tiklupin natin muli! Saktong nagtatagpo ang magkakulay na linya!"},
+  km: { hint: "អូសដើម្បីបង្វិល", home: "ទិសដើម", nogl: "ឧបករណ៍នេះមិនអាចបង្ហាញរូប 3D បានទេ។", play: "មើលការពន្យល់", pause: "ផ្អាក", again: "មើលម្តងទៀត", seek: "ទីតាំងចាក់", title: "លាតព្រីសជារូបលាត", ask: "បើកាត់គែមរបស់ព្រីស|តើបានរូបអ្វី?", cuts: "គែមកាត់", cut: "បន្ទាត់ដិត៖ គែមកាត់", bend: "បន្ទាត់ដាច់ៗ៖ បន្ទាត់បត់", side: "ចំហៀង", lid: "បាត", a0: "ព្រីសត្រីកោណមានគែម 9។ តើត្រូវកាត់គែមណាដើម្បីលាត?", a1: "កាត់គែម 2 នៃបាតលើ និងគែម 2 នៃបាតក្រោម។", a2: "កាត់គែម 1 ទៀតរវាងមុខចំហៀង។ សរុបកាត់គែម 5។", b0: "គែម 4 ដែលមិនបានកាត់ នៅតែភ្ជាប់មុខទាំងឡាយ។", b1: "បើកបាតទាំងពីរ ហើយលាតមុខចំហៀងតាមគែមដែលនៅជាប់។", b2: "រូបរាបដែលបានពីការកាត់ និងលាតព្រីស ហៅថារូបលាត។", c0: "ក្នុងរូបលាត គែមកាត់គូរជាបន្ទាត់ដិត។", c1: "បន្ទាត់បត់គូរជាបន្ទាត់ដាច់ៗ។", c2: "បន្ទាត់ពណ៌ដូចគ្នាជួបគ្នាពេលបត់ ហើយមានប្រវែងស្មើគ្នា។", c3: "តោះបត់ម្តងទៀត! បន្ទាត់ពណ៌ដូចគ្នាជួបគ្នាល្មម!"},
+  mn: { hint: "Чирж эргүүлээрэй", home: "Анхны", nogl: "Энэ төхөөрөмж 3D дүрс харуулж чадахгүй.", play: "Тайлбар үзэх", pause: "Түр зогсоох", again: "Дахин үзэх", seek: "Тоглуулах байрлал", title: "Призмийг дэлгээс болгох", ask: "Призмын ирмэгийг зүсвэл|ямар дүрс гарах вэ?", cuts: "Зүссэн ирмэг", cut: "Тасралтгүй: зүссэн ирмэг", bend: "Тасархай: нугалаас", side: "хажуу", lid: "суурь", a0: "Гурвалжин призм нийт 9 ирмэгтэй. Дэлгэхийн тулд алийг нь зүсэх вэ?", a1: "Дээд суурийн 2 ирмэг, доод суурийн 2 ирмэгийг зүснэ.", a2: "Хажуу талуудын хоорондох 1 ирмэгийг зүснэ. Нийт 5 ирмэг зүслээ.", b0: "Зүсээгүй 4 ирмэг талсуудыг холбож байна.", b1: "Холбоотой ирмэгүүдийн дагуу суурийг нээж, хажуу талуудыг дэлгэнэ.", b2: "Призмын ирмэгийг зүсэж хавтгайд дэлгэсэн дүрсийг дэлгээс гэнэ.", c0: "Дэлгээс дээр зүссэн ирмэгийг тасралтгүй шугамаар зурна.", c1: "Нугалаасыг тасархай шугамаар зурна.", c2: "Ижил өнгийн шугамууд эвхэхэд давхцана. Урт нь тэнцүү.", c3: "Дахин эвхье! Ижил өнгийн шугамууд яг давхцаж байна!"},
+  uz: { hint: "Aylantirish uchun suring", home: "Dastlabki holat", nogl: "Bu qurilma 3D tasvirni ko'rsata olmaydi.", play: "Izohni ko'rish", pause: "To'xtatish", again: "Qayta ko'rish", seek: "Ijro joyi", title: "Prizmani yoyilmaga aylantirish", ask: "Prizmaning qirralarini kessak,|qanday shakl chiqadi?", cuts: "Kesilgan qirra:", cut: "Tutash: kesilgan qirra", bend: "Uzuq: buklash chizig'i", side: "yon yoq", lid: "asos", a0: "Uchburchakli prizmaning 9 ta qirrasi bor. Yoyish uchun qaysilarini kesamiz?", a1: "Yuqori asosdan 2 ta, pastki asosdan 2 ta qirrani kesamiz.", a2: "Yon yoqlar orasidagi 1 ta qirrani ham kesamiz. Jami 5 ta qirra kesildi.", b0: "Kesilmagan 4 ta qirra yoqlarni bog'lab turadi.", b1: "Bog'langan qirralar bo'ylab asoslarni ochib, yon yoqlarni yoyamiz.", b2: "Prizma qirralarini kesib, tekislikka yoyilgan shakl yoyilma deyiladi.", c0: "Yoyilmada kesilgan qirralar tutash chiziq bilan chiziladi.", c1: "Buklash chiziqlari uzuq chiziq bilan chiziladi.", c2: "Bir xil rangli chiziqlar taxlaganda uchrashadi. Ularning uzunligi teng.", c3: "Yana taxlaymiz! Bir xil rangli chiziqlar aniq uchrashadi!"}
 };
-for (const [l, m] of Object.entries(MORE)) T[l] = { ...m, unit: '', mark: 'ABCDE', step: [m.s1, m.s2, m.s3], cap: [[m.a0, m.a1, m.a2], [m.b0, m.b1, m.b2], [m.c0, m.c1, m.c2, m.c3]] };
+for (const [l, m] of Object.entries(MORE)) T[l] = { ...m, unit: '', mark: 'ABCDE', cap: [[m.a0, m.a1, m.a2], [m.b0, m.b1, m.b2], [m.c0, m.c1, m.c2, m.c3]] };
+/* 단계 버튼, 핵심 결론, 재생 전 카드 글 */
+const MARK = {
+  "ko": { go: "원리 영상 보기", core: "핵심", intro: "약 {n}초 동안 세 단계로 알아봐요.", step: ["① 모서리 5개 자르기","② 평면으로 펼치기","③ 실선·점선 확인"], key: [["모서리 9개 중 <5>개를 잘라요!",""],["펼친 그림이 전개도!",""],["LINES",""]]},
+  "ko-easy": { go: "영상 보기", core: "핵심", intro: "{n}초쯤 걸려요. 세 단계로 봐요.", step: ["① 모서리 5개 자르기","② 평면으로 펼치기","③ 실선·점선 확인"], key: [["모서리 9개 중 <5>개를 잘라요!",""],["납작하게 펼친 그림이 전개도!",""],["LINES",""]]},
+  "en": { go: "Watch how it works", core: "Key idea", intro: "About {n} seconds, in three steps.", step: ["① Cut 5 edges","② Unfold it flat","③ Solid or dashed?"], key: [["Cut <5> of the 9 edges!",""],["The flat shape is the net!",""],["LINES",""]]},
+  "zh": { go: "看原理动画", core: "重点", intro: "约 {n} 秒，分三步讲解。", step: ["① 剪开5条棱","② 展开成平面","③ 认识实线和虚线"], key: [["9条棱中剪开 <5> 条！",""],["展开的图形就是展开图！",""],["LINES",""]]},
+  "vi": { go: "Xem video", core: "Ghi nhớ", intro: "Khoảng {n} giây, gồm ba bước.", step: ["① Cắt 5 cạnh","② Mở ra mặt phẳng","③ Nét liền, nét đứt"], key: [["Cắt <5> trong 9 cạnh!",""],["Hình mở phẳng là hình khai triển!",""],["LINES",""]]},
+  "ja": { go: "しくみを見る", core: "ポイント", intro: "約{n}秒、3つのステップで学びます。", step: ["① 辺を5本切る","② 平らにひらく","③ 実線と点線"], key: [["9本の辺のうち <5> 本を切る！",""],["平らにひらいた図が展開図！",""],["LINES",""]]},
+  "ru": { go: "Смотреть видео", core: "Главное", intro: "Около {n} секунд, три шага.", step: ["① Режем 5 рёбер","② Разворачиваем","③ Сплошная и пунктир"], key: [["Из 9 рёбер разрезаем <5>!",""],["Плоская фигура — это развёртка!",""],["LINES",""]]},
+  "th": { go: "ดูวิดีโอหลักการ", core: "สรุป", intro: "ประมาณ {n} วินาที มี 3 ขั้น", step: ["① ตัดขอบ 5 ขอบ","② คลี่ให้แบน","③ เส้นทึบ เส้นประ"], key: [["ตัด <5> ขอบจาก 9 ขอบ!",""],["รูปที่คลี่แบนแล้วคือรูปคลี่!",""],["LINES",""]]},
+  "tl": { go: "Panoorin ang video", core: "Tandaan", intro: "Mga {n} segundo, tatlong hakbang.", step: ["① Gupitin ang 5 gilid","② Ibuka nang patag","③ Buo o putol-putol"], key: [["Gupitin ang <5> sa 9 na gilid!",""],["Net ang tawag sa nakabukang hugis!",""],["LINES",""]]},
+  "km": { go: "មើលវីដេអូ", core: "ចំណាំ", intro: "ប្រហែល {n} វិនាទី មានបីជំហាន។", step: ["① កាត់គែម 5","② លាតឲ្យរាប","③ បន្ទាត់ដិត ដាច់ៗ"], key: [["កាត់គែម <5> ក្នុងចំណោម 9!",""],["រូបដែលលាតរាបគឺរូបលាត!",""],["LINES",""]]},
+  "mn": { go: "Зарчмыг үзэх", core: "Гол санаа", intro: "Ойролцоогоор {n} секунд, гурван алхам.", step: ["① 5 ирмэг зүсэх","② Хавтгай дэлгэх","③ Тасралтгүй, тасархай"], key: [["9 ирмэгийн <5>-ыг зүснэ!",""],["Хавтгай дэлгэсэн дүрс бол дэлгээс!",""],["LINES",""]]},
+  "uz": { go: "Videoni ko'rish", core: "Xulosa", intro: "Taxminan {n} soniya, uch qadam.", step: ["① 5 ta qirrani kesish","② Tekis yoyish","③ Tutash va uzuq chiziq"], key: [["9 ta qirradan <5> tasini kesamiz!",""],["Tekis yoyilgan shakl — yoyilma!",""],["LINES",""]]}
+};
+for (const l in T) Object.assign(T[l], MARK[l]);
 /* 밑면의 변이 3, 5, 4 cm인 직각삼각형, 높이 6 cm */
 const net = buildNet({ sides: [3, 5, 4], ext: [180 - 53.1301, 180 - 36.8699, 90], H: 6, mid: 1, lids: [[1, 1], [1, -1]] }); world.root.add(net.group);
 const ORDER = ['1:2', '1:0', '-1:0', '-1:2', 'seam'], LEN = [4, 3, 3, 4, 6], CUT = [2.2, 3.35, 4.5, 5.65, 7.2];
@@ -211,10 +250,13 @@ document.fonts?.addEventListener('loadingdone', () => { known.clear(); world.red
 function scene(k, s) {
   const col = n => css(n), cutC = col('--cut'), pair = [0, 1, 2, 3, 4].map(i => col('--p' + i)); let o = '';
   const fold = k === 0 ? 1 : k === 1 ? 1 - p(s, 2.2, 7.2) : p(s, 10.4, 12.6) * (1 - p(s, 16.2, 18.2)), flat = 1 - fold;
-  const yaw = k === 0 ? mix(2.75, 2.45, s / 10) : k === 1 ? mix(2.45, -.5, p(s, 0, 1.9)) : mix(-.5, 2.45, p(s, 12.3, 13.8) * (1 - p(s, 15.2, 16.6)));
+  const yaw = k === 0 ? mix(2.75, 2.45, clamp(s / 10)) : k === 1 ? mix(2.45, -.5, p(s, 0, 1.9)) : mix(-.5, 2.45, p(s, 12.3, 13.8) * (1 - p(s, 15.2, 16.6)));
   net.fold(k === 1 ? 1 - clamp((s - 2.2) / 5) : fold);
   const f34 = k === 1 ? 1 - p(s, 3, 7.2) : k === 0 ? 1 : p(fold, 0, .8);
-  world.root.quaternion.slerpQuaternions(FRONT, view34(.42, yaw), f34); const [d, c] = world.fit(net.points(), .8); world.place(d, c);
+  world.root.quaternion.slerpQuaternions(FRONT, view34(.42, yaw), f34); const [d, c] = world.fit(net.points(), .8); const small = cover ? box.wide ? 1.06 : 1.75 : 1;
+  /* 재생 전에는 카드 옆(세로 화면은 위)으로 그림을 옮긴다 */
+  if (cover) world.cam.setViewOffset(world.w, world.h, box.wide ? world.w * .245 : 0, box.wide ? 0 : world.h * .2, world.w, world.h); else world.cam.clearViewOffset();
+  world.place(d * small, c);
   const solid = k === 0 ? 0 : k === 1 ? p(s, 2, 3.4) : 1;
   for (const q of net.panels) { q.front.color.set(col(q.kind === 'lid' ? '--lid' : '--paper')); q.back.color.set(col('--inner')); for (const m of [q.front, q.back]) { m.opacity = mix(.42, 1, solid); m.depthWrite = solid > .98; } }
   const colored = k === 2 ? p(s, 6, 6.8) : 0, dashOn = k === 2 && s > 3;
@@ -224,14 +266,14 @@ function scene(k, s) {
     q.mat.color.set(col('--edge')); q.hot.color.set(cutC); if (colored) q.hot.color.lerp(new THREE.Color(pair[q.i]), colored); q.part.visible = done > .01; q.tube.visible = done < .99;
     const m = q.part.children[0], L = q.len * done; m.scale.y = Math.max(L, .001); m.position.copy(rev && !k ? q.b : q.a).addScaledVector(q.dir, (rev && !k ? -1 : 1) * L / 2); m.userData.px = 5.4 + (k === 2 ? 2.4 * Math.max(0, Math.sin(clamp(s / 2.2) * Math.PI)) + colored : 0);
   });
-  world.place(d, c);
+  world.place(d * small, c);
   const z = Math.max(12.5, Math.min(world.w, world.h) * .047), at = (v, g) => world.px(g.localToWorld(v.clone()));
   const pill = (x, y, t, bg, op = 1, fg = '#fff') => { const w = textW(t, z) + z * .95; x = Math.max(w / 2 + 4, Math.min(world.w - w / 2 - 4, x)); return op < .02 ? '' : `<g opacity="${f(op)}"><rect x="${f(x - w / 2)}" y="${f(y - z * .78)}" width="${f(w)}" height="${f(z * 1.56)}" rx="${f(z * .5)}" fill="${bg}" stroke="#fff" stroke-width="1.500"/><text x="${f(x)}" y="${f(y + z * .36)}" text-anchor="middle" font-size="${f(z)}" font-weight="700" fill="${fg}">${t}</text></g>`; };
   const u = T[lang];
   if (k === 0) {
-    const n = CUT.filter(a => s >= a + .9).length; if (s > 1.6) o += pill(world.w - z * .6, z * 1.5, `${u.cuts} ${n}${u.unit}`, cutC, p(s, 1.7, 2.1));
+    const n = CUT.filter(a => s >= a + .9).length; if (s > 1.6 && !cover) o += pill(world.w - z * .6, z * 1.5, `${u.cuts} ${n}${u.unit}`, cutC, p(s, 1.7, 2.1));
     CUT.forEach((a, i) => { const v = p(s, a - .25, a) * (1 - p(s, a + 1, a + 1.15)); if (v < .02) return; const q = lead(i), t = p(s, a, a + .95), [x, y] = at(q.a.clone().lerp(q.b, t), q.g), [x1, y1] = at(q.a, q.g), [x2, y2] = at(q.b, q.g), open = 10 + Math.abs(Math.sin(s * 9)) * 15;
-      o += `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI)}) scale(${f(z / 11)})" opacity="${f(v)}">${[1, -1].map(m => `<g transform="scale(1 ${m}) rotate(${f(open)})"><path d="M-2-1.500 24-3.500C28-3 28 0 24 .5L-2 1.500Z" fill="#e8ecf4" stroke="#6f7c93" stroke-width=".9"/><path d="M-1 0-12-5" stroke="#3730A3" stroke-width="4" stroke-linecap="round"/><ellipse cx="-19" cy="-8" rx="8" ry="5.500" transform="rotate(16 -19 -8)" fill="none" stroke="#3730A3" stroke-width="3.600"/></g>`).join('')}<circle r="2" fill="#4b5568"/></g>`; });
+      o += `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI)}) scale(${f(z / (cover ? 7.5 : 9.5))})" opacity="${f(v)}">${[1, -1].map(m => `<g transform="scale(1 ${m}) rotate(${f(open)})"><path d="M-2-1.500 24-3.500C28-3 28 0 24 .5L-2 1.500Z" fill="#e8ecf4" stroke="#6f7c93" stroke-width=".9"/><path d="M-1 0-12-5" stroke="#1f8f8a" stroke-width="4.600" stroke-linecap="round"/><ellipse cx="-19" cy="-8" rx="8" ry="5.500" transform="rotate(16 -19 -8)" fill="none" stroke="#166b68" stroke-width="4.800"/><ellipse cx="-19" cy="-8" rx="8" ry="5.500" transform="rotate(16 -19 -8)" fill="none" stroke="#3fc1b8" stroke-width="3"/></g>`).join('')}<circle r="2" fill="#4b5568"/></g>`; });
   }
   if (k > 0) { const v = k === 1 ? p(s, 7.2, 7.7) : 1 - p(s, 5.6, 6); if (v > .02) for (const q of net.panels) { const mid = q.pts.reduce((a, b) => a.add(b), V(0, 0)).divideScalar(q.pts.length), [x, y] = at(mid, q.g), xs = q.pts.map(v => at(v, q.g)[0]), name = q.kind === 'lid' ? u.lid : u.side, size = Math.min(z * 1.1, z * 1.1 * (Math.max(...xs) - Math.min(...xs)) * (q.kind === 'lid' ? .62 : .86) / Math.max(...name.split('|').map(p => textW(p, z * 1.1, 800)))), rows = name.split('|'); o += `<text x="${f(x)}" y="${f(y + size * (.36 - (rows.length - 1) * .58))}" text-anchor="middle" font-size="${f(size)}" font-weight="800" fill="#3730A3" opacity="${f(v)}">${rows.length > 1 ? rows.map((p, i) => `<tspan x="${f(x)}" dy="${f(i * size * 1.16)}">${p}</tspan>`).join('') : name}</text>`; } }
   if (k === 2) {
@@ -244,22 +286,41 @@ function scene(k, s) {
 }
 
 const TOTAL = DUR.reduce((a, b) => a + b), START = DUR.map((_, i) => DUR.slice(0, i).reduce((a, b) => a + b, 0)), tabs = [...document.querySelectorAll('.tabs button')];
-let lang = 'ko', t = 0, stopAt = 0, playing = false, last = 0, shown = '';
+let lang = 'ko', t = 0, cover = true, box = { wide: true }, stopAt = 0, playing = false, last = 0, shown = '';
 const stepAt = s => s >= START[2] ? 2 : s >= START[1] ? 1 : 0;
-function draw() { const k = stepAt(t); scene(k, calm ? DUR[k] - .01 : t - START[k]); }
+function draw() {
+  cover = !$('poster').hidden; box = { wide: world.w / world.h >= 1.15 }; $('stage').classList.toggle('tall', !box.wide);
+  if (cover) scene(0, 2.85); else { const k = stepAt(t); scene(k, calm ? DUR[k] - .01 : t - START[k]); }
+}
+/* 자막 속 {1/3} 은 세로 분수, <2 ÷ 3> 은 수식 */
+const readFr = (a, b) => lang.startsWith('ko') ? b + '분의 ' + a : lang === 'en' ? a + ' over ' + b : a + '/' + b;
+/* 이어진 수식과 바로 뒤의 조사·문장부호는 줄이 갈리지 않게 묶는다 */
+const keep = s => s.replace(lang.startsWith('ko') ? /(?:<[^>]+>|\{[^}]+\})(?:[ =]+(?:<[^>]+>|\{[^}]+\}))*[^\s<{|]*/g : /(?:<[^>]+>|\{[^}]+\})(?:[ =]+(?:<[^>]+>|\{[^}]+\}))*[.,!?。！？，、]*/g, x => '\u0004' + x + '\u0005');
+const rich = s => keep(s).replace('|', '\u0003').replace(/<([^>]+)>/g, (_, e) => '\u0001' + e + '\u0002').replace(/\{([^/}]+)\/([^}]+)\}/g, (_, a, b) => `<span class="fr" role="img" aria-label="${readFr(a, b)}"><b>${a}</b><b>${b}</b></span>`).replace(/\u0001/g, '<span class="eq">').replace(/\u0002/g, '</span>').replace('\u0003', '<br>').replace(/\u0004/g, '<span class="nb">').replace(/\u0005/g, '</span>');
+
 /* 긴 자막과 단추 글은 칸에 맞게 줄인다 */
 function shrink(el, full) { for (let k = 1; ; k -= .04) { el.style.setProperty('--k', k); if (k <= .76 || !full()) break; } }
 const fitCap = () => { const e = $('cap'), q = e.firstElementChild; shrink(e, () => q.offsetHeight > e.clientHeight - 4 || q.scrollWidth > e.clientWidth); };
-const fitRow = () => { for (const e of document.querySelectorAll('.row, .tabs')) shrink(e, () => e.scrollWidth > e.clientWidth || [...e.querySelectorAll('button')].some(b => b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().right > innerWidth)); };
+const fitRow = () => { for (const e of document.querySelectorAll('.row, .tabs')) shrink(e, () => e.scrollWidth > e.clientWidth || [...e.querySelectorAll('button')].some(b => b.scrollWidth > b.clientWidth + 1 || b.offsetHeight > parseFloat(getComputedStyle(b).fontSize) * 3.6)); };
+/* 학습 목표 카드가 그림을 가리지 않게 */
+const fitCard = () => { const e = document.querySelector('.card'), r = $('stage'); if (cover) shrink(e, () => e.scrollWidth > e.clientWidth + 1 || e.offsetHeight > r.clientHeight * (box && !box.wide ? .47 : .9)); };
+/* 실선과 점선 견본 */
+const sample = dash => `<svg class="ln" viewBox="0 0 44 8" aria-hidden="true"><path d="M3 4H41" stroke="currentColor" stroke-width="4" stroke-linecap="${dash ? 'butt' : 'round'}"${dash ? ' stroke-dasharray="7 4.500"' : ''}/></svg>`;
 function show() {
   const k = stepAt(t); let c = 0; CUE[k].forEach((at, i) => { if (t - START[k] >= at) c = i; });
-  if (T[lang].cap[k][c] !== shown) { $('cap').firstElementChild.textContent = shown = T[lang].cap[k][c]; fitCap(); }
-  tabs.forEach((b, i) => i === k ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
+  cover = !$('poster').hidden;
+  const u = T[lang], end = !cover && t - START[k] >= KEY[k], text = cover ? u.intro.replace('{n}', Math.round(TOTAL)) : end ? u.key[k][0] : u.cap[k][c];
+  if (text !== shown) {
+    shown = text; $('cap').classList.toggle('key', end); const p = $('cap').firstElementChild;
+    if (end) p.innerHTML = `<span class="core">${u.core}</span>` + (text === 'LINES' ? `<span class="two"><span>${sample(0)}${u.cut}</span><span>${sample(1)}${u.bend}</span></span>` : `<span class="big say">${rich(text)}</span>`); else p.textContent = text;
+    fitCap();
+  }
+  tabs.forEach((b, i) => i === k && !cover ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
   $('seek').value = t; $('seek').style.setProperty('--v', t / TOTAL * 100 + '%'); $('seek').setAttribute('aria-valuetext', T[lang].step[k]);
 }
 function buttons() { $('playT').textContent = playing ? T[lang].pause : T[lang].play; $('playI').setAttribute('href', playing ? '#i-pause' : '#i-play'); fitRow(); }
 function tick(now) { if (!playing) return; t += Math.min(.1, Math.max(0, now - last) / 1000); last = now; if (t >= stopAt) { t = stopAt - .001; playing = false; buttons(); } show(); world.now(); if (playing) requestAnimationFrame(tick); }
-function run(from, to) { $('poster').hidden = true; t = from; stopAt = to; last = performance.now(); if (!playing) { playing = true; requestAnimationFrame(tick); } buttons(); show(); }
+function run(from, to) { $('poster').hidden = true; cover = false; t = from; stopAt = to; last = performance.now(); if (!playing) { playing = true; requestAnimationFrame(tick); } buttons(); show(); }
 const pause = () => { playing = false; buttons(); };
 /* 자동 재생은 끝까지, 단계 버튼은 그 단계만 재생하고 멈춘다 */
 $('play').onclick = () => playing ? pause() : run(t >= TOTAL - .01 ? 0 : t, TOTAL);
@@ -269,12 +330,13 @@ tabs.forEach((b, i) => b.onclick = () => run(START[i], START[i] + DUR[i]));
 $('seek').max = TOTAL - .001; $('seek').oninput = e => { pause(); $('poster').hidden = true; t = +e.target.value; show(); world.redraw(); };
 START.slice(1).forEach((s, i) => { document.querySelectorAll('.track i')[i].style.left = s / TOTAL * 100 + '%'; });
 function setLang(l) {
-  lang = l; const u = T[l]; document.documentElement.lang = l === 'ko-easy' ? 'ko' : l; document.title = u.title; $('ask').innerHTML = u.ask.replace('|', '<br>'); $('nogl').textContent = u.nogl;
-  $('againT').textContent = u.again; $('again').title = u.again; $('again').setAttribute('aria-label', u.again); $('poster').setAttribute('aria-label', u.play); $('seek').setAttribute('aria-label', u.seek); world.canvas.setAttribute('aria-label', u.title);
-  tabs.forEach((b, i) => b.textContent = u.step[i]); shown = ''; buttons(); show(); world.redraw();
+  lang = l; const u = T[l]; document.documentElement.lang = l === 'ko-easy' ? 'ko' : l; document.title = u.title; $('ask').innerHTML = rich(u.ask); $('goT').textContent = u.go; $('nogl').textContent = u.nogl;
+  $('againT').textContent = u.again; $('again').title = u.again; $('again').setAttribute('aria-label', u.again); $('seek').setAttribute('aria-label', u.seek); world.canvas.setAttribute('aria-label', u.title);
+  tabs.forEach((b, i) => b.textContent = u.step[i]); shown = ''; buttons(); show(); fitCard(); world.redraw();
 }
-setLang('ko'); world.start(draw); addEventListener('resize', () => { fitCap(); fitRow(); }); document.fonts?.ready.then(() => { fitCap(); fitRow(); });
-document.fonts?.addEventListener('loadingdone', () => { fitCap(); fitRow(); }); connect(setLang, () => world.redraw());
+const refit = () => { known.clear(); draw(); fitRow(); fitCap(); fitCard(); };
+setLang('ko'); world.start(draw); new ResizeObserver(refit).observe($('stage'));
+document.fonts?.ready.then(refit); document.fonts?.addEventListener('loadingdone', refit); connect(setLang, () => world.redraw());
 </script>
 </body>
 </html>

@@ -281,7 +281,7 @@
     .calc-box label {display:block}
     .calc-box label+label {border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
     .result {color:var(--green-deep)}
-    .match-wrap {grid-template-columns:minmax(0,1fr) 18% minmax(0,1fr)}
+    .match-wrap {grid-template-columns:minmax(0,1fr) 1fr minmax(0,1fr)}
     #leftCol {grid-column:1;grid-row:1}
     #rightCol {grid-column:3;grid-row:1}
     .match-col {display:grid;grid-template-rows:repeat(3,1fr)}
@@ -335,8 +335,10 @@
       .sheet {max-width:none;padding:0;border:0;box-shadow:none}
       .toolbar,.stamp,.grade-mark,.kw-row,.explain,.screen,.match-svg,.mc-opt:after,.sr {display:none!important}
       .exam-title {font-size:17pt}.exam-header {margin-bottom:4mm;padding-bottom:3mm;gap:2mm}
-      .exam-grid {grid-template-columns:1fr 1fr;gap:7mm}
-      .col{gap:3.5mm}
+      .exam-grid {display:block}
+      .exam-grid::before {display:none}
+      .col{display:grid;grid-template-columns:1fr 1fr;gap:4mm 7mm;align-items:start}
+      .col+.col {break-before:page;margin-top:0}
       .q-block {break-inside:avoid;padding-bottom:3mm;opacity:1!important}
       .q-head {font-size:10pt;margin-bottom:1.4mm;gap:1mm}
       .q-pts,.q-type {font-size:7pt}
@@ -352,7 +354,7 @@
       .chip-bank {gap:1mm}.word-chip {font-size:8pt;padding:1mm 1.6mm}
       .match-node {min-height:8mm;font-size:8pt;padding:1mm}
       .match-col {gap:1.4mm}
-      .essay-area {height:30mm;resize:none}
+      .essay-area {height:25mm;min-height:25mm;resize:none}
       .sheet .q-block :is(.slot,.num-input,.essay-area),.score-box strong,.meta-box input {color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}
       input::placeholder,textarea::placeholder{color:transparent!important}
     }
@@ -363,7 +365,7 @@
   <div class="toolbar">
     <div class="toolbar-left">
       <span class="tag">UNIT 02 TEST</span>
-      <span id="state" aria-live="polite">1회차 · 6문항 · 100점</span>
+      <span id="state" aria-live="polite">1회차 · 8문항 · 100점</span>
     </div>
     <div class="toolbar-btns">
       <button type="button" class="btn" id="newTestBtn"><svg class="ico"><use href="#ico-refresh"></use></svg> 새 문제지로 바꾸기</button>
@@ -401,7 +403,7 @@
 const $=id=>document.getElementById(id), all=(sel,root=document)=>[...root.querySelectorAll(sel)];
 const pairs=new Map();let selected=null, round=1, locked=false, data;
 const names={3:'삼각',4:'사각',5:'오각',6:'육각',7:'칠각',8:'팔각'};
-const pts=[15,15,20,15,15,20];
+const pts=[10,10,10,10,10,15,15,20];
 const marks=`<svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><path d="M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6" fill="none" stroke="#dc2626" stroke-width="3.1" stroke-linecap="round"/></svg><svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg>`;
 const rotated=(arr,n)=>arr.slice(n).concat(arr.slice(0,n));
 const points=n=>Array.from({length:n},(_,i)=>{let t=2*Math.PI*i/n-Math.PI/2;return [80+49*Math.cos(t),38+17*Math.sin(t)]});
@@ -416,21 +418,24 @@ function card(i,type,question,body,explain){return `<article class="q-block" id=
 function render(){
  const n=3+(round-1)%6,p=3+round%6,t=3+(round+1)%6,u=3+(round+2)%6;
  const group=[n,p,t];data={n,p,t,u,group};
- const net=(kind)=>`<svg viewBox="0 0 180 110" width="180" height="110" role="img" aria-label="${kind===0?'직사각형 세 개가 나란하고 삼각형 두 개가 서로 반대쪽에 붙은 모양':kind===1?'직사각형 세 개가 나란하고 삼각형 두 개가 같은 쪽에 붙은 모양':'직사각형 두 개와 삼각형 두 개가 붙은 모양'}"><g fill="#eef2ff" stroke="#3730a3" stroke-width="2"><rect x="30" y="37" width="40" height="35"/><rect x="70" y="37" width="40" height="35"/>${kind===2?'':'<rect x="110" y="37" width="40" height="35"/>'}<path d="M30 37 L50 2.36 L70 37 Z"/>${kind===1?'<path d="M110 37 L130 2.36 L150 37 Z"/>':'<path d="M70 72 L90 106.64 L110 72 Z"/>'}</g></svg>`;
+ const net=(kind)=>{const faces=[[[30,37],[70,37],[70,72],[30,72]],[[70,37],[110,37],[110,72],[70,72]],...kind===2?[]:[[[110,37],[150,37],[150,72],[110,72]]],[[30,37],[50,2.36],[70,37]],kind===1?[[110,37],[130,2.36],[150,37]]:[[70,72],[90,106.64],[110,72]]];const edges=new Map();for(const face of faces)face.forEach((a,i)=>{const b=face[(i+1)%face.length],key=[a.join(','),b.join(',')].sort().join('|');const old=edges.get(key);edges.set(key,{a,b,count:old?old.count+1:1})});return `<svg viewBox="0 0 180 110" width="180" height="110" role="img" aria-label="${kind===0?'직사각형 세 개가 나란하고 삼각형 두 개가 서로 반대쪽에 붙은 모양':kind===1?'직사각형 세 개가 나란하고 삼각형 두 개가 같은 쪽에 붙은 모양':'직사각형 두 개와 삼각형 두 개가 붙은 모양'}. 실선은 자르는 선, 점선은 접는 선"><g fill="#eef2ff">${faces.map(f=>`<polygon points="${f.map(p=>p.join(',')).join(' ')}"/>`).join('')}</g><g fill="none" stroke="#3730a3" stroke-width="2">${[...edges.values()].map(({a,b,count})=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" ${count===2?'stroke-dasharray="4 3"':''}/>`).join('')}</g></svg>`};
  const netChoices=[0,1,2].map(net), netOrder=rotated(netChoices,(round-1)%3);
- const q1=card(1,'그림 고르기','삼각기둥으로 접을 수 있는 전개도를 고르세요.',`<div class="mc-list" role="group" aria-labelledby="head1" data-ans="${netOrder.indexOf(netChoices[0])}">${netOrder.map((x,i)=>`<button type="button" class="mc-opt" aria-pressed="false"><span class="mc-circ">${i+1}</span>${x}</button>`).join('')}</div>`,`<strong>직사각형 세 개와 삼각형 두 개가 서로 반대쪽에 붙은 전개도</strong>를 접으면 밑면 두 개와 옆면 세 개가 겹치지 않고 만납니다.`);
+ const q1=card(1,'그림 고르기','삼각기둥으로 접을 수 있는 전개도를 고르세요. 실선은 자르는 선, 점선은 접는 선입니다.',`<div class="mc-list" role="group" aria-labelledby="head1" data-ans="${netOrder.indexOf(netChoices[0])}">${netOrder.map((x,i)=>`<button type="button" class="mc-opt" aria-pressed="false"><span class="mc-circ">${i+1}</span>${x}</button>`).join('')}</div>`,`<strong>직사각형 세 개와 삼각형 두 개가 서로 반대쪽에 붙은 전개도</strong>를 접으면 밑면 두 개와 옆면 세 개가 겹치지 않고 만납니다.`);
  const choices=rotated([1,2,p,p+1],(round-1)%4);
  const q2=card(2,'빈칸 채우기',`${names[p]}기둥의 밑면과 옆면은 각각 몇 개인가요? 순서대로 고르세요.`,`<div class="blank-sentence">밑면 <button type="button" class="slot" data-slot="0" data-ans="2" aria-label="빈칸 1">?</button>개 · 옆면 <button type="button" class="slot" data-slot="1" data-ans="${p}" aria-label="빈칸 2">?</button>개</div><div class="chip-bank">${choices.map(x=>`<button type="button" class="word-chip" data-word="${x}">${x}</button>`).join('')}</div><p class="guide screen">보기를 누르면 첫 빈칸에 들어갑니다. 채운 칸을 누르면 취소됩니다.</p>`,`<strong>밑면 2개, 옆면 ${p}개</strong> 각기둥은 합동인 밑면이 2개이고 옆면은 밑면의 변의 수와 같습니다.`);
  const height=4+(round-1)%6;
- const q3=card(3,'4지선다',`${names[t]}기둥의 두 밑면 사이의 수직인 거리가 ${height} cm이고 밑면의 둘레가 ${height+3} cm입니다. 이 각기둥의 높이는 몇 cm인가요?`,mc(3,[height,height+1,height+2,height+3].map(x=>x+' cm'),height+' cm'),`<strong>${height} cm</strong> 각기둥의 높이는 두 밑면 사이의 수직인 거리입니다.`);
+ const q3=card(3,'4지선다',`${names[t]}기둥의 두 밑면 사이의 수직인 거리가 ${height} cm이고 밑면의 둘레가 ${height+3} cm입니다. 이 각기둥의 높이는 몇 cm인가요?`,`<div class="data-box">${drawing(t,false)}</div>`+mc(3,[height,height+1,height+2,height+3].map(x=>x+' cm'),height+' cm'),`<strong>${height} cm</strong> 각기둥의 높이는 두 밑면 사이의 수직인 거리입니다.`);
  const length=3+(round-1)%6;
  const q4=card(4,'직접 입력','직육면체의 전개도를 접을 때 선분 ㄱㄴ과 선분 ㄷㄹ이 만납니다. 선분 ㄷㄹ의 길이는 몇 cm인가요?',`<div class="data-box"><svg viewBox="0 0 300 150" role="img" aria-label="가로로 나란한 직사각형 네 개 중 첫째 직사각형 왼쪽 변이 ㄱㄴ, 넷째 직사각형 오른쪽 변이 ㄷㄹ이며 ㄱㄴ의 길이가 ${length}센티미터인 전개도. 첫째 직사각형 위아래에 각각 직사각형이 붙어 있습니다."><g fill="#eef2ff" stroke="#3730a3" stroke-width="2"><rect x="30" y="45" width="55" height="60"/><rect x="85" y="45" width="35" height="60"/><rect x="120" y="45" width="55" height="60"/><rect x="175" y="45" width="35" height="60"/><rect x="30" y="10" width="55" height="35"/><rect x="30" y="105" width="55" height="35"/></g><g fill="#3730a3" font-size="12" font-weight="bold"><text x="12" y="46">ㄱ</text><text x="12" y="110">ㄴ</text><text x="214" y="46">ㄷ</text><text x="214" y="110">ㄹ</text><text x="34" y="80">${length} cm</text></g></svg></div><div class="calc-box">선분 ㄷㄹ <input class="num-input" id="countInput" type="text" inputmode="numeric" aria-label="선분 ㄷㄹ의 길이"> cm</div>`,`<strong>${length} cm</strong> 접었을 때 만나는 두 선분의 길이는 같습니다.`);
  data.length=length;
  const lefts=group.map((v,i)=>`<button type="button" class="match-node" data-side="L" data-id="${i}" aria-pressed="false">${names[v]}${i===0?'뿔':'기둥'}</button>`).join('');
  const rights=rotated([0,1,2],round%3).map(i=>`<button type="button" class="match-node" data-side="R" data-id="${i}" aria-pressed="false">전체 면 ${group[i]+(i===0?1:2)}개</button>`).join('');
  const q5=card(5,'선 긋기','각기둥 또는 각뿔과 전체 면의 수를 하나씩 연결하세요.',`<p class="guide screen">왼쪽과 오른쪽을 하나씩 누르세요. 같은 짝을 다시 고르면 선이 지워집니다.</p><div class="match-wrap" id="matchWrap"><div class="match-col" id="leftCol">${lefts}</div><svg class="match-svg" id="matchSvg" aria-hidden="true" preserveAspectRatio="none"></svg><div class="match-col" id="rightCol">${rights}</div></div><div class="sr" id="matchStatus" aria-live="polite"></div>`,`<strong>${group.map((v,i)=>names[v]+(i===0?'뿔':'기둥')+' → '+(v+(i===0?1:2))+'개').join(' · ')}</strong> 전체 면은 밑면과 옆면을 합합니다.`);
- const q6=card(6,'서술형',`${names[n]}뿔의 꼭짓점은 모두 몇 개인가요? 밑면과 각뿔의 꼭짓점을 생각하며 이유를 쓰세요.`,`<textarea class="essay-area" id="essayInput" aria-label="꼭짓점의 수와 이유" placeholder="밑면과 각뿔의 꼭짓점을 생각해서 써 보세요."></textarea><div class="kw-row"><b>핵심어 확인</b><span class="kw-pill" data-kw="밑면">밑면</span><span class="kw-pill" data-kw="꼭짓점">꼭짓점</span><span class="kw-pill" data-kw="base">밑면 꼭짓점 수</span><span class="kw-pill" data-kw="total">전체 개수</span><output id="hits">0 / 4</output></div><p class="guide">전체 개수가 맞고 밑면의 꼭짓점 수도 쓰면 20점, 한 가지만 쓰면 10점입니다. 내용은 예시 답안과 비교해 확인하세요.</p>`,`<strong>예시 답안</strong> 밑면의 꼭짓점 ${n}개와 각뿔의 꼭짓점 1개를 합하면 ${n+1}개입니다.<span class="hand-tip">전체 개수가 맞고 밑면의 꼭짓점 수도 쓰면 20점입니다. 자동 확인 결과를 예시 답안과 비교하세요.</span>`);
- $('firstCol').innerHTML=q1+q2+q3;$('secondCol').innerHTML=q4+q5+q6;
+ const q6=card(6,'그림 보기',`그림의 ${names[u]}뿔의 옆면은 몇 개인가요?`,`<div class="data-box">${drawing(u,true)}</div>`+mc(6,[u-1,u,u+1,u+2].map(x=>x+'개'),u+'개'),`<strong>${u}개</strong> 각뿔의 옆면의 수는 밑면의 변의 수와 같습니다.`);
+ const q7=card(7,'서술형',`${names[n]}뿔의 꼭짓점은 모두 몇 개인가요? 밑면과 각뿔의 꼭짓점을 생각하며 이유를 쓰세요.`,`<textarea class="essay-area" id="essayInput" aria-label="꼭짓점의 수와 이유" placeholder="밑면과 각뿔의 꼭짓점을 생각해서 써 보세요."></textarea><div class="kw-row"><b>핵심어 확인</b><span class="kw-pill" data-kw="밑면">밑면</span><span class="kw-pill" data-kw="꼭짓점">꼭짓점</span><span class="kw-pill" data-kw="base">밑면 꼭짓점 수</span><span class="kw-pill" data-kw="total">전체 개수</span><output id="hits">0 / 4</output></div><p class="guide">전체 개수 5점, 밑면과 나머지 꼭짓점을 이용한 이유 10점입니다. 자동 확인 결과를 예시 답안과 비교하세요.</p>`,`<strong>예시 답안</strong> 밑면의 꼭짓점 ${n}개와 각뿔의 꼭짓점 1개를 합하면 ${n+1}개입니다.<span class="hand-tip">전체 개수 5점, 밑면의 꼭짓점과 각뿔의 꼭짓점 1개를 더하는 이유 10점입니다. 자동 확인 결과를 예시 답안과 비교하세요.</span>`);
+ const odd=round%2===1;
+ const q8=card(8,'오류 고치기',odd?'친구가 “삼각기둥의 전개도에서 직사각형 세 개를 나란히 놓고 삼각형 두 개를 같은 쪽에 붙여도 잘 접혀.”라고 말했습니다. 잘못된 까닭과 바르게 고치는 방법을 쓰세요.':`친구가 “${names[p]}기둥의 두 밑면은 모양과 크기가 달라도 되고 서로 기울어져 있어도 돼.”라고 말했습니다. 잘못된 부분을 찾아 바르게 고쳐 쓰세요.`,`<textarea class="essay-area" id="correctionInput" aria-label="친구의 설명에서 잘못된 부분과 바르게 고친 내용" placeholder="잘못된 까닭과 바르게 고친 내용을 써 보세요."></textarea><p class="guide">잘못된 까닭과 바르게 고치는 방법을 각각 10점으로 확인합니다. 자동 확인 결과는 예시 답안과 비교하세요.</p>`,odd?`<strong>예시 답안</strong> 같은 쪽에 붙이면 접을 때 두 밑면이 겹칩니다. 삼각형 두 개를 직사각형 띠의 서로 반대쪽에 하나씩 붙여야 합니다.<span class="hand-tip">오류의 까닭과 수정 방법을 각각 확인합니다.</span>`:`<strong>예시 답안</strong> 두 밑면은 모양과 크기가 같은 합동인 도형이고 서로 평행합니다.<span class="hand-tip">합동인 관계와 평행한 관계를 각각 확인합니다.</span>`);
+ $('firstCol').innerHTML=q1+q2+q3+q4;$('secondCol').innerHTML=q5+q6+q7+q8;
  observer.disconnect();observer.observe($('matchWrap'));all('.match-node').forEach(e=>observer.observe(e));
 }
 function draw(){const svg=$('matchSvg');if(!svg)return;const rect=svg.getBoundingClientRect();if(!rect.width)return;svg.setAttribute('viewBox',`0 0 ${rect.width} ${rect.height}`);svg.replaceChildren();for(const [l,r] of pairs){let a=document.querySelector(`#leftCol [data-id="${l}"]`).getBoundingClientRect(),b=document.querySelector(`#rightCol [data-id="${r}"]`).getBoundingClientRect();let x=a.right-rect.left,y=a.top+a.height/2-rect.top,z=b.left-rect.left,w=b.top+b.height/2-rect.top,d=z-x;let line=document.createElementNS('http://www.w3.org/2000/svg','path');line.setAttribute('d',`M${x} ${y} C${x+d*.42} ${y} ${x+d*.58} ${w} ${z} ${w}`);line.setAttribute('class',l===r?'pair-ok':'pair-miss');svg.append(line)}}
@@ -438,18 +443,20 @@ const observer=new ResizeObserver(draw);
 function syncPairs(){let info=[];for(const node of all('.match-node')){const {id,side}=node.dataset;let other=side==='L'?pairs.get(id):[...pairs].find(([,v])=>v===id)?.[0];let match=other===undefined?null:document.querySelector(`[data-side="${side==='L'?'R':'L'}"][data-id="${other}"]`);node.classList.toggle('paired',!!match);node.classList.toggle('active',node===selected);node.setAttribute('aria-pressed',String(node===selected));node.setAttribute('aria-label',node.textContent+(match?' 연결됨, '+match.textContent:''));if(side==='L'&&match)info.push(node.textContent+' → '+match.textContent)}$('matchStatus').textContent=info.join(', ')||'연결한 선이 없습니다.';draw()}
 function keywords(reveal=false){const value=$('essayInput').value.normalize('NFKC');const words={3:'세',4:'네',5:'다섯',6:'여섯',7:'일곱',8:'여덟',9:'아홉'};const hasCount=n=>new RegExp(`(?<![0-9])(?:${n})(?![0-9])\\s*(?:개|개입니다|개예요)?|${words[n]}\\s*개`).test(value);const base=hasCount(data.n),total=hasCount(data.n+1);const flags=[value.includes('밑면'),value.includes('꼭짓점'),base,total];all('.kw-pill').forEach((el,i)=>el.classList.toggle('hit',flags[i]&&(i<2||reveal)));$('hits').textContent=reveal?flags.filter(Boolean).length+' / 4':'채점 후 개수 확인';return {base,total}}
 function syncChips(){let slots=all('.slot');for(const chip of all('.word-chip')){let used=slots.some(s=>s.dataset.val===chip.dataset.word);chip.disabled=used;chip.classList.toggle('used',used)}}
-function resetCard(card){card.classList.remove('is-right','is-wrong','hide-correct');card.querySelector('.explain').classList.remove('show');for(const e of all('input,textarea,button',card)){e.disabled=false;e.classList.remove('selected','ans-good','ans-bad','slot-good','slot-bad','inp-good','inp-bad');e.removeAttribute('aria-invalid');if(e.matches('input,textarea'))e.value='';if(e.hasAttribute('aria-pressed'))e.setAttribute('aria-pressed','false')}if(card.id==='q2'){for(const s of all('.slot')){s.dataset.val='';s.textContent='?';s.classList.remove('filled')}syncChips()}if(card.id==='q5'){pairs.clear();selected=null;syncPairs()}if(card.id==='q6')keywords()}
+function resetCard(card){card.classList.remove('is-right','is-wrong','hide-correct');card.querySelector('.explain').classList.remove('show');for(const e of all('input,textarea,button',card)){e.disabled=false;e.classList.remove('selected','ans-good','ans-bad','slot-good','slot-bad','inp-good','inp-bad');e.removeAttribute('aria-invalid');if(e.matches('input,textarea'))e.value='';if(e.hasAttribute('aria-pressed'))e.setAttribute('aria-pressed','false')}if(card.id==='q2'){for(const s of all('.slot')){s.dataset.val='';s.textContent='?';s.classList.remove('filled')}syncChips()}if(card.id==='q5'){pairs.clear();selected=null;syncPairs()}if(card.id==='q7')keywords()}
 function resetScore(){$('scoreVal').textContent='—';$('scoreBox').classList.remove('graded');$('stamp').classList.remove('show');$('gradeBtn').disabled=false;$('retryWrongBtn').hidden=true;locked=false}
 function score(card){let list=card.querySelector('.mc-list');if(list){let a=list.children[+list.dataset.ans],chosen=list.querySelector('.selected');a.classList.add('ans-good');if(chosen&&chosen!==a)chosen.classList.add('ans-bad');return chosen===a?+card.dataset.pts:0}
- if(card.id==='q2'){let slots=all('.slot');for(const s of slots)s.classList.add(s.dataset.val===s.dataset.ans?'slot-good':'slot-bad');return slots.every(s=>s.dataset.val===s.dataset.ans)?15:0}
- if(card.id==='q4'){let input=$('countInput'),ok=input.value.trim()!==''&&Number(input.value.normalize('NFKC'))===data.length;input.classList.add(ok?'inp-good':'inp-bad');input.setAttribute('aria-invalid',String(!ok));return ok?15:0}
- if(card.id==='q5'){selected=null;syncPairs();return ['0','1','2'].every(k=>pairs.get(k)===k)?15:0}let result=keywords(true);return result.total&&result.base?20:(result.total||result.base?10:0)}
+ if(card.id==='q2'){let slots=all('.slot');for(const s of slots)s.classList.add(s.dataset.val===s.dataset.ans?'slot-good':'slot-bad');return slots.every(s=>s.dataset.val===s.dataset.ans)?10:0}
+ if(card.id==='q4'){let input=$('countInput'),ok=input.value.trim()!==''&&Number(input.value.normalize('NFKC'))===data.length;input.classList.add(ok?'inp-good':'inp-bad');input.setAttribute('aria-invalid',String(!ok));return ok?10:0}
+ if(card.id==='q5'){selected=null;syncPairs();return ['0','1','2'].every(k=>pairs.get(k)===k)?10:0}
+ if(card.id==='q7'){let result=keywords(true),v=$('essayInput').value.normalize('NFKC');let reason=result.base&&v.includes('밑면')&&v.includes('꼭짓점')&&/(?:1\s*개|한\s*개|하나)/.test(v)&&/더|합|모으|합치/.test(v);return (result.total?5:0)+(reason?10:0)}
+ if(card.id==='q8'){const v=$('correctionInput').value.normalize('NFKC').replace(/\s+/g,'');if(round%2===1){const overlap=/겹|포개/.test(v)&&!/겹치지않|안겹|겹치지않/.test(v);const fix=/반대|양쪽|서로다른쪽/.test(v)&&!/반대가아니|반대쪽이아니/.test(v);return (overlap?10:0)+(fix?10:0)}const congruent=(/합동/.test(v)&&!/합동(?:이|은|인)?아니|합동이아닙/.test(v))||(/모양/.test(v)&&/크기/.test(v)&&/같|똑같/.test(v)&&!/같지않|다르|달라/.test(v));const parallel=/평행|나란/.test(v)&&!/평행하지않|평행이아니|나란하지않/.test(v);return (congruent?10:0)+(parallel?10:0)}return 0}
 $('firstCol').parentNode.addEventListener('click',event=>{if(locked)return;const opt=event.target.closest('.mc-opt');if(opt){for(const b of opt.parentNode.children){b.classList.toggle('selected',b===opt);b.setAttribute('aria-pressed',String(b===opt))}return}const chip=event.target.closest('.word-chip');if(chip){let slot=all('.slot').find(s=>!s.dataset.val);if(slot){slot.dataset.val=chip.dataset.word;slot.textContent=chip.dataset.word;slot.classList.add('filled');syncChips()}return}const slot=event.target.closest('.slot');if(slot){slot.dataset.val='';slot.textContent='?';slot.classList.remove('filled');syncChips();return}const node=event.target.closest('.match-node');if(node){if(!selected||selected.dataset.side===node.dataset.side)selected=selected===node?null:node;else{let [a,b]=selected.dataset.side==='L'?[selected,node]:[node,selected],l=a.dataset.id,r=b.dataset.id,remove=pairs.get(l)===r;for(const [k,v] of pairs)if(k===l||v===r)pairs.delete(k);if(!remove)pairs.set(l,r);selected=null}syncPairs()}});
 $('secondCol').addEventListener('input',event=>{if(event.target.id==='essayInput')keywords()});
 $('gradeBtn').onclick=()=>{let total=0;for(const card of all('.q-block')){card.classList.remove('hide-correct');let points=score(card);total+=points;card.classList.toggle('is-right',points===+card.dataset.pts);card.classList.toggle('is-wrong',points!==+card.dataset.pts);card.querySelector('.earned').textContent=points+' / '+card.dataset.pts+'점';card.querySelector('.explain').classList.add('show');all('button,input,textarea',card).forEach(e=>e.disabled=true)}locked=true;$('scoreVal').textContent=total;$('scoreBox').classList.add('graded');$('stampScore').textContent=total+'점';$('stampText').textContent=total>=85?'참 잘했어요!':total>=60?'조금만 더!':'다시 도전!';$('stamp').classList.add('show');$('retryWrongBtn').hidden=total===100;$('gradeBtn').disabled=true;$('state').textContent=round+'회차 · '+total+'점 · '+all('.is-right').length+'문항 정답';window.scrollTo(0,0)};
 $('retryWrongBtn').onclick=()=>{for(const card of all('.q-block')){if(card.classList.contains('is-right'))card.classList.add('hide-correct');else resetCard(card)}resetScore();$('state').textContent=round+'회차 · 다시 풀기 · 정답 점수 유지';let first=document.querySelector('.q-block:not(.hide-correct)');first.querySelector('button,input,textarea').focus({preventScroll:true});first.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})};
-$('resetBtn').onclick=()=>{all('.q-block').forEach(resetCard);resetScore();document.querySelector('.meta-box input').value='';$('state').textContent=round+'회차 · 6문항 · 100점';window.scrollTo(0,0)};
-$('newTestBtn').onclick=()=>{pairs.clear();selected=null;resetScore();round++;render();$('state').textContent=round+'회차 · 6문항 · 100점';window.scrollTo(0,0)};
+$('resetBtn').onclick=()=>{all('.q-block').forEach(resetCard);resetScore();document.querySelector('.meta-box input').value='';$('state').textContent=round+'회차 · 8문항 · 100점';window.scrollTo(0,0)};
+$('newTestBtn').onclick=()=>{pairs.clear();selected=null;resetScore();round=round%4+1;render();$('state').textContent=round+'회차 · 8문항 · 100점';window.scrollTo(0,0)};
 window.addEventListener('message',event=>{if(event.source===parent&&event.data?.type==='set-cvd')document.body.classList.toggle('cvd-mode',!!event.data.enabled)});
 render();if(window!==parent)parent.postMessage({type:'module-ready'},'*');
 </script></body></html>
