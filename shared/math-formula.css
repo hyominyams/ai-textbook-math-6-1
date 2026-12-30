@@ -12,3 +12,8 @@
 .m-longdiv { display:inline-flex; align-items:baseline; gap:.12em; vertical-align:middle; }
 .m-longdiv > :nth-child(2) { border-top:1.5px solid currentColor; border-left:1.5px solid currentColor; border-top-left-radius:.35em; padding:.08em .3em 0; }
 @media (max-width: 860px) { .m-frac-input > input { font-size: 16px; } }
+
+/* Fraction lesson feedback */
+.edition :is(p,.txt,.m-card,.story,.reason) .m-frac:not(.m-expr *, .m-mixed *) { margin:0 2px }
+.edition .drill.good :is(.m-frac-input > input,input[data-aria-label="divisor"]) { border-color:#059669 !important;background:#ecfdf5 !important;color:#065f46 }
+.cvd-mode .edition .drill.good :is(.m-frac-input > input,input[data-aria-label="divisor"]) { border-color:#0072b2 !important;background:#e8f4fc !important;color:#005789 }

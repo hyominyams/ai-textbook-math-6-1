@@ -27,6 +27,8 @@ button { font: inherit; cursor: pointer; }
 .row #play:hover { background: #be123c; }
 .tabs { display: flex; gap: .35rem; padding: .3rem 0 .38rem; }
 .tabs button { flex: 1 1 0; min-width: 0; min-height: 2rem; padding: .18rem .3rem; border-radius: .55rem; border: 1px solid #f3b8c3; background: #fff; color: var(--rose-deep); font: 700 calc(.9rem * var(--k, 1))/1.2 var(--font); text-wrap: balance; }
+/* 단추 속 분수: 본문과 같은 가로선 분수, 글자색은 단추를 따른다 */
+.tabs .fr { color: inherit; font-size: .84em; line-height: 1.05; margin: -.2em .1em; }
 .tabs button:hover { background: var(--rose-pastel); }
 .tabs button[aria-current=step] { background: var(--rose-deep); border-color: var(--rose-deep); color: #fff; }
 .track { flex: 1; min-width: 0; position: relative; height: 1.15rem; display: flex; align-items: center; }
@@ -47,7 +49,7 @@ svg text { font-family: var(--font); }
 .card { width: 47%; padding: 1rem .9rem 1.05rem; display: flex; flex-direction: column; align-items: center; gap: .8rem; background: rgba(255, 255, 255, .95); backdrop-filter: blur(4px); border: 1.5px solid #f3cfd8; border-radius: 1.1rem; box-shadow: 0 .5rem 1.6rem rgba(120, 60, 40, .18); }
 .stage.tall .poster { align-items: flex-end; justify-content: center; } .stage.tall .card { width: 100%; }
 .poster[hidden] { display: none; }
-.poster strong { font: 800 calc(1.24rem * var(--k, 1))/1.7 var(--font); color: #1e293b; letter-spacing: -0.02em; text-wrap: balance; } .poster strong .fr, .poster strong .eq { color: #e11d48; margin: 0 .22em; }
+.poster strong { font: 800 calc(1.24rem * var(--k, 1))/1.7 var(--font); color: #1e293b; letter-spacing: -0.02em; text-wrap: balance; } .poster strong .fr, .poster strong .eq { color: #e11d48; margin: 0 .14em; } .poster strong .nb { word-spacing: -.2em; } .poster strong .nb .eq { word-spacing: 0; }
 .poster .go { padding: .62rem 1.15rem; border-radius: 2rem; background: var(--rose); color: #fff; font: 800 calc(1.08rem * var(--k, 1))/1.25 var(--font); display: inline-flex; align-items: center; gap: .45rem; box-shadow: 0 .3rem .9rem rgba(159, 18, 57, .32); }
 .poster:hover .go { background: #be123c; }
 /* 단계 끝: 자막 자리가 핵심 결론 배너로 바뀐다 */
@@ -168,7 +170,7 @@ const pic = (b, inner) => g(b.wide ? 0 : 8, b.wide ? 0 : 6, inner), side = b => 
 const panel = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#fff" fill-opacity=".92" stroke="#cfdcc0" stroke-width="1.300"/>`;
 const foot = (text, o, c = 'var(--rose-deep)') => g(X + W / 2, 228, label(text, 14.5, c, 'middle', 700, 250), o);
 const cutLine = o => `<path d="M${X - 14} ${Y + CH}H${X + W + 14}" stroke="var(--navy)" stroke-width="2.200" stroke-dasharray="6 5" opacity="${f(o)}"/>`;
-const COVER = b => g(b.wide ? -4 : 20, b.wide ? 14 : 34, area(base) + cutLine(1) + scissors(X - 12, Y + CH, 16, 1, .95) + top34(1), 1, b.wide ? .92 : 1);
+const COVER = b => g(b.wide ? -4 : 20, b.wide ? 14 : 34, area(base) + cutLine(1) + scissors(X + 4, Y + CH, 16, 1, .95) + top34(1), 1, b.wide ? .92 : 1);
 const SCENE = [
   (s, b) => {
     const u = T[lang], n = Math.min(3, Math.max(0, Math.ceil((s - 2.8) / .8))), [fx, fy] = side(b);
@@ -258,7 +260,7 @@ function setLang(l) {
   lang = l; const u = T[l]; document.documentElement.lang = l === 'ko-easy' ? 'ko' : l; document.title = u.title;
   $('ask').innerHTML = rich(u.ask); $('goT').textContent = u.go; $('againT').textContent = u.again; $('again').setAttribute('aria-label', u.again); $('again').title = u.again;
   $('poster').removeAttribute('aria-label'); $('seek').setAttribute('aria-label', u.seek); svg.setAttribute('aria-label', u.title);
-  document.querySelectorAll('.tabs button').forEach((b, i) => b.textContent = u.step[i]);
+  document.querySelectorAll('.tabs button').forEach((b, i) => b.innerHTML = rich(u.step[i].replace(/(\d+)\/(\d+)/g, '{$1/$2}')));
   shownCap = ''; buttons(); if (box) { draw(); fitCard(); }
 }
 addEventListener('message', e => {

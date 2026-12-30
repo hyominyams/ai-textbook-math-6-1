@@ -237,8 +237,8 @@ window.TEXTBOOK_LOCALES = {
     "l5": "요리와 공예에서 나누기",
     "l6": "단원 한 장 정리",
     "review": "먼저 배운 내용 살펴보기",
-    "warn": "실수하지 않도록 주의해요",
-    "tip": "풀이 도움말",
+    "warn": "실수 주의",
+    "tip": "풀이 팁",
     "practice": "혼자 풀어 보기",
     "video1": "한 사람의 몫은 왜 3분의 2일까요?",
     "video2": "넓이로 보는 나눗셈",
@@ -259,10 +259,10 @@ window.TEXTBOOK_LOCALES = {
     "check": "정답 확인",
     "fill": "두 칸에 자연수를 써 보세요.",
     "reduce": "값은 맞아요. 분자와 분모를 같은 수로 더 나누어 보세요.",
-    "hint1": "나누는 수를 분모에 썼나요?",
-    "hint2": "조각 크기는 그대로 두고 조각 수를 나누어 보세요.",
-    "hint3": "분모에 나누는 수를 곱했나요?",
-    "hint4": "대분수를 먼저 가분수로 바꾸어 보세요.",
+    "hint1": "다시 시도해 보세요.",
+    "hint2": "다시 시도해 보세요.",
+    "hint3": "다시 시도해 보세요.",
+    "hint4": "다시 시도해 보세요.",
     "ribbon": "길이가 같은 리본 세 줄",
     "cut": "리본 6/7 m를 똑같이 셋으로 나누어요. 1/7 m짜리 여섯 칸을 두 칸씩 묶으면 세 묶음이에요.",
     "unit": "한 칸의 길이는 그대로예요. 분자 6을 3으로 나누어요.",
@@ -418,7 +418,8 @@ window.TEXTBOOK_LOCALES = {
     "conceptMixedWhy": "자연수도 분수로 바꾸면 한꺼번에 나눌 수 있어요.",
     "conceptMixedArrow": "대분수 → 가분수 → 나누기",
     "conceptNatural": "자연수",
-    "practiceLocked": "모든 문제에 답을 쓰고 정답 확인을 눌러요. 그다음에 문제를 바꿀 수 있어요."
+    "practiceLocked": "모든 문제에 답을 쓰고 정답 확인을 눌러요. 그다음에 문제를 바꿀 수 있어요.",
+    "tip5": "분자가 나누어떨어지면 분모는 그대로 두고 분자만 나누어요."
   },
   "en": {
     "subject": "Mathematics",
@@ -628,7 +629,8 @@ window.TEXTBOOK_LOCALES = {
     "conceptMixedWhy": "Change the mixed number to an equal improper fraction before dividing.",
     "conceptMixedArrow": "mixed number → improper fraction → divide",
     "conceptNatural": "whole number",
-    "practiceLocked": "Answer every question and check each answer to get new problems."
+    "practiceLocked": "Answer every question and check each answer to get new problems.",
+    "tip5": "When the numerator is divisible by the natural number, keep the denominator and divide only the numerator."
   },
   "zh": {
     "subject": "数学",
@@ -838,7 +840,8 @@ window.TEXTBOOK_LOCALES = {
     "conceptMixedWhy": "先把带分数化成大小相等的假分数，再进行除法。",
     "conceptMixedArrow": "带分数 → 假分数 → 除法",
     "conceptNatural": "自然数",
-    "practiceLocked": "完成所有题目并逐一确认答案后，即可更换题目。"
+    "practiceLocked": "完成所有题目并逐一确认答案后，即可更换题目。",
+    "tip5": "当分子能被自然数整除时，分母不变，只把分子除以这个自然数。"
   },
   "vi": {
     "subject": "Toán học",
@@ -1048,7 +1051,8 @@ window.TEXTBOOK_LOCALES = {
     "conceptMixedWhy": "Đổi hỗn số thành phân số bằng nó rồi thực hiện phép chia.",
     "conceptMixedArrow": "hỗn số → phân số → chia",
     "conceptNatural": "số tự nhiên",
-    "practiceLocked": "Trả lời và kiểm tra từng câu để đổi bài."
+    "practiceLocked": "Trả lời và kiểm tra từng câu để đổi bài.",
+    "tip5": "Khi tử số chia hết cho số tự nhiên, giữ nguyên mẫu số và chỉ chia tử số."
   },
   "ja": {
     "subject": "算数",
@@ -1258,7 +1262,8 @@ window.TEXTBOOK_LOCALES = {
     "conceptMixedWhy": "帯分数を等しい仮分数に直してからわります。",
     "conceptMixedArrow": "帯分数 → 仮分数 → わり算",
     "conceptNatural": "自然数",
-    "practiceLocked": "すべての問題に答えて、一問ずつ答えを確認すると問題を変更できます。"
+    "practiceLocked": "すべての問題に答えて、一問ずつ答えを確認すると問題を変更できます。",
+    "tip5": "分子が自然数で割り切れるときは、分母はそのままで分子だけを割ります。"
   },
   "ru": {
     "subject": "Математика",
@@ -1468,7 +1473,8 @@ window.TEXTBOOK_LOCALES = {
     "conceptMixedWhy": "Перед делением замени смешанное число равной ему неправильной дробью.",
     "conceptMixedArrow": "смешанное число → неправильная дробь → деление",
     "conceptNatural": "натуральное число",
-    "practiceLocked": "Решите все задания и проверьте каждый ответ, чтобы сменить задания."
+    "practiceLocked": "Решите все задания и проверьте каждый ответ, чтобы сменить задания.",
+    "tip5": "Если числитель делится на натуральное число, знаменатель остаётся прежним, а делится только числитель."
   },
   "th": {
     "subject": "คณิตศาสตร์",
@@ -1678,7 +1684,8 @@ window.TEXTBOOK_LOCALES = {
     "conceptMixedWhy": "เปลี่ยนจำนวนคละเป็นเศษเกินที่มีค่าเท่ากันก่อนหาร",
     "conceptMixedArrow": "จำนวนคละ → เศษเกิน → หาร",
     "conceptNatural": "จำนวนนับ",
-    "practiceLocked": "ทำให้ครบทุกข้อและกดตรวจคำตอบแต่ละข้อเพื่อเปลี่ยนโจทย์"
+    "practiceLocked": "ทำให้ครบทุกข้อและกดตรวจคำตอบแต่ละข้อเพื่อเปลี่ยนโจทย์",
+    "tip5": "เมื่อตัวเศษหารด้วยจำนวนนับลงตัว ให้คงตัวส่วนไว้แล้วหารเฉพาะตัวเศษ"
   },
   "tl": {
     "subject": "Matematika",
@@ -1888,7 +1895,8 @@ window.TEXTBOOK_LOCALES = {
     "conceptMixedWhy": "Gawing katumbas na improper fraction ang mixed number bago hatiin.",
     "conceptMixedArrow": "mixed number → improper fraction → hatiin",
     "conceptNatural": "bilang",
-    "practiceLocked": "Sagutan at suriin ang bawat sagot para makapagpalit ng mga tanong."
+    "practiceLocked": "Sagutan at suriin ang bawat sagot para makapagpalit ng mga tanong.",
+    "tip5": "Kapag nahahati nang eksakto ang numerator sa natural number, panatilihin ang denominator at hatiin lang ang numerator."
   },
   "km": {
     "subject": "គណិតវិទ្យា",
@@ -2098,7 +2106,8 @@ window.TEXTBOOK_LOCALES = {
     "conceptMixedWhy": "ប្ដូរចំនួនចម្រុះទៅជាប្រភាគលើសដែលស្មើគ្នាមុនចែក។",
     "conceptMixedArrow": "ចំនួនចម្រុះ → ប្រភាគលើស → ចែក",
     "conceptNatural": "ចំនួនធម្មជាតិ",
-    "practiceLocked": "ឆ្លើយគ្រប់សំណួរ រួចចុចពិនិត្យចម្លើយនីមួយៗ ដើម្បីប្ដូរលំហាត់។"
+    "practiceLocked": "ឆ្លើយគ្រប់សំណួរ រួចចុចពិនិត្យចម្លើយនីមួយៗ ដើម្បីប្ដូរលំហាត់។",
+    "tip5": "ពេលភាគយកចែកដាច់នឹងចំនួនគត់ធម្មជាតិ រក្សាភាគបែងដដែល ហើយចែកតែភាគយក។"
   },
   "mn": {
     "subject": "Математик",
@@ -2308,7 +2317,8 @@ window.TEXTBOOK_LOCALES = {
     "conceptMixedWhy": "Холимог бутархайг түүнтэй тэнцүү засагдах бутархай болгоод хуваана.",
     "conceptMixedArrow": "холимог бутархай → засагдах бутархай → хуваах",
     "conceptNatural": "натурал тоо",
-    "practiceLocked": "Бүх бодлогыг бодож, хариу бүрийг шалгасны дараа бодлогоо сольж болно."
+    "practiceLocked": "Бүх бодлогыг бодож, хариу бүрийг шалгасны дараа бодлогоо сольж болно.",
+    "tip5": "Хүртвэр нь натурал тоонд бүхэл хуваагдвал хуваарийг хэвээр үлдээж, зөвхөн хүртвэрийг хуваана."
   },
   "uz": {
     "subject": "Matematika",
@@ -2518,6 +2528,7 @@ window.TEXTBOOK_LOCALES = {
     "conceptMixedWhy": "Bo‘lishdan oldin aralash sonni unga teng noto‘g‘ri kasrga aylantiring.",
     "conceptMixedArrow": "aralash son → noto‘g‘ri kasr → bo‘lish",
     "conceptNatural": "natural son",
-    "practiceLocked": "Yangi mashqlar olish uchun barcha savollarga javob bering va har bir javobni tekshiring."
+    "practiceLocked": "Yangi mashqlar olish uchun barcha savollarga javob bering va har bir javobni tekshiring.",
+    "tip5": "Surat natural songa qoldiqsiz bo'linsa, maxraj o'zgarmaydi va faqat surat bo'linadi."
   }
 };
