@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>2단원 실전 단원평가 · 각기둥과 각뿔 (초등 수학 6-1)</title>
+  <title>2단원 실전 단원평가 - 각기둥과 각뿔 (초등 수학 6-1)</title>
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&family=Gowun+Dodum&display=swap">
@@ -192,7 +192,7 @@
     .word-chip:hover { background: var(--green-pastel); }
     .word-chip.used { opacity: .35; cursor: default; }
 
-    /* 유형 3: 단답·숫자 입력 */
+    /* 유형 3: 단답과 숫자 입력 */
     .calc-box {
       background: #F8F9FF; border: 1px solid #d9d3f4; border-radius: 8px;
       padding: 12px 14px; font-size: 14px; line-height: 1.7;
@@ -360,12 +360,40 @@
     }
 
    .m-frac-input input {width:3em;min-width:0;text-align:center;font:700 15px var(--font);border:1px solid var(--green-deep);border-radius:4px;background:white} .m-frac-input input.inp-good{border-color:var(--good);background:#ecfdf5}.m-frac-input input.inp-bad{border-color:var(--red);background:var(--red-soft)} @media print {.m-frac-input input{color:transparent!important;-webkit-text-fill-color:transparent!important}} .word-chip:has(.m-frac),.slot:has(.m-frac){height:auto;min-height:2.9em;vertical-align:middle;padding:3px 10px}.calc-box .m-frac-input{width:max-content;gap:5px;position:relative}.calc-box .m-frac-input input{width:50px;appearance:textfield}.calc-box .m-frac-input::after{content:"";position:absolute;top:50%;width:100%;height:1.5px;background:currentColor}.m-frac-input input::-webkit-inner-spin-button{appearance:none} @media print{.word-chip:has(.m-frac){font-size:9pt}.slot .m-frac{visibility:hidden}} </style>
-<style>#newTestBtn:disabled{opacity:.52;cursor:not-allowed;box-shadow:none;transform:none}</style></head>
+<style>
+.slot{min-width:52px;white-space:nowrap}
+.sheet .num-input.inp-good,.sheet .slot.slot-good{border-color:#059669!important;background:#ecfdf5!important;color:#065f46!important}
+.cvd-mode .sheet .num-input.inp-good,.cvd-mode .sheet .slot.slot-good{border-color:#005587!important;background:#e3f4ff!important;color:#00466f!important}
+.stamp span{font-size:9px;line-height:1.2;text-align:center;max-width:60px;white-space:normal}
+@media print{
+ .sheet{padding-right:1mm}
+ .exam-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6mm}
+ .exam-grid .col{display:flex;gap:2mm;min-width:0}
+ .exam-grid .col+.col{break-before:auto;margin:0}
+ .sheet .exam-header{margin-bottom:2mm;padding-bottom:2mm}
+ .sheet .q-block{padding-bottom:1.5mm}
+ .sheet .q-head{font-size:8.6pt;line-height:1.3;margin-bottom:1mm}
+ .sheet .q-pts,.sheet .q-type{font-size:7pt}
+ .sheet .data-box{padding:.5mm;margin:.5mm 0}
+ .sheet .data-box svg{max-height:20mm}
+ .sheet .data-box p,.sheet .guide{font-size:7pt;margin:.5mm}
+ .sheet .mc-list{gap:.5mm}
+ .sheet #q1 .mc-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1mm}
+ .sheet #q1 .mc-opt{display:flex;flex-direction:column;align-items:center;gap:0}
+ .sheet #q1 .mc-opt svg{width:100%;height:17mm}
+ .sheet .mc-opt,.sheet .match-node,.sheet .word-chip{font-size:8pt;line-height:1.2;padding:.5mm;min-height:0}
+ .sheet .mc-circ{width:4mm;height:4mm;font-size:7pt}
+ .sheet .blank-sentence,.sheet .calc-box{padding:1mm;margin:1mm 0;font-size:8.5pt;line-height:1.3}
+ .sheet .slot{min-width:14mm;width:14mm;height:6mm}
+ .sheet .match-col{gap:1mm}.sheet .match-node{min-height:6mm}
+ .sheet .essay-area{height:20mm;min-height:20mm;font-size:9pt}
+}
+#newTestBtn:disabled{opacity:.52;cursor:not-allowed;box-shadow:none;transform:none}</style></head>
 <body>
   <div class="toolbar">
     <div class="toolbar-left">
       <span class="tag">UNIT 02 TEST</span>
-      <span id="state" aria-live="polite">1회차 · 8문항 · 100점</span>
+      <span id="state" aria-live="polite">1회차 (8문항, 100점)</span>
     </div>
     <div class="toolbar-btns">
       <button type="button" class="btn" id="newTestBtn" disabled title="채점하기를 누르면 새 문제지로 바꿀 수 있어요"><svg class="ico"><use href="#ico-refresh"></use></svg> 새 문제지로 바꾸기</button>
@@ -385,7 +413,7 @@
 
     <header class="exam-header">
       <div>
-        <div class="exam-kicker">초등학교 6학년 1학기 수학 · 2022 개정 교육과정</div>
+        <div class="exam-kicker">초등학교 6학년 1학기 수학 (2022 개정 교육과정)</div>
         <h1 class="exam-title"><span class="u-badge">2단원</span> 각기둥과 각뿔 단원평가</h1>
       </div>
       <div class="student-meta">
@@ -411,7 +439,7 @@ function drawing(n,pyramid){
  const top=points(n), bottom=top.map(([x,y])=>[x,y+60]);
  const poly=arr=>arr.map(([x,y])=>`${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
  const edges=bottom.map(([x,y],i)=>pyramid?`<line x1="80" y1="8" x2="${x}" y2="${y}"/>`:`<line x1="${top[i][0]}" y1="${top[i][1]}" x2="${x}" y2="${y}"/>`).join('');
- return `<svg viewBox="0 0 160 130" role="img" aria-label="${names[n]}${pyramid?'뿔':'기둥'} 투명 모형: 모든 모서리를 선으로 표시"><g fill="none" stroke="#3730A3" stroke-width="2" stroke-linejoin="round"><polygon points="${poly(bottom)}"/>${pyramid?'':`<polygon points="${poly(top)}"/>`}${edges}</g></svg><p>투명 모형 · 모든 모서리를 선으로 표시</p>`;
+ return `<svg viewBox="0 0 160 130" role="img" aria-label="${names[n]}${pyramid?'뿔':'기둥'} 투명 모형: 모든 모서리를 선으로 표시"><g fill="none" stroke="#3730A3" stroke-width="2" stroke-linejoin="round"><polygon points="${poly(bottom)}"/>${pyramid?'':`<polygon points="${poly(top)}"/>`}${edges}</g></svg><p>투명 모형: 모든 모서리를 선으로 표시</p>`;
 }
 function mc(q,choices,answer){let order=rotated(choices,((round-1)*2)%4);return `<div class="mc-list" role="group" aria-labelledby="head${q}" data-ans="${order.indexOf(answer)}">${order.map((x,i)=>`<button type="button" class="mc-opt" aria-pressed="false"><span class="mc-circ">${i+1}</span><span>${x}</span></button>`).join('')}</div>`}
 function card(i,type,question,body,explain){return `<article class="q-block" id="q${i}" data-pts="${pts[i-1]}" aria-labelledby="head${i}">${marks}<h2 class="q-head" id="head${i}"><span class="q-num">0${i}</span><span><span class="q-type">${type}</span> ${question}</span><span class="q-pts">${pts[i-1]}점</span></h2>${body}<div class="explain"><b class="earned"></b>${explain}</div></article>`}
@@ -422,7 +450,7 @@ function render(){
  const netChoices=[0,1,2].map(net), netOrder=rotated(netChoices,(round-1)%3);
  const q1=card(1,'그림 고르기','삼각기둥으로 접을 수 있는 전개도를 고르세요. 실선은 자르는 선, 점선은 접는 선입니다.',`<div class="mc-list" role="group" aria-labelledby="head1" data-ans="${netOrder.indexOf(netChoices[0])}">${netOrder.map((x,i)=>`<button type="button" class="mc-opt" aria-pressed="false"><span class="mc-circ">${i+1}</span>${x}</button>`).join('')}</div>`,`<strong>직사각형 세 개와 삼각형 두 개가 서로 반대쪽에 붙은 전개도</strong>를 접으면 밑면 두 개와 옆면 세 개가 겹치지 않고 만납니다.`);
  const choices=rotated([1,2,p,p+1],(round-1)%4);
- const q2=card(2,'빈칸 채우기',`${names[p]}기둥의 밑면과 옆면은 각각 몇 개인가요? 순서대로 고르세요.`,`<div class="blank-sentence">밑면 <button type="button" class="slot" data-slot="0" data-ans="2" aria-label="빈칸 1">?</button>개 · 옆면 <button type="button" class="slot" data-slot="1" data-ans="${p}" aria-label="빈칸 2">?</button>개</div><div class="chip-bank">${choices.map(x=>`<button type="button" class="word-chip" data-word="${x}">${x}</button>`).join('')}</div><p class="guide screen">보기를 누르면 첫 빈칸에 들어갑니다. 채운 칸을 누르면 취소됩니다.</p>`,`<strong>밑면 2개, 옆면 ${p}개</strong> 각기둥은 합동인 밑면이 2개이고 옆면은 밑면의 변의 수와 같습니다.`);
+ const q2=card(2,'빈칸 채우기',`${names[p]}기둥의 밑면과 옆면은 각각 몇 개인가요? 순서대로 고르세요.`,`<div class="blank-sentence">밑면 <button type="button" class="slot" data-slot="0" data-ans="2" aria-label="빈칸 1">?</button>개, 옆면 <button type="button" class="slot" data-slot="1" data-ans="${p}" aria-label="빈칸 2">?</button>개</div><div class="chip-bank">${choices.map(x=>`<button type="button" class="word-chip" data-word="${x}">${x}</button>`).join('')}</div><p class="guide screen">보기를 누르면 첫 빈칸에 들어갑니다. 채운 칸을 누르면 취소됩니다.</p>`,`<strong>밑면 2개, 옆면 ${p}개</strong> 각기둥은 합동인 밑면이 2개이고 옆면은 밑면의 변의 수와 같습니다.`);
  const height=4+(round-1)%6;
  const q3=card(3,'4지선다',`${names[t]}기둥의 두 밑면 사이의 수직인 거리가 ${height} cm이고 밑면의 둘레가 ${height+3} cm입니다. 이 각기둥의 높이는 몇 cm인가요?`,`<div class="data-box">${drawing(t,false)}</div>`+mc(3,[height,height+1,height+2,height+3].map(x=>x+' cm'),height+' cm'),`<strong>${height} cm</strong> 각기둥의 높이는 두 밑면 사이의 수직인 거리입니다.`);
  const length=3+(round-1)%6;
@@ -430,7 +458,7 @@ function render(){
  data.length=length;
  const lefts=group.map((v,i)=>`<button type="button" class="match-node" data-side="L" data-id="${i}" aria-pressed="false">${names[v]}${i===0?'뿔':'기둥'}</button>`).join('');
  const rights=rotated([0,1,2],round%3).map(i=>`<button type="button" class="match-node" data-side="R" data-id="${i}" aria-pressed="false">전체 면 ${group[i]+(i===0?1:2)}개</button>`).join('');
- const q5=card(5,'선 긋기','각기둥 또는 각뿔과 전체 면의 수를 하나씩 연결하세요.',`<p class="guide screen">왼쪽과 오른쪽을 하나씩 누르세요. 같은 짝을 다시 고르면 선이 지워집니다.</p><div class="match-wrap" id="matchWrap"><div class="match-col" id="leftCol">${lefts}</div><svg class="match-svg" id="matchSvg" aria-hidden="true" preserveAspectRatio="none"></svg><div class="match-col" id="rightCol">${rights}</div></div><div class="sr" id="matchStatus" aria-live="polite"></div>`,`<strong>${group.map((v,i)=>names[v]+(i===0?'뿔':'기둥')+' → '+(v+(i===0?1:2))+'개').join(' · ')}</strong> 전체 면은 밑면과 옆면을 합합니다.`);
+ const q5=card(5,'선 긋기','각기둥 또는 각뿔과 전체 면의 수를 하나씩 연결하세요.',`<p class="guide screen">왼쪽과 오른쪽을 하나씩 누르세요. 같은 짝을 다시 고르면 선이 지워집니다.</p><div class="match-wrap" id="matchWrap"><div class="match-col" id="leftCol">${lefts}</div><svg class="match-svg" id="matchSvg" aria-hidden="true" preserveAspectRatio="none"></svg><div class="match-col" id="rightCol">${rights}</div></div><div class="sr" id="matchStatus" aria-live="polite"></div>`,`<strong>${group.map((v,i)=>names[v]+(i===0?'뿔':'기둥')+' → '+(v+(i===0?1:2))+'개').join(', ')}</strong> 전체 면은 밑면과 옆면을 합합니다.`);
  const q6=card(6,'그림 보기',`그림의 ${names[u]}뿔의 옆면은 몇 개인가요?`,`<div class="data-box">${drawing(u,true)}</div>`+mc(6,[u-1,u,u+1,u+2].map(x=>x+'개'),u+'개'),`<strong>${u}개</strong> 각뿔의 옆면의 수는 밑면의 변의 수와 같습니다.`);
  const q7=card(7,'서술형',`${names[n]}뿔의 꼭짓점은 모두 몇 개인가요? 밑면과 각뿔의 꼭짓점을 생각하며 이유를 쓰세요.`,`<textarea class="essay-area" id="essayInput" aria-label="꼭짓점의 수와 이유" placeholder="밑면과 각뿔의 꼭짓점을 생각해서 써 보세요."></textarea><div class="kw-row"><b>핵심어 확인</b><span class="kw-pill" data-kw="밑면">밑면</span><span class="kw-pill" data-kw="꼭짓점">꼭짓점</span><span class="kw-pill" data-kw="base">밑면 꼭짓점 수</span><span class="kw-pill" data-kw="total">전체 개수</span><output id="hits">0 / 4</output></div><p class="guide">전체 개수 5점, 밑면과 나머지 꼭짓점을 이용한 이유 10점입니다. 자동 확인 결과를 예시 답안과 비교하세요.</p>`,`<strong>예시 답안</strong> 밑면의 꼭짓점 ${n}개와 각뿔의 꼭짓점 1개를 합하면 ${n+1}개입니다.<span class="hand-tip">전체 개수 5점, 밑면의 꼭짓점과 각뿔의 꼭짓점 1개를 더하는 이유 10점입니다. 자동 확인 결과를 예시 답안과 비교하세요.</span>`);
  const odd=round%2===1;
@@ -453,10 +481,10 @@ function score(card){let list=card.querySelector('.mc-list');if(list){let a=list
  if(card.id==='q8'){const v=$('correctionInput').value.normalize('NFKC').replace(/\s+/g,'');if(round%2===1){const overlap=/겹|포개/.test(v)&&!/겹치지않|안겹|겹치지않/.test(v);const fix=/반대|양쪽|서로다른쪽/.test(v)&&!/반대가아니|반대쪽이아니/.test(v);return (overlap?10:0)+(fix?10:0)}const congruent=(/합동/.test(v)&&!/합동(?:이|은|인)?아니|합동이아닙/.test(v))||(/모양/.test(v)&&/크기/.test(v)&&/같|똑같/.test(v)&&!/같지않|다르|달라/.test(v));const parallel=/평행|나란/.test(v)&&!/평행하지않|평행이아니|나란하지않/.test(v);return (congruent?10:0)+(parallel?10:0)}return 0}
 $('firstCol').parentNode.addEventListener('click',event=>{if(locked)return;const opt=event.target.closest('.mc-opt');if(opt){for(const b of opt.parentNode.children){b.classList.toggle('selected',b===opt);b.setAttribute('aria-pressed',String(b===opt))}return}const chip=event.target.closest('.word-chip');if(chip){let slot=all('.slot').find(s=>!s.dataset.val);if(slot){slot.dataset.val=chip.dataset.word;slot.textContent=chip.dataset.word;slot.classList.add('filled');syncChips()}return}const slot=event.target.closest('.slot');if(slot){slot.dataset.val='';slot.textContent='?';slot.classList.remove('filled');syncChips();return}const node=event.target.closest('.match-node');if(node){if(!selected||selected.dataset.side===node.dataset.side)selected=selected===node?null:node;else{let [a,b]=selected.dataset.side==='L'?[selected,node]:[node,selected],l=a.dataset.id,r=b.dataset.id,remove=pairs.get(l)===r;for(const [k,v] of pairs)if(k===l||v===r)pairs.delete(k);if(!remove)pairs.set(l,r);selected=null}syncPairs()}});
 $('secondCol').addEventListener('input',event=>{if(event.target.id==='essayInput')keywords()});
-$('gradeBtn').onclick=()=>{let total=0;for(const card of all('.q-block')){card.classList.remove('hide-correct');let points=score(card);total+=points;card.classList.toggle('is-right',points===+card.dataset.pts);card.classList.toggle('is-wrong',points!==+card.dataset.pts);card.querySelector('.earned').textContent=points+' / '+card.dataset.pts+'점';card.querySelector('.explain').classList.add('show');all('button,input,textarea',card).forEach(e=>e.disabled=true)}locked=true;$('scoreVal').textContent=total;$('scoreBox').classList.add('graded');$('stampScore').textContent=total+'점';$('stampText').textContent=total>=85?'참 잘했어요!':total>=60?'조금만 더!':'다시 도전!';$('stamp').classList.add('show');$('retryWrongBtn').hidden=total===100;$('gradeBtn').disabled=true;$('newTestBtn').disabled=false;$('newTestBtn').title='';$('state').textContent=round+'회차 · '+total+'점 · '+all('.is-right').length+'문항 정답';window.scrollTo(0,0)};
-$('retryWrongBtn').onclick=()=>{for(const card of all('.q-block')){if(card.classList.contains('is-right'))card.classList.add('hide-correct');else resetCard(card)}resetScore();$('state').textContent=round+'회차 · 다시 풀기 · 정답 점수 유지';let first=document.querySelector('.q-block:not(.hide-correct)');first.querySelector('button,input,textarea').focus({preventScroll:true});first.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})};
-$('resetBtn').onclick=()=>{all('.q-block').forEach(resetCard);resetScore();document.querySelector('.meta-box input').value='';$('state').textContent=round+'회차 · 8문항 · 100점';window.scrollTo(0,0)};
-$('newTestBtn').onclick=()=>{pairs.clear();selected=null;resetScore();round=round%4+1;render();$('state').textContent=round+'회차 · 8문항 · 100점';window.scrollTo(0,0)};
+$('gradeBtn').onclick=()=>{let total=0;for(const card of all('.q-block')){card.classList.remove('hide-correct');let points=score(card);total+=points;card.classList.toggle('is-right',points===+card.dataset.pts);card.classList.toggle('is-wrong',points!==+card.dataset.pts);card.querySelector('.earned').textContent=points+' / '+card.dataset.pts+'점';card.querySelector('.explain').classList.add('show');all('button,input,textarea',card).forEach(e=>e.disabled=true)}locked=true;$('scoreVal').textContent=total;$('scoreBox').classList.add('graded');$('stampScore').textContent=total+'점';$('stampText').textContent=total>=85?'참 잘했어요!':total>=60?'조금만 더!':'다시 도전!';$('stamp').classList.add('show');$('retryWrongBtn').hidden=total===100;$('gradeBtn').disabled=true;$('newTestBtn').disabled=false;$('newTestBtn').title='';$('state').textContent=round+'회차 '+total+'점 ('+all('.is-right').length+'문항 정답)';window.scrollTo(0,0)};
+$('retryWrongBtn').onclick=()=>{for(const card of all('.q-block')){if(card.classList.contains('is-right'))card.classList.add('hide-correct');else resetCard(card)}resetScore();$('state').textContent=round+'회차, 다시 풀기, 정답 점수 유지';let first=document.querySelector('.q-block:not(.hide-correct)');first.querySelector('button,input,textarea').focus({preventScroll:true});first.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})};
+$('resetBtn').onclick=()=>{all('.q-block').forEach(resetCard);resetScore();document.querySelector('.meta-box input').value='';$('state').textContent=round+'회차 (8문항, 100점)';window.scrollTo(0,0)};
+$('newTestBtn').onclick=()=>{pairs.clear();selected=null;resetScore();round=round%4+1;render();$('state').textContent=round+'회차 (8문항, 100점)';window.scrollTo(0,0)};
 window.addEventListener('message',event=>{if(event.source===parent&&event.data?.type==='set-cvd')document.body.classList.toggle('cvd-mode',!!event.data.enabled)});
 render();if(window!==parent)parent.postMessage({type:'module-ready'},'*');
 </script></body></html>
