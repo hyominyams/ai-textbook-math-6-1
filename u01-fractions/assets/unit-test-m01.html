@@ -439,7 +439,7 @@
       <span id="state" aria-live="polite">1회차 · 8문항 · 100점</span>
     </div>
     <div class="toolbar-btns">
-      <button type="button" class="btn" id="newTestBtn"><svg class="ico"><use href="#ico-refresh"></use></svg> 새 문제지로 바꾸기</button>
+      <button type="button" class="btn" id="newTestBtn" disabled title="채점하기를 누르면 새 문제지로 바꿀 수 있어요"><svg class="ico"><use href="#ico-refresh"></use></svg> 새 문제지로 바꾸기</button>
       <button type="button" class="btn primary" id="gradeBtn"><svg class="ico"><use href="#ico-check-circle"></use></svg> 채점하기</button>
       <button type="button" class="btn" id="retryWrongBtn" hidden><svg class="ico"><use href="#ico-refresh"></use></svg> 오답만 다시 풀기</button>
       <button type="button" class="btn" id="resetBtn"><svg class="ico"><use href="#ico-refresh"></use></svg> 초기화</button>
@@ -771,7 +771,12 @@ function clearResult(){
  $('stamp').classList.remove('show');$('gradeBtn').disabled=false;$('retryWrongBtn').hidden=true;
  $('state').textContent=state();graded=false;
 }
+function lockNewTest(locked){
+ $('newTestBtn').disabled=locked;
+ $('newTestBtn').title=locked?'채점하기를 누르면 새 문제지로 바꿀 수 있어요':'새 문제지로 바꾸기';
+}
 function render(){
+ lockNewTest(true);
  observer?.disconnect();selected=null;pairs.clear();filled=[null,null];slotIndex=0;
  clearResult();build();wire();
 }
@@ -785,7 +790,7 @@ $('gradeBtn').onclick=()=>{
    e.innerHTML='<b class="earned">'+pts+' / '+card.dataset.pts+'점</b>'+solutions[i]+(i>6?'<span class="hand-tip">식과 핵심어를 기준으로 채점했어요. 설명은 예시 답안과 비교하세요.</span>':'');
    e.classList.add('show');all('button,input,textarea',card).forEach(b=>b.disabled=true);
  });
- graded=true;$('scoreVal').textContent=total;$('scoreBox').classList.add('graded');
+ graded=true;lockNewTest(false);$('scoreVal').textContent=total;$('scoreBox').classList.add('graded');
  $('stampScore').textContent=total+'점';$('stampText').textContent=total===100?'참 잘했어요!':total>=80?'잘했어요!':'다시 확인해요';
  $('stamp').classList.add('show');$('retryWrongBtn').hidden=total===100;$('gradeBtn').disabled=true;
  $('state').textContent=(round+1)+'회차 · '+total+'점 · '+all('.is-right').length+'문항 정답';
@@ -809,7 +814,7 @@ $('retryWrongBtn').onclick=()=>{
  first.querySelector('input,button,textarea').focus({preventScroll:true});
 };
 $('resetBtn').onclick=()=>{render();document.querySelector('.meta-box input').value='';window.scrollTo(0,0)};
-$('newTestBtn').onclick=()=>{round++;render();window.scrollTo(0,0)};
+$('newTestBtn').onclick=()=>{if(!graded)return;round++;render();window.scrollTo(0,0)};
 $('easyBtn').onclick=()=>{easy=!easy;readPrompt()};
 function setCvd(on){document.body.classList.toggle('cvd-mode',on);pressed($('cvdBtn'),on)}
 $('cvdBtn').onclick=()=>setCvd(!document.body.classList.contains('cvd-mode'));

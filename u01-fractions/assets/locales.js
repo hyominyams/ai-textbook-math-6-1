@@ -206,7 +206,8 @@ window.TEXTBOOK_LOCALES = {
     "conceptDenominator": "분모",
     "conceptMixedWhy": "자연수 부분도 분수로 나타내면 같은 크기의 조각이 모두 몇 개인지 알 수 있어요.",
     "conceptMixedArrow": "대분수 → 가분수 → 나누기",
-    "conceptNatural": "자연수"
+    "conceptNatural": "자연수",
+    "practiceLocked": "문제를 모두 풀고 정답 확인을 누르면 바꿀 수 있어요"
   },
   "ko-easy": {
     "subject": "수학",
@@ -415,7 +416,8 @@ window.TEXTBOOK_LOCALES = {
     "conceptDenominator": "분모",
     "conceptMixedWhy": "자연수도 분수로 바꾸면 한꺼번에 나눌 수 있어요.",
     "conceptMixedArrow": "대분수 → 가분수 → 나누기",
-    "conceptNatural": "자연수"
+    "conceptNatural": "자연수",
+    "practiceLocked": "모든 문제에 답을 쓰고 정답 확인을 눌러요. 그다음에 문제를 바꿀 수 있어요."
   },
   "en": {
     "subject": "Mathematics",
@@ -465,7 +467,7 @@ window.TEXTBOOK_LOCALES = {
     "den": "Denominator",
     "check": "Check Answer",
     "fill": "Write a natural number in each box.",
-    "reduce": "The value is correct. Divide the numerator and denominator by the same number again.",
+    "reduce": "Correct value. Now reduce the fraction to lowest terms.",
     "hint1": "Did you write the divisor in the denominator?",
     "hint2": "Keep the piece size the same and divide the number of pieces.",
     "hint3": "Did you multiply the denominator by the divisor?",
@@ -624,7 +626,8 @@ window.TEXTBOOK_LOCALES = {
     "conceptDenominator": "denominator",
     "conceptMixedWhy": "Change the mixed number to an equal improper fraction before dividing.",
     "conceptMixedArrow": "mixed number → improper fraction → divide",
-    "conceptNatural": "whole number"
+    "conceptNatural": "whole number",
+    "practiceLocked": "Answer every question and check each answer to get new problems."
   },
   "zh": {
     "subject": "数学",
@@ -833,7 +836,8 @@ window.TEXTBOOK_LOCALES = {
     "conceptDenominator": "分母",
     "conceptMixedWhy": "先把带分数化成大小相等的假分数，再进行除法。",
     "conceptMixedArrow": "带分数 → 假分数 → 除法",
-    "conceptNatural": "自然数"
+    "conceptNatural": "自然数",
+    "practiceLocked": "完成所有题目并逐一确认答案后，即可更换题目。"
   },
   "vi": {
     "subject": "Toán học",
@@ -1042,7 +1046,8 @@ window.TEXTBOOK_LOCALES = {
     "conceptDenominator": "mẫu số",
     "conceptMixedWhy": "Đổi hỗn số thành phân số bằng nó rồi thực hiện phép chia.",
     "conceptMixedArrow": "hỗn số → phân số → chia",
-    "conceptNatural": "số tự nhiên"
+    "conceptNatural": "số tự nhiên",
+    "practiceLocked": "Trả lời và kiểm tra từng câu để đổi bài."
   },
   "ja": {
     "subject": "算数",
@@ -1251,7 +1256,8 @@ window.TEXTBOOK_LOCALES = {
     "conceptDenominator": "分母",
     "conceptMixedWhy": "帯分数を等しい仮分数に直してからわります。",
     "conceptMixedArrow": "帯分数 → 仮分数 → わり算",
-    "conceptNatural": "自然数"
+    "conceptNatural": "自然数",
+    "practiceLocked": "すべての問題に答えて、一問ずつ答えを確認すると問題を変更できます。"
   },
   "ru": {
     "subject": "Математика",
@@ -1460,7 +1466,8 @@ window.TEXTBOOK_LOCALES = {
     "conceptDenominator": "знаменатель",
     "conceptMixedWhy": "Перед делением замени смешанное число равной ему неправильной дробью.",
     "conceptMixedArrow": "смешанное число → неправильная дробь → деление",
-    "conceptNatural": "натуральное число"
+    "conceptNatural": "натуральное число",
+    "practiceLocked": "Решите все задания и проверьте каждый ответ, чтобы сменить задания."
   },
   "th": {
     "subject": "คณิตศาสตร์",
@@ -1669,7 +1676,8 @@ window.TEXTBOOK_LOCALES = {
     "conceptDenominator": "ส่วน",
     "conceptMixedWhy": "เปลี่ยนจำนวนคละเป็นเศษเกินที่มีค่าเท่ากันก่อนหาร",
     "conceptMixedArrow": "จำนวนคละ → เศษเกิน → หาร",
-    "conceptNatural": "จำนวนนับ"
+    "conceptNatural": "จำนวนนับ",
+    "practiceLocked": "ทำให้ครบทุกข้อและกดตรวจคำตอบแต่ละข้อเพื่อเปลี่ยนโจทย์"
   },
   "tl": {
     "subject": "Matematika",
@@ -1719,7 +1727,7 @@ window.TEXTBOOK_LOCALES = {
     "den": "Denominator",
     "check": "Suriin ang sagot",
     "fill": "Sumulat ng natural na bilang sa dalawang kahon.",
-    "reduce": "Tama ang halaga. Hatiin pa ang numerator at denominator sa parehong bilang.",
+    "reduce": "Tama ang halaga. Pasimplehin pa ang fraction.",
     "hint1": "Isinulat mo ba ang divisor bilang denominator?",
     "hint2": "Huwag baguhin ang laki ng mga piraso; hatiin ang dami ng mga ito.",
     "hint3": "Pinarami mo ba ang denominator nang katumbas ng divisor?",
@@ -1878,7 +1886,8 @@ window.TEXTBOOK_LOCALES = {
     "conceptDenominator": "denominator",
     "conceptMixedWhy": "Gawing katumbas na improper fraction ang mixed number bago hatiin.",
     "conceptMixedArrow": "mixed number → improper fraction → hatiin",
-    "conceptNatural": "bilang"
+    "conceptNatural": "bilang",
+    "practiceLocked": "Sagutan at suriin ang bawat sagot para makapagpalit ng mga tanong."
   },
   "km": {
     "subject": "គណិតវិទ្យា",
@@ -2087,7 +2096,8 @@ window.TEXTBOOK_LOCALES = {
     "conceptDenominator": "ភាគបែង",
     "conceptMixedWhy": "ប្ដូរចំនួនចម្រុះទៅជាប្រភាគលើសដែលស្មើគ្នាមុនចែក។",
     "conceptMixedArrow": "ចំនួនចម្រុះ → ប្រភាគលើស → ចែក",
-    "conceptNatural": "ចំនួនធម្មជាតិ"
+    "conceptNatural": "ចំនួនធម្មជាតិ",
+    "practiceLocked": "ឆ្លើយគ្រប់សំណួរ រួចចុចពិនិត្យចម្លើយនីមួយៗ ដើម្បីប្ដូរលំហាត់។"
   },
   "mn": {
     "subject": "Математик",
@@ -2137,7 +2147,7 @@ window.TEXTBOOK_LOCALES = {
     "den": "Хуваарь",
     "check": "Хариуг шалгах",
     "fill": "Хоёр нүдэнд натурал тоо бичээрэй.",
-    "reduce": "Утга нь зөв байна. Хүртвэр ба хуваарийг ижил тоонд дахин хуваагаарай.",
+    "reduce": "Утга зөв байна. Бутархайг дахин хураагаарай.",
     "hint1": "Хуваагчийг хуваарьт бичсэн үү?",
     "hint2": "Хэсгийн хэмжээг өөрчлөхгүйгээр хэсгүүдийн тоог хуваагаарай.",
     "hint3": "Хуваарийг хуваагчаар үржүүлсэн үү?",
@@ -2296,7 +2306,8 @@ window.TEXTBOOK_LOCALES = {
     "conceptDenominator": "хуваарь",
     "conceptMixedWhy": "Холимог бутархайг түүнтэй тэнцүү засагдах бутархай болгоод хуваана.",
     "conceptMixedArrow": "холимог бутархай → засагдах бутархай → хуваах",
-    "conceptNatural": "натурал тоо"
+    "conceptNatural": "натурал тоо",
+    "practiceLocked": "Бүх бодлогыг бодож, хариу бүрийг шалгасны дараа бодлогоо сольж болно."
   },
   "uz": {
     "subject": "Matematika",
@@ -2505,6 +2516,7 @@ window.TEXTBOOK_LOCALES = {
     "conceptDenominator": "maxraj",
     "conceptMixedWhy": "Bo‘lishdan oldin aralash sonni unga teng noto‘g‘ri kasrga aylantiring.",
     "conceptMixedArrow": "aralash son → noto‘g‘ri kasr → bo‘lish",
-    "conceptNatural": "natural son"
+    "conceptNatural": "natural son",
+    "practiceLocked": "Yangi mashqlar olish uchun barcha savollarga javob bering va har bir javobni tekshiring."
   }
 };
