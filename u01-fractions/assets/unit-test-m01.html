@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1단원 실전 단원평가 · 분수의 나눗셈 (초등 수학 6-1)</title>
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&family=Gowun+Dodum&display=swap">
+  <link rel="stylesheet" href="../../shared/math-formula.css"><script src="../../shared/math-icons.js"></script>
+  <style>
+    :root {
+      --green: #E11D48; --green-deep: #9F1239; --green-soft: #FFF1F2; --green-pastel: #FFE4E6;
+      --ink: #1e293b; --muted: #52637a; --line: #dcd8eb; --paper: #ffffff;
+      --red: #dc2626; --red-soft: #fef2f2; --good: #059669;
+      --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
+      --disp: "NanumSquareRound", var(--font);
+      --num: "Outfit", sans-serif;
+      --hand: "Gowun Dodum", var(--font);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: #e9f1f8;
+      color: var(--ink);
+      padding: 20px 16px 40px;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .ico { width: 1.15em; height: 1.15em; vertical-align: -.2em; }
+
+    /* 상단 액션 바 */
+    .toolbar {
+      max-width: 1020px; margin: 0 auto 14px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
+    }
+    .toolbar-left { display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 700; color: var(--green-deep); }
+    .tag { background: var(--green-deep); color: #fff; font-family: var(--num); font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px; }
+    .toolbar-btns { display: flex; gap: 7px; flex-wrap: wrap; }
+    .btn {
+      font: 700 13px var(--font); padding: 7px 13px; border-radius: 8px; cursor: pointer;
+      border: 1px solid var(--line); background: #fff; color: var(--green-deep);
+      display: inline-flex; align-items: center; gap: 5px; transition: all .15s;
+    }
+    .btn:hover { background: var(--green-soft); border-color: var(--green); }
+    .btn.primary { background: var(--green-deep); color: #fff; border-color: var(--green-deep); --ico-fill: rgba(255,255,255,.3); }
+    .btn.primary:hover { background: #881337; }
+    .btn[hidden] { display: none; }
+
+    /* A4 출판 시험지 시트 */
+    .sheet {
+      position: relative;
+      max-width: 1020px; margin: 0 auto;
+      background: var(--paper);
+      border: 1px solid #dcd8eb;
+      border-radius: 4px;
+      box-shadow: 0 14px 36px rgba(18, 43, 72, 0.12);
+      padding: 28px 34px 30px;
+    }
+
+    /* 시험지 머리글 */
+    .exam-header {
+      display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: end;
+      border-bottom: 2.5px solid var(--green-deep); padding-bottom: 14px; margin-bottom: 20px;
+    }
+    .exam-kicker { font-size: 12px; font-weight: 800; color: var(--green-deep); letter-spacing: .04em; margin-bottom: 4px; }
+    .exam-title { font-family: var(--disp); font-size: 27px; font-weight: 800; color: #0f2942; display: flex; align-items: center; gap: 10px; }
+    .exam-title .u-badge {
+      font-family: var(--num); font-size: 15px; font-weight: 900;
+      color: var(--green-deep); background: var(--green-pastel); border: 1.5px solid var(--green);
+      padding: 2px 10px; border-radius: 6px;
+    }
+    .student-meta {
+      display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted);
+    }
+    .meta-box {
+      border: 1px solid #beaff6; border-radius: 6px; padding: 5px 10px; background: var(--green-soft);
+      display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--green-deep);
+    }
+    .meta-box input {
+      width: 82px; border: none; border-bottom: 1.5px solid var(--green-deep); background: transparent;
+      font: 700 13.5px var(--font); color: var(--ink); text-align: center; outline: none;
+    }
+    .score-box {
+      min-width: 112px; border: 1.5px solid var(--green-deep); border-radius: 8px;
+      text-align: center; padding: 4px 12px; background: #fff;
+    }
+    .score-box small { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); }
+    .score-box strong { font-family: var(--num); font-size: 24px; font-weight: 900; color: var(--green-deep); }
+    .score-box.graded strong { color: var(--red); }
+
+    /* 선생님 빨간 도장 */
+    .stamp {
+      position: absolute; top: 22px; right: 162px;
+      width: 96px; height: 96px; border-radius: 50%;
+      border: 3.5px solid var(--red); color: var(--red);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transform: rotate(-14deg) scale(1.6); opacity: 0; pointer-events: none;
+      background: rgba(254, 242, 242, 0.88);
+      box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3.5px var(--red);
+      transition: transform .35s cubic-bezier(.2, 1.5, .4, 1), opacity .25s;
+    }
+    .stamp.show { opacity: .94; transform: rotate(-12deg) scale(1); }
+    .stamp b { font-family: var(--num); font-size: 24px; font-weight: 900; line-height: 1; }
+    .stamp span { font-family: var(--hand); font-size: 12px; font-weight: 700; margin-top: 3px; }
+
+    /* 2단 시험지 본문 */
+    .exam-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0 30px; position: relative;
+    }
+    .exam-grid::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
+      width: 1px; background: #dcd8eb;
+    }
+    .col { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+
+    /* 개별 문항 */
+    .q-block { position: relative; padding-bottom: 16px; border-bottom: 1px dashed #dcd8eb; }
+    .q-block:last-child { border-bottom: 0; padding-bottom: 0; }
+    .q-block.hide-correct { opacity: .38; pointer-events: none; }
+    .q-head {
+      display: flex; align-items: baseline; gap: 7px; margin-bottom: 8px;
+      font-size: 14.5px; font-weight: 700; line-height: 1.5; color: #13283d;
+    }
+    .q-num {
+      font-family: var(--num); font-size: 17px; font-weight: 900; color: var(--green-deep);
+      flex: none; position: relative; display: inline-block; min-width: 24px;
+    }
+    .q-pts {
+      flex: none; margin-left: auto; font-size: 11px; font-weight: 700;
+      color: var(--muted); background: #f1f6fb; padding: 1px 6px; border-radius: 4px;
+    }
+    .q-type {
+      display: inline-block; font-size: 11px; font-weight: 800; color: var(--green-deep);
+      background: var(--green-pastel); padding: 1px 7px; border-radius: 4px; margin-right: 4px;
+      vertical-align: 1px;
+    }
+
+    /* 빨간 색연필 채점 마크 (○ / /) */
+    .grade-mark {
+      position: absolute; left: -12px; top: -10px; width: 46px; height: 46px;
+      pointer-events: none; opacity: 0; transform: scale(.7); transition: all .25s ease;
+    }
+    .q-block.is-right .grade-mark.mark-o,
+    .q-block.is-wrong .grade-mark.mark-x { opacity: .92; transform: scale(1); }
+
+    /* 자료 박스 */
+    .data-box {
+      border: 1px solid #dcd8eb; border-radius: 8px; background: #fffafb;
+      padding: 10px 12px; margin: 8px 0 10px;
+    }
+    .data-box svg { display: block; width: 100%; height: auto; }
+
+    /* 유형 1: 4지선다 원형 번호 */
+    .mc-list { list-style: none; display: grid; gap: 6px; }
+    .mc-opt {
+      display: flex; align-items: baseline; gap: 8px; padding: 6px 9px;
+      border: 1px solid #e3def4; border-radius: 7px; cursor: pointer;
+      font-size: 13.5px; line-height: 1.45; background: #fff; transition: all .12s;
+    }
+    .mc-opt:hover { border-color: var(--green); background: var(--green-soft); }
+    .mc-opt.selected { border-color: var(--green-deep); background: var(--green-pastel); font-weight: 700; color: #9F1239; }
+    .mc-opt.ans-good { border-color: var(--good); background: #ecfdf5; color: #065f46; font-weight: 700; }
+    .mc-opt.ans-bad { border-color: var(--red); background: var(--red-soft); color: #991b1b; }
+    .mc-circ {
+      flex: none; width: 20px; height: 20px; border-radius: 50%;
+      border: 1.5px solid #6b859e; display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--num); font-size: 11.5px; font-weight: 800; color: #36506b;
+    }
+    .mc-opt.selected .mc-circ { background: var(--green-deep); border-color: var(--green-deep); color: #fff; }
+
+    /* 유형 2: 빈칸 단어 칩 채우기 */
+    .blank-sentence {
+      background: var(--green-soft); border: 1px solid #dbd1ff; border-radius: 8px;
+      padding: 12px 14px; font-size: 14.5px; font-weight: 700; line-height: 2; text-align: center;
+      margin-bottom: 10px;
+    }
+    .slot {
+      display: inline-flex; align-items: center; justify-content: center; min-width: 78px; height: 28px;
+      padding: 0 10px; margin: 0 3px; border: 1.5px dashed var(--green-deep); border-radius: 6px;
+      background: #fff; color: var(--green-deep); font-weight: 800; cursor: pointer; vertical-align: middle;
+    }
+    .slot.filled { border-style: solid; background: var(--green-pastel); }
+    .slot.slot-good { border-color: var(--good); background: #ecfdf5; color: #065f46; }
+    .slot.slot-bad { border-color: var(--red); background: var(--red-soft); color: #991b1b; }
+    .chip-bank { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .word-chip {
+      font: 700 12.5px var(--font); padding: 5px 11px; border-radius: 99px;
+      border: 1px solid #b9abe8; background: #fff; color: var(--green-deep); cursor: pointer;
+    }
+    .word-chip:hover { background: var(--green-pastel); }
+    .word-chip.used { opacity: .35; cursor: default; }
+
+    /* 유형 3: 단답·숫자 입력 */
+    .calc-box {
+      background: #fffafb; border: 1px solid #d9d3f4; border-radius: 8px;
+      padding: 12px 14px; font-size: 14px; line-height: 1.7;
+    }
+    .num-input {
+      width: 68px; padding: 4px 8px; margin: 0 4px; text-align: center;
+      font: 800 16px var(--num); color: var(--green-deep);
+      border: 1.5px solid var(--green-deep); border-radius: 6px; background: #fff;
+    }
+    .num-input.inp-good { border-color: var(--good); background: #ecfdf5; color: #065f46; }
+    .num-input.inp-bad { border-color: var(--red); background: var(--red-soft); color: #991b1b; }
+
+    /* 유형 4: SVG 선 긋기 짝짓기 */
+    .match-wrap { position: relative; display: grid; grid-template-columns: 1fr 56px 1fr; align-items: stretch; gap: 0; margin-top: 6px; }
+    .match-col { display: flex; flex-direction: column; gap: 8px; }
+    .match-node {
+      font: 700 12.5px var(--font); padding: 8px 10px; border-radius: 8px;
+      border: 1.5px solid #dcd8eb; background: #fff; color: var(--ink); cursor: pointer;
+      text-align: center; min-height: 40px; display: flex; align-items: center; justify-content: center;
+      transition: all .12s;
+    }
+    .match-node:hover { border-color: var(--green); background: var(--green-soft); }
+    .match-node.active { border-color: var(--green-deep); background: var(--green-pastel); color: var(--green-deep); box-shadow: 0 0 0 2px rgba(14,165,233,.25); }
+    .match-node.paired { border-color: var(--green-deep); background: #ecfdf5; }
+    .match-svg { position: relative; width: 56px; height: 100%; overflow: visible; }
+
+    /* 유형 5: 서술형 + 핵심어 체크 */
+    .essay-area {
+      width: 100%; min-height: 78px; padding: 10px 12px; border: 1.5px solid #c1b7e5; border-radius: 8px;
+      font: 500 13.5px/1.55 var(--font); color: var(--ink); resize: vertical; background: #fff;
+    }
+    .essay-area:focus { outline: none; border-color: var(--green-deep); background: #fcfeff; }
+    .kw-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; align-items: center; font-size: 11.5px; color: var(--muted); }
+    .kw-pill { padding: 2px 8px; border-radius: 99px; border: 1px solid #cbd9e6; background: #f8fafc; font-weight: 700; color: #64748b; }
+    .kw-pill.hit { border-color: var(--good); background: #ecfdf5; color: #065f46; }
+
+    /* 해설 박스 */
+    .explain {
+      display: none; margin-top: 9px; padding: 8px 11px; border-radius: 7px;
+      background: #fff1f2; border: 1px solid #dfd8f7; font-size: 12.5px; line-height: 1.5; color: #26415c;
+    }
+    .explain.show { display: block; }
+    .explain strong { color: var(--green-deep); }
+    .explain .hand-tip { font-family: var(--hand); color: #8a3a10; margin-top: 3px; display: block; }
+
+    /* A4 인쇄 모드 */
+
+    body {padding:12px 14px 28px;background:#fff1f2;line-height:1.45}
+    .toolbar,.sheet {max-width:1120px}
+    .toolbar {position:sticky;top:0;z-index:5;box-shadow:0 4px 15px #1d123b10}
+    .sheet {padding:22px 30px 26px;border-top:4px solid var(--green-deep)}
+    .exam-header {align-items:center}
+    .exam-title {color:#251949;font-size:26px}
+    .q-head {font-family:var(--disp);font-weight:800;font-size:15.5px}
+    .q-block {scroll-margin-top:78px}
+    .match-wrap {isolation:isolate}
+    .match-node {z-index:1}
+    .match-node.paired {position:relative}
+    .match-node.paired::after {content:'';position:absolute;width:7px;height:7px;border-radius:50%;background:var(--green-deep);top:calc(50% - 3.5px)}
+    #leftCol .paired::after{right:-4px}
+    #rightCol .paired::after{left:-4px}
+    .is-wrong .match-node.paired::after{background:currentColor}
+    @media print {.match-node.paired::after{display:none}}
+    @media screen and (min-width:821px) and (max-width:1020px){.exam-title{font-size:21px}}
+    .data-box {padding:7px 10px}
+    .data-box p,.guide {color:#58506d;line-height:1.45;font-size:12px;text-align:center;margin:5px auto}
+    .data-box svg {max-height:166px}
+    .cells svg {max-height:142px}
+    .data-box p {margin-bottom:0}
+    .mc-opt {font-family:inherit;text-align:left;color:inherit;width:100%;align-items:center}
+    button:not(:disabled) {cursor:pointer}
+    button:disabled {cursor:default}
+    button:disabled,input:disabled,textarea:disabled {opacity:1;-webkit-text-fill-color:currentColor}
+    .btn:disabled,.word-chip.used {opacity:.55}
+    .mc-opt.ans-good:after,.kw-pill.hit:before {content:'✓';margin-left:auto;font-weight:900}
+    .mc-opt.ans-bad:after {content:'×';margin-left:auto;font-weight:900}
+    .q-block.hide-correct {opacity:.55}
+    .q-block.hide-correct .explain {display:none}
+    .explain .earned {margin-right:7px;color:var(--red)}
+    .stamp {top:12px;right:322px;width:78px;height:78px;z-index:1}
+    .stamp b {font-size:20px}
+    .stamp span {font-size:11px}
+    .slot,.num-input {font-family:var(--font);font-size:14px}
+    .slot {min-width:87px;padding-inline:6px}
+    #inp-q4b {width:94px}
+    .calc-box label {display:block}
+    .calc-box label+label {border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
+    .result {color:var(--green-deep)}
+    .match-wrap {grid-template-columns:minmax(0,1fr) 18% minmax(0,1.75fr)}
+    #leftCol {grid-column:1;grid-row:1}
+    #rightCol {grid-column:3;grid-row:1}
+    .match-col {display:grid;grid-template-rows:repeat(3,1fr)}
+    .match-svg {position:absolute;inset:0;width:100%;height:100%;grid-column:2 / 3;grid-row:1 / 2;pointer-events:none}
+    .match-svg path {stroke:var(--green-deep);stroke-width:2.8;fill:none}
+    .is-wrong .pair-miss {stroke:var(--red);stroke-dasharray:5 3}
+    .match-node {height:100%}
+    .match-node.active {box-shadow:0 0 0 2px var(--green)}
+    .essay-area {display:block;min-height:98px}
+    .kw-pill.hit:before {margin-right:3px}
+    .kw-row output {font-weight:800;color:var(--green-deep)}
+    .sr {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+    :focus-visible,.meta-box input:focus,.essay-area:focus {outline:3px solid #d08700;outline-offset:2px}
+    .cvd-mode {--green:#0072b2;--green-deep:#005587;--green-soft:#f2f8fd;--green-pastel:#d8efff;--good:#005587;--red:#ab4300;--red-soft:#fff1df;background:#ecf5fb}
+    .cvd-mode :is(.ans-good,.inp-good,.slot-good,.hit){background:#e3f4ff;color:#00466f;border:2px solid #005587}
+    .cvd-mode :is(.ans-bad,.inp-bad,.slot-bad){background:#fff1df;color:#853300;border:2px dashed #ab4300}
+    .cvd-mode .data-box,.cvd-mode .calc-box {background:#fff}
+    @media screen and (max-width:950px) {
+      .stamp{position:static;display:none;flex:none;width:72px;height:72px}
+      .stamp.show{display:flex;margin:0 auto 8px}
+      .sheet {padding:18px}
+      .exam-title {font-size:22px}
+      .exam-header {gap:10px}
+      .q-block {scroll-margin-top:125px}
+    }
+    @media screen and (max-width:820px) {
+      .exam-grid,.exam-header {grid-template-columns:minmax(0,1fr)}
+      .exam-grid::before {display:none}
+      .col+.col {margin-top:22px}
+      .student-meta,.toolbar-btns {width:100%;justify-content:space-between}
+      .toolbar {gap:6px;padding:8px}
+      .btn {padding:7px;font-size:12px}
+      .sheet {padding:16px}
+      body {padding:5px}
+      .toolbar-btns {justify-content:flex-start;gap:5px}
+      .q-head {font-size:14px}
+      .blank-sentence {font-size:13px;padding:8px}
+      .match-node {padding:6px 3px}
+      .meta-box input {width:72px}
+      .exam-title {font-size:20px}
+      .toolbar-left {font-size:12px}
+      .score-box {min-width:96px}
+      .u-badge {flex:none}
+      .q-block {scroll-margin-top:150px}
+    }
+    @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+    @page {size:A4 portrait;margin:10mm}
+    @media print {
+      *{print-color-adjust:exact;-webkit-print-color-adjust:exact;transition:none!important}
+      body,body.cvd-mode {background:white;padding:0;--green-deep:#9F1239}
+      .sheet {max-width:none;padding:0;border:0;box-shadow:none}
+      .toolbar,.stamp,.grade-mark,.kw-row,.explain,.screen,.match-svg,.mc-opt:after,.sr {display:none!important}
+      .exam-title {font-size:17pt}.exam-header {margin-bottom:4mm;padding-bottom:3mm;gap:2mm}
+      .exam-grid {grid-template-columns:1fr 1fr;gap:7mm}
+      .col{gap:3.5mm}
+      .q-block {break-inside:avoid;padding-bottom:3mm;opacity:1!important}
+      .q-head {font-size:10pt;margin-bottom:1.4mm;gap:1mm}
+      .q-pts,.q-type {font-size:7pt}
+      .data-box {padding:1mm;margin:1.5mm 0}
+      .data-box svg {max-height:34mm}.cells svg {max-height:29mm}
+      .data-box p,.guide {font-size:7.5pt;margin:1mm}
+      .mc-list {gap:1mm}
+      .sheet .q-block :is(.mc-opt,.match-node,.word-chip,.slot,.num-input,.essay-area,.mc-circ) {background:white!important;border:1px solid #85968d!important;color:#221b39!important;opacity:1!important;box-shadow:none;font-weight:500}
+      .mc-opt {font-size:8.7pt;padding:1mm;gap:1.5mm;line-height:1.35}
+      .mc-circ {width:4.5mm;height:4.5mm;font-size:8pt}
+      .blank-sentence,.calc-box {padding:2mm;font-size:9pt}
+      .slot {min-width:19mm;padding:0 1mm;height:6mm}
+      .chip-bank {gap:1mm}.word-chip {font-size:8pt;padding:1mm 1.6mm}
+      .match-node {min-height:8mm;font-size:8pt;padding:1mm}
+      .match-col {gap:1.4mm}
+      .essay-area {height:30mm;resize:none}
+      .sheet .q-block :is(.slot,.num-input,.essay-area),.score-box strong,.meta-box input {color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}
+      input::placeholder,textarea::placeholder{color:transparent!important}
+    }
+
+   .m-frac-input input {width:3em;min-width:0;text-align:center;font:700 15px var(--font);border:1px solid var(--green-deep);border-radius:4px;background:white} .m-frac-input input.inp-good{border-color:var(--good);background:#ecfdf5}.m-frac-input input.inp-bad{border-color:var(--red);background:var(--red-soft)} @media print {.m-frac-input input{color:transparent!important;-webkit-text-fill-color:transparent!important}} .word-chip:has(.m-frac),.slot:has(.m-frac){height:auto;min-height:2.9em;vertical-align:middle;padding:3px 10px}.calc-box .m-frac-input{width:max-content;gap:5px;position:relative}.calc-box .m-frac-input input{width:50px;appearance:textfield}.calc-box .m-frac-input::after{content:"";position:absolute;top:50%;width:100%;height:1.5px;background:currentColor}.m-frac-input input::-webkit-inner-spin-button{appearance:none} @media print{.word-chip:has(.m-frac){font-size:9pt}.slot .m-frac{visibility:hidden}} </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <span class="tag">UNIT 01 TEST</span>
+      <span id="state" aria-live="polite">1회차 · 6문항 · 100점</span>
+    </div>
+    <div class="toolbar-btns">
+      <button type="button" class="btn" id="newTestBtn"><svg class="ico"><use href="#ico-refresh"></use></svg> 새 문제지로 바꾸기</button>
+      <button type="button" class="btn primary" id="gradeBtn"><svg class="ico"><use href="#ico-check-circle"></use></svg> 채점하기</button>
+      <button type="button" class="btn" id="retryWrongBtn" hidden><svg class="ico"><use href="#ico-refresh"></use></svg> 오답만 다시 풀기</button>
+      <button type="button" class="btn" id="resetBtn"><svg class="ico"><use href="#ico-refresh"></use></svg> 초기화</button>
+      <button type="button" class="btn" onclick="window.print()"><svg class="ico"><use href="#ico-book"></use></svg> A4 시험지 인쇄</button>
+    </div>
+  </div>
+
+  <main class="sheet">
+    <!-- 빨간 선생님 도장 -->
+    <div class="stamp" id="stamp" aria-hidden="true">
+      <b id="stampScore">100</b>
+      <span id="stampText">참 잘했어요!</span>
+    </div>
+
+    <header class="exam-header">
+      <div>
+        <div class="exam-kicker">초등학교 6학년 1학기 수학 · 2022 개정 교육과정</div>
+        <h1 class="exam-title"><span class="u-badge">1단원</span> 분수의 나눗셈 단원평가</h1>
+      </div>
+      <div class="student-meta">
+        <div class="meta-box">이름 <input type="text" maxlength="25" aria-label="학생 이름"></div>
+        <div class="score-box" id="scoreBox" aria-live="polite">
+          <small>내 점수 / 100점</small>
+          <strong id="scoreVal">—</strong>
+        </div>
+      </div>
+    </header>
+
+<div class="exam-grid"><div class="col"><article class="q-block" id="q1" data-pts="15" aria-labelledby="head1"><svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><path d="M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6" fill="none" stroke="#dc2626" stroke-width="3.1" stroke-linecap="round"/></svg>
+<svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg><h2 class="q-head" id="head1"><span class="q-num">01</span><span><span class="q-type">4지선다</span> 빵 2개를 3명이 똑같이 나눕니다. 한 사람이 받는 양은 몇 개인가요?</span><span class="q-pts">15점</span></h2><div class="mc-list" data-q="q1" data-ans="1" role="group" aria-labelledby="head1"><button class="mc-opt" data-v="0" aria-pressed="false"><span class="mc-circ">1</span><span><span class="m-frac" aria-label="2분의 3"><span>3</span><span>2</span></span></span></button><button class="mc-opt" data-v="1" aria-pressed="false"><span class="mc-circ">2</span><span><span class="m-frac" aria-label="3분의 2"><span>2</span><span>3</span></span></span></button><button class="mc-opt" data-v="2" aria-pressed="false"><span class="mc-circ">3</span><span><span class="m-frac" aria-label="3분의 1"><span>1</span><span>3</span></span></span></button><button class="mc-opt" data-v="3" aria-pressed="false"><span class="mc-circ">4</span><span><span class="m-frac" aria-label="2분의 1"><span>1</span><span>2</span></span></span></button></div><div class="explain" id="exp-q1"><b class="earned"></b><strong>정답 ②</strong> 2 ÷ 3 = <span class="m-frac" aria-label="3분의 2"><span>2</span><span>3</span></span>입니다.</div></article><article class="q-block" id="q2" data-pts="15" aria-labelledby="head2"><svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><path d="M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6" fill="none" stroke="#dc2626" stroke-width="3.1" stroke-linecap="round"/></svg>
+<svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg><h2 class="q-head" id="head2"><span class="q-num">02</span><span><span class="q-type">빈칸 채우기</span> <span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span> ÷ 2를 곱셈으로 바꾸어 계산합니다. 보기에서 순서대로 고르세요.</span><span class="q-pts">15점</span></h2><div class="blank-sentence"><span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span> ÷ 2 = <span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span> × <button class="slot" data-slot="0" data-ans="1/2" aria-label="빈칸 1">?</button> = <button class="slot" data-slot="1" data-ans="3/8" aria-label="빈칸 2">?</button></div><div class="chip-bank"><button class="word-chip" data-word="2">2</button><button class="word-chip" data-word="1/2"><span class="m-frac"><span>1</span><span>2</span></span></button><button class="word-chip" data-word="3/8"><span class="m-frac"><span>3</span><span>8</span></span></button><button class="word-chip" data-word="3/4"><span class="m-frac"><span>3</span><span>4</span></span></button></div><p class="guide screen">보기를 누르면 첫 빈칸에 들어갑니다. 채운 칸을 누르면 취소됩니다.</p><div class="explain" id="exp-q2"><b class="earned"></b><strong>1/2 · 3/8</strong> 2로 나누는 것은 <span class="m-frac" aria-label="2분의 1"><span>1</span><span>2</span></span>을 곱하는 것과 같습니다.</div></article><article class="q-block" id="q3" data-pts="20" aria-labelledby="head3"><svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><path d="M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6" fill="none" stroke="#dc2626" stroke-width="3.1" stroke-linecap="round"/></svg>
+<svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg><h2 class="q-head" id="head3"><span class="q-num">03</span><span><span class="q-type">4지선다</span> <span class="m-frac" aria-label="7분의 6"><span>6</span><span>7</span></span> ÷ 3의 계산 결과를 고르세요. 가장 간단한 분수로 나타냅니다.</span><span class="q-pts">20점</span></h2><div class="mc-list" data-q="q3" data-ans="2" role="group" aria-labelledby="head3"><button class="mc-opt" data-v="0" aria-pressed="false"><span class="mc-circ">1</span><span><span class="m-frac" aria-label="21분의 6"><span>6</span><span>21</span></span></span></button><button class="mc-opt" data-v="1" aria-pressed="false"><span class="mc-circ">2</span><span><span class="m-frac" aria-label="7분의 3"><span>3</span><span>7</span></span></span></button><button class="mc-opt" data-v="2" aria-pressed="false"><span class="mc-circ">3</span><span><span class="m-frac" aria-label="7분의 2"><span>2</span><span>7</span></span></span></button><button class="mc-opt" data-v="3" aria-pressed="false"><span class="mc-circ">4</span><span><span class="m-frac" aria-label="2분의 7"><span>7</span><span>2</span></span></span></button></div><div class="explain" id="exp-q3"><b class="earned"></b><strong>정답 ③</strong> <span class="m-frac" aria-label="7분의 6"><span>6</span><span>7</span></span>은 <span class="m-frac" aria-label="7분의 1"><span>1</span><span>7</span></span>이 6개이므로 셋으로 나누면 각각 <span class="m-frac" aria-label="7분의 1"><span>1</span><span>7</span></span>이 2개입니다.</div></article></div><div class="col"><article class="q-block" id="q4" data-pts="15" aria-labelledby="head4"><svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><path d="M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6" fill="none" stroke="#dc2626" stroke-width="3.1" stroke-linecap="round"/></svg>
+<svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg><h2 class="q-head" id="head4"><span class="q-num">04</span><span><span class="q-type">직접 입력</span> 리본 3 m를 4명에게 똑같이 나누면 한 사람에게 몇 m씩 돌아가나요? 분자와 분모를 입력하세요. 크기가 같은 분수도 정답입니다.</span><span class="q-pts">15점</span></h2><div class="calc-box">3 ÷ 4 = <span class="m-frac-input"><input id="inp-q4a" type="number" min="0" step="1" inputmode="numeric" aria-label="답의 분자"><input id="inp-q4b" type="number" min="1" step="1" inputmode="numeric" aria-label="답의 분모"></span> m</div><div class="explain" id="exp-q4"><b class="earned"></b><strong><span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span> m</strong> 3 ÷ 4 = <span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span>입니다. 크기가 같은 분수도 정답입니다.</div></article><article class="q-block" id="q5" data-pts="15" aria-labelledby="head5"><svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><path d="M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6" fill="none" stroke="#dc2626" stroke-width="3.1" stroke-linecap="round"/></svg>
+<svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg><h2 class="q-head" id="head5"><span class="q-num">05</span><span><span class="q-type">선 긋기</span> 계산식과 그 값이 같도록 하나씩 연결하세요.</span><span class="q-pts">15점</span></h2><p class="guide screen">왼쪽과 오른쪽을 하나씩 누르세요. 같은 짝을 다시 고르면 선이 지워집니다.</p><div class="match-wrap" id="matchWrap"><div class="match-col" id="leftCol"><button class="match-node" data-side="L" data-id="0" aria-pressed="false"><span class="m-frac" aria-label="5분의 4"><span>4</span><span>5</span></span> ÷ 2</button><button class="match-node" data-side="L" data-id="1" aria-pressed="false"><span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span> ÷ 3</button><button class="match-node" data-side="L" data-id="2" aria-pressed="false"><span class="m-frac" aria-label="3분의 2"><span>2</span><span>3</span></span> ÷ 2</button></div><svg class="match-svg" id="matchSvg" aria-hidden="true" preserveAspectRatio="none"></svg><div class="match-col" id="rightCol"><button class="match-node" data-side="R" data-id="1" aria-pressed="false"><span class="m-frac" aria-label="4분의 1"><span>1</span><span>4</span></span></button><button class="match-node" data-side="R" data-id="2" aria-pressed="false"><span class="m-frac" aria-label="3분의 1"><span>1</span><span>3</span></span></button><button class="match-node" data-side="R" data-id="0" aria-pressed="false"><span class="m-frac" aria-label="5분의 2"><span>2</span><span>5</span></span></button></div></div><div class="sr" id="matchStatus" aria-live="polite"></div><div class="explain" id="exp-q5"><b class="earned"></b><strong>차례로 <span class="m-frac" aria-label="5분의 2"><span>2</span><span>5</span></span>, <span class="m-frac" aria-label="4분의 1"><span>1</span><span>4</span></span>, <span class="m-frac" aria-label="3분의 1"><span>1</span><span>3</span></span></strong> 한 몫에 나누는 수를 곱하면 처음 분수가 됩니다.</div></article><article class="q-block" id="q6" data-pts="20" aria-labelledby="head6"><svg class="grade-mark mark-o" viewBox="0 0 46 46" aria-hidden="true"><path d="M34 7C13 -3 0 19 8 33S40 43 41 21C42 9 27 2 16 6" fill="none" stroke="#dc2626" stroke-width="3.1" stroke-linecap="round"/></svg>
+<svg class="grade-mark mark-x" viewBox="0 0 46 46" aria-hidden="true"><path d="M38 5 Q28 21 9 41" fill="none" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/></svg><h2 class="q-head" id="head6"><span class="q-num">06</span><span><span class="q-type">서술형</span> <span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span> ÷ 2를 계산하는 방법과 답을 설명하세요.</span><span class="q-pts">20점</span></h2><textarea class="essay-area" id="essayInput" aria-label="계산 방법과 답" placeholder="계산하는 방법과 답을 써 보세요."></textarea><div class="kw-row" id="kwRow"><b>핵심어 확인</b><span class="kw-pill" data-kw="곱|×">곱하기</span><span class="kw-pill" data-kw="1/2|2분의1|이분의일">2분의 1</span><span class="kw-pill" data-kw="3/8|8분의3|팔분의삼">8분의 3</span><span class="kw-pill" data-kw="나누|÷|등분">나누기</span><output id="hits">0 / 4</output></div><div class="explain" id="exp-q6"><b class="earned"></b><strong>예시 답안</strong> 2로 나누는 것은 <span class="m-frac" aria-label="2분의 1"><span>1</span><span>2</span></span>을 곱하는 것과 같으므로 <span class="m-frac" aria-label="4분의 3"><span>3</span><span>4</span></span> × <span class="m-frac" aria-label="2분의 1"><span>1</span><span>2</span></span> = <span class="m-frac" aria-label="8분의 3"><span>3</span><span>8</span></span>입니다.<span class="hand-tip">정답을 포함해 핵심어 세 묶음 이상이면 20점, 그 밖에 두 묶음 이상이면 10점입니다. 핵심어만으로 내용의 정확성을 판단할 수 없으므로 예시 답안과 비교하세요.</span></div></article></div></div></main>
+<script>
+
+'use strict';
+const $=id=>document.getElementById(id);
+const all=(s,root=document)=>[...root.querySelectorAll(s)];
+const cards=all('.q-block'), slots=all('.slot'), chips=all('.word-chip');
+const pairs=new Map(), nodes=all('.match-node'), essay=$('essayInput');
+let selected=null;
+const left=id=>nodes.find(n=>n.dataset.side==='L'&&n.dataset.id===id);
+const right=id=>nodes.find(n=>n.dataset.side==='R'&&n.dataset.id===id);
+const pressed=(button,on)=>button.setAttribute('aria-pressed',String(on));
+const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+function jump(target){
+  target.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
+}
+function setSlot(slot,word=''){
+  slot.dataset.val=word;
+  slot.classList.toggle('filled',!!word);
+  slot.textContent=word||'?';
+  const fraction=chips.find(chip=>chip.dataset.word===word)?.querySelector('.m-frac');
+  if(fraction)slot.replaceChildren(fraction.cloneNode(true));
+  slot.setAttribute('aria-label','빈칸 '+(+slot.dataset.slot+1)+(word?' '+word+' 취소':''));
+}
+function syncChips(){
+  for(const chip of chips){
+    const used=slots.some(s=>s.dataset.val===chip.dataset.word);
+    chip.disabled=used;
+    chip.classList.toggle('used',used);
+  }
+}
+for(const list of all('.mc-list')){
+  list.onclick=e=>{
+    const opt=e.target.closest('.mc-opt');
+    if(!opt)return;
+    for(const btn of list.children){
+      btn.classList.toggle('selected',btn===opt);
+      pressed(btn,btn===opt);
+    }
+  };
+}
+for(const chip of chips)chip.onclick=()=>{
+  const slot=slots.find(s=>!s.dataset.val);
+  if(!slot)return;
+  setSlot(slot,chip.dataset.word);syncChips();
+};
+for(const slot of slots)slot.onclick=()=>{setSlot(slot);syncChips()};
+function drawLines(){
+  const svg=$('matchSvg'),rect=svg.getBoundingClientRect();
+  if(!rect.width)return;
+  svg.setAttribute('viewBox','0 0 '+rect.width+' '+rect.height);
+  svg.replaceChildren();
+  const center=button=>{const box=button.getBoundingClientRect();return box.top+box.height/2-rect.top};
+  for(const [l,r] of pairs){
+    const y=center(left(l)),z=center(right(r)); const lb=left(l).getBoundingClientRect(),rb=right(r).getBoundingClientRect(),x1=lb.right-rect.left,x2=rb.left-rect.left,w=x2-x1;
+    const line=document.createElementNS('http://www.w3.org/2000/svg','path');
+    line.setAttribute('d','M'+x1+' '+y+' C'+(x1+w*.42)+' '+y+' '+(x1+w*.58)+' '+z+' '+x2+' '+z);
+    line.setAttribute('class',l===r?'pair-ok':'pair-miss');
+    svg.append(line);
+  }
+}
+function syncPairs(){
+  const names=[];
+  for(const node of nodes){
+    const {id,side}=node.dataset;
+    const match=side==='L'?right(pairs.get(id)):left([...pairs].find(([,r])=>r===id)?.[0]);
+    node.classList.toggle('paired',!!match);
+    node.classList.toggle('active',node===selected);pressed(node,node===selected);
+    node.setAttribute('aria-label',node.textContent+(match?' 연결됨, '+match.textContent:''));
+    if(side==='L'&&match)names.push(node.textContent+' → '+match.textContent);
+  }
+  $('matchStatus').textContent=names.join(', ')||'연결한 선이 없습니다.';
+  drawLines();
+}
+for(const node of nodes)node.onclick=()=>{
+  if(!selected||selected.dataset.side===node.dataset.side){
+    selected=selected===node?null:node;
+  }else{
+    const [a,b]=selected.dataset.side==='L'?[selected,node]:[node,selected];
+    const l=a.dataset.id,r=b.dataset.id;
+    const remove=pairs.get(l)===r;
+    for(const [k,v] of pairs)if(v===r||k===l)pairs.delete(k);
+    if(!remove)pairs.set(l,r);
+    selected=null;
+  }
+  syncPairs();
+};
+const matchObserver=new ResizeObserver(drawLines);
+matchObserver.observe($('matchWrap'));
+nodes.forEach(node=>matchObserver.observe(node));
+function checkKeywords(){
+  const text=essay.value.normalize('NFC').replace(/\s/g,'');
+  let count=0;
+  for(const p of all('.kw-pill')){
+    const hit=p.dataset.kw.split('|').some(k=>{if(!/\d/.test(k))return text.includes(k);return new RegExp('(^|[^0-9])'+k+'(?![0-9])').test(text)});
+    p.classList.toggle('hit',hit);if(hit)count++;
+  }
+  $('hits').textContent=count+' / 4';
+  return count;
+}
+essay.addEventListener('input',checkKeywords);
+function result(el,ok,prefix){
+  el.classList.add(prefix+(ok?'-good':'-bad'));
+  el.setAttribute('aria-invalid',String(!ok));
+}
+function scoreCard(card){
+  const list=card.querySelector('.mc-list');
+  if(list){
+    const answer=list.children[list.dataset.ans];
+    answer.classList.add('ans-good');
+    const choice=list.querySelector('.selected');
+    if(choice&&choice!==answer)choice.classList.add('ans-bad');
+    return choice===answer?+card.dataset.pts:0;
+  }
+  if(card.id==='q2'){
+    for(const s of slots)result(s,s.dataset.val===s.dataset.ans,'slot');
+    return slots.every(s=>s.dataset.val===s.dataset.ans)?15:0;
+  }
+  if(card.id==='q4'){
+    const a=$('inp-q4a'),b=$('inp-q4b'),av=Number(a.value),bv=Number(b.value);
+    const ok=a.value.trim()!=='' && b.value.trim()!=='' && Number.isSafeInteger(av) && Number.isSafeInteger(bv) && av>0 && bv>0 && av*currentSet.q4[1]===bv*currentSet.q4[0];
+    result(a,ok,'inp');result(b,ok,'inp');return ok?15:0;
+  }
+  if(card.id==='q5'){
+    selected=null;syncPairs();
+    return ['0','1','2'].every(k=>pairs.get(k)===k)?15:0;
+  }
+  const hits=checkKeywords();
+  return hits>=3 && all('.kw-pill')[2].classList.contains('hit')?20:hits>=2?10:0;
+}
+function lock(card,value){
+  for(const el of all('input,button,textarea',card))el.disabled=value;
+}
+function clearCard(card){
+  lock(card,false);
+  card.classList.remove('is-right','is-wrong','hide-correct');
+  card.querySelector('.explain').classList.remove('show');
+  for(const el of all('input,textarea,button',card)){
+    el.classList.remove('ans-good','ans-bad','slot-good','slot-bad','inp-good','inp-bad','selected');
+    el.removeAttribute('aria-invalid');
+    if(el.matches('input,textarea'))el.value='';
+    if(el.hasAttribute('aria-pressed'))pressed(el,false);
+  }
+  if(card.id==='q2'){slots.forEach(s=>setSlot(s));syncChips()}
+  if(card.id==='q5'){selected=null;pairs.clear();syncPairs()}
+  if(card.id==='q6')checkKeywords();
+}
+function clearScore(){
+  $('scoreBox').classList.remove('graded');$('scoreVal').textContent='—';
+  $('stamp').classList.remove('show');$('retryWrongBtn').hidden=true;
+  $('gradeBtn').disabled=false;
+}
+$('gradeBtn').onclick=()=>{
+  let total=0;
+  for(const card of cards){
+    card.classList.remove('hide-correct');
+    const points=scoreCard(card);
+    total+=points;
+    card.classList.add(points===+card.dataset.pts?'is-right':'is-wrong');
+    card.querySelector('.earned').textContent=points+' / '+card.dataset.pts+'점';
+    card.querySelector('.explain').classList.add('show');
+    lock(card,true);
+  }
+  $('scoreVal').textContent=total;
+  $('scoreBox').classList.add('graded');
+  $('stampScore').textContent=total+'점';
+  $('stampText').textContent=total>=85?'참 잘했어요!':total>=60?'조금만 더!':'다시 도전!';
+  $('stamp').classList.add('show');
+  $('retryWrongBtn').hidden=total===100;
+  $('gradeBtn').disabled=true;
+  $('state').textContent=total+'점 · '+all('.is-right').length+'문항 정답';
+  window.scrollTo(0,0);
+};
+$('retryWrongBtn').onclick=()=>{
+  for(const card of cards){
+    if(card.classList.contains('is-right'))card.classList.add('hide-correct');
+    else clearCard(card);
+  }
+  clearScore();
+  $('state').textContent='다시 풀기 · 정답 점수 유지';
+  const first=document.querySelector('.q-block:not(.hide-correct)');
+  first.querySelector('button,input,textarea').focus({preventScroll:true});jump(first);
+};
+$('resetBtn').onclick=()=>{
+  cards.forEach(clearCard);clearScore();
+  document.querySelector('.meta-box input').value='';
+  $('state').textContent=round+'회차 · 6문항 · 100점';
+  window.scrollTo(0,0);
+};
+
+// 네 유형 묶음은 모두 자연수로 나누며 회차마다 모든 문항의 숫자가 바뀝니다.
+const sets=[
+ {q1:[2,3],q2:[3,4,2],q3:[6,7,3],q4:[3,4],q5:[[4,5,2],[3,4,3],[2,3,2]],q6:[5,6,2]},
+ {q1:[3,5],q2:[2,5,3],q3:[8,9,4],q4:[5,6],q5:[[6,7,3],[4,9,2],[3,5,3]],q6:[4,5,3]},
+ {q1:[4,7],q2:[3,5,2],q3:[9,10,3],q4:[7,8],q5:[[8,9,4],[6,11,3],[4,7,2]],q6:[3,7,4]},
+ {q1:[5,8],q2:[4,7,3],q3:[4,5,2],q4:[2,5],q5:[[6,13,2],[8,11,4],[9,10,3]],q6:[5,8,3]}
+];
+let round=1, currentSet=sets[0];
+const fraction=(a,b)=>`<span class="m-frac" aria-label="${b}분의 ${a}"><span>${a}</span><span>${b}</span></span>`;
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const reducedFraction=(a,b)=>{const g=gcd(a,b);return [a/g,b/g]};
+const answerMarkup=(id,html)=>{$('exp-q'+id).innerHTML='<b class="earned"></b>'+html};
+const question=(id,kind,html)=>{$('head'+id).children[1].innerHTML=`<span class="q-type">${kind}</span> ${html}`};
+function renderChoices(q,values,correct){
+ const list=$('q'+q).querySelector('.mc-list');list.dataset.ans=correct;
+ values.forEach(([a,b],i)=>{list.children[i].lastElementChild.innerHTML=fraction(a,b)});
+}
+function rotate(values,offset){
+  const start=offset%values.length;
+  return values.slice(start).concat(values.slice(0,start));
+}
+function renderSet(set){
+ const variant=(round-1)%sets.length;
+ const answerIndex=position=>(position+4-variant)%4;
+ const number=position=>String.fromCharCode(0x2460+answerIndex(position));
+ let [a,b]=set.q1; let n;
+ question(1,'4지선다',`빵 ${a}개를 ${b}명이 똑같이 나눕니다. 한 사람이 받는 양은 몇 개인가요?`);
+ renderChoices(1,rotate([[b,a],[a,b],[1,b],[1,a]],variant),answerIndex(1));
+ answerMarkup(1,`<strong>정답 ${number(1)}</strong> ${a} ÷ ${b} = ${fraction(a,b)}입니다.`);
+ [a,b,n]=set.q2;
+ const [ca,cb]=reducedFraction(a,b*n),first=`1/${n}`,last=`${ca}/${cb}`;
+ question(2,'빈칸 채우기',`${fraction(a,b)} ÷ ${n} 식을 곱셈으로 바꾸어 계산합니다. 보기에서 순서대로 고르세요.`);
+ const blank=$('q2').querySelector('.blank-sentence');
+ // Reuse the original slot elements so their event handlers remain attached.
+ blank.replaceChildren();blank.insertAdjacentHTML('beforeend',`${fraction(a,b)} ÷ ${n} = ${fraction(a,b)} × `);
+ blank.append(slots[0]);blank.append(' = ');blank.append(slots[1]);
+ slots[0].dataset.ans=first;slots[1].dataset.ans=last;
+ rotate([String(n),first,last,`${a}/${b}`],variant).forEach((value,i)=>{
+   chips[i].dataset.word=value;const parts=value.split('/');
+   chips[i].innerHTML=parts.length===2?fraction(parts[0],parts[1]):value;
+ });
+ answerMarkup(2,`<strong>${fraction(1,n)} · ${fraction(ca,cb)}</strong> 나누는 수가 ${n}이면 ${fraction(1,n)}만큼을 구합니다.`);
+ [a,b,n]=set.q3;const k=a/n;
+ question(3,'4지선다',`${fraction(a,b)} ÷ ${n}의 계산 결과를 고르세요. 가장 간단한 분수로 나타냅니다.`);
+ renderChoices(3,rotate([[1,b],[a,b],[k,b],[b,k]],variant),answerIndex(2));
+ answerMarkup(3,`<strong>정답 ${number(2)}</strong> 크기가 ${fraction(1,b)}인 조각 ${a}개를 ${n}등분하면 한 묶음은 ${k}개입니다.`);
+ [a,b]=set.q4;
+ question(4,'직접 입력',`리본 ${a} m를 ${b}명에게 똑같이 나누면 한 사람에게 몇 m씩 돌아가나요? 분자와 분모를 입력하세요. 크기가 같은 분수도 정답입니다.`);
+ const box=$('q4').querySelector('.calc-box'),input=box.querySelector('.m-frac-input');
+ box.replaceChildren(document.createTextNode(`${a} ÷ ${b} = `),input,document.createTextNode(' m'));
+ answerMarkup(4,`<strong>${fraction(a,b)} m</strong> ${a} ÷ ${b} = ${fraction(a,b)}입니다. 크기가 같은 분수도 정답입니다.`);
+ const results=[];
+ const order=[[1,2,0],[2,0,1],[2,1,0],[1,0,2]][variant];
+ all('#rightCol .match-node').forEach((node,i)=>node.dataset.id=String(order[i]));
+ set.q5.forEach(([x,y,d],i)=>{left(String(i)).innerHTML=`${fraction(x,y)} ÷ ${d}`;const [u,v]=reducedFraction(x,y*d);results.push(fraction(u,v));right(String(i)).innerHTML=fraction(u,v)});
+ answerMarkup(5,`<strong>차례로 ${results.join(', ')}</strong> 한 몫에 나누는 수를 곱하면 처음 분수가 됩니다.`);
+ [a,b,n]=set.q6;const [ea,eb]=reducedFraction(a,b*n);
+ const [noun,unit,group]=[['주스','L','컵'],['리본','m','선물'],['물감','L','통'],['밀가루','kg','봉지']][variant];
+ question(6,'서술형',`${noun} ${fraction(a,b)} ${unit}를 ${group} ${n}개에 똑같이 나눕니다. ${group} 하나에 얼마씩 돌아가는지 곱셈을 이용해 설명하세요.`);
+ const pills=all('.kw-pill');
+ pills[1].dataset.kw=`1/${n}|${n}분의1`;pills[1].textContent=`${n}분의 1`;
+ pills[2].dataset.kw=`${ea}/${eb}|${eb}분의${ea}`;pills[2].textContent=`${eb}분의 ${ea}`;
+ answerMarkup(6,`<strong>예시 답안</strong> 전체를 ${n}등분한 한 몫은 ${fraction(1,n)}만큼이므로 곱셈으로 나타내면 ${fraction(a,b)} × ${fraction(1,n)} = ${fraction(ea,eb)} ${unit}입니다.<span class="hand-tip">핵심어 세 묶음 이상은 20점, 두 묶음은 10점입니다. 핵심어만으로 내용의 정확성을 판단할 수 없으므로 예시 답안과 비교하세요.</span>`);
+ syncChips();syncPairs();checkKeywords();
+}
+renderSet(currentSet);
+$('newTestBtn').onclick=()=>{
+ cards.forEach(clearCard);clearScore();round++;currentSet=sets[(round-1)%sets.length];renderSet(currentSet);
+ $('state').textContent=round+'회차 · 6문항 · 100점';window.scrollTo(0,0);
+};
+window.addEventListener('message',event=>{
+  if(event.source===parent&&event.data?.type==='set-cvd')document.body.classList.toggle('cvd-mode',!!event.data.enabled);
+});
+if(window!==parent)parent.postMessage({type:'module-ready'},'*');
+
+</script>
+</body>
+</html>

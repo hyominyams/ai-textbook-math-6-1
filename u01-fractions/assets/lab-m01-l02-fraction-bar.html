@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>분수 넓이 모델 쪼개기 실험실</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&display=swap">
+<style>
+  :root{--rose:#E11D48;--rose-deep:#9F1239;--rose-mid:#FDA4AF;--rose-pastel:#FFE4E6;--rose-soft:#FFF1F2;--navy:#2B4C7E;--navy-deep:#1d3557;--ink:#25304a;--muted:#5b6478;--line:#ecc9cd;--good:#0f7a55;--good-bg:#e8f8f0;--bad:#dc2626;--bad-bg:#fff0f0;
+    --font:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;--disp:"NanumSquareRound",var(--font);--num:"Outfit",var(--font)}
+  body.cvd-mode{--rose:#0072B2;--rose-deep:#004a75;--rose-mid:#8cc6e8;--rose-pastel:#d6ebf7;--rose-soft:#eef7fc;--line:#9cc7e0;--good:#0072B2;--good-bg:#e0f1fb;--bad:#C24E00;--bad-bg:#fff0e2}
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html{font-size:min(calc(100vw / 56),calc(100vh / 41),24px);height:100%}
+  body{height:100%;overflow:hidden;font-family:var(--font);font-size:1.35rem;line-height:1.4;color:var(--ink);word-break:keep-all;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent;
+    background:radial-gradient(circle at 20% 0,#fffdf9,#fff3ea 60%,#fbe6da)}
+  .ico{width:1.3em;height:1.3em;flex:none;--ico:var(--rose-pastel)}
+  .lab{height:100%;padding:.8rem 1rem;display:flex;flex-direction:column;gap:.7rem}
+  header{display:flex;align-items:center;gap:.8rem;flex:none;min-height:3.4rem}
+  h1{font:800 1.85rem/1.2 var(--disp);color:var(--navy-deep);display:flex;align-items:center;gap:.6rem;flex:1;min-width:0;letter-spacing:-.02em}
+  h1 .ico{color:var(--rose)}
+  .rule{font-size:1.4rem;color:var(--rose-deep);white-space:nowrap;display:inline-flex;align-items:center;gap:.3em}
+  button{font:700 1.4rem/1.2 var(--font);color:var(--navy);background:#fff;border:1px solid #b9c6d8;border-radius:.9rem;cursor:pointer;min-height:3.4rem;padding:.3rem 1.1rem;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;touch-action:manipulation}
+  button:hover:not(:disabled){background:#f3f7fc}
+  button:disabled{opacity:.38;cursor:default}
+  button.main{background:var(--rose);border-color:var(--rose);color:#fff;font-size:1.5rem}
+  button.main .ico{--ico:rgba(255,255,255,.28)}
+  button.main:hover:not(:disabled){background:var(--rose-deep)}
+  :focus-visible{outline:.25rem solid #f59e0b;outline-offset:.1rem}
+  .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 17.500rem;gap:.8rem}
+  .stage{position:relative;min-height:0;border-radius:1.1rem;overflow:hidden;border:1px solid #cf9f6e;
+    background:linear-gradient(115deg,rgba(255,255,255,.34),transparent 45%,rgba(110,60,20,.14)),
+      repeating-linear-gradient(178deg,rgba(140,84,36,.09) 0 1px,transparent 1px 7px),
+      repeating-linear-gradient(0deg,rgba(120,70,30,.24) 0 1px,transparent 1px 5.200rem),
+      linear-gradient(#f1d2a8,#e6bd8a)}
+  .stage>svg{position:absolute;inset:0;width:100%;height:100%}
+  .panel{min-height:0;background:#fffdf9;border:1px solid var(--line);border-radius:1.1rem;padding:.9rem 1rem;display:flex;flex-direction:column;justify-content:safe center;gap:.6rem;text-align:center}
+  .panel small{font-size:1.25rem;font-weight:700;color:var(--muted)}
+  .controls{flex:none;display:flex;align-items:flex-end;gap:1rem}
+  .controls .main{flex:1;min-height:3.8rem}
+  .stepper{display:flex;flex-direction:column;gap:.2rem;font-size:1.25rem;font-weight:700;color:var(--navy-deep);text-align:center}
+  .stepper div{display:flex;align-items:center;background:#fff;border:1px solid #b9c6d8;border-radius:.9rem;overflow:hidden}
+  .stepper button{border:0;border-radius:0;width:3.600rem;min-height:3.600rem;padding:0;font:800 2.2rem/1 var(--num);color:var(--rose-deep);background:var(--rose-soft)}
+  .stepper button:focus-visible{outline-offset:-.3rem}
+  .stepper output{width:3.200rem;font:800 2rem/1 var(--num);color:var(--navy-deep)}
+  .note{flex:none;display:flex;align-items:center;gap:.7rem;min-height:3.8rem;padding:.5rem 1rem;border-radius:.9rem;background:#fff;border:1px dashed var(--rose-mid);font-size:1.35rem;font-weight:600;line-height:1.35}
+  .note .ico{color:var(--rose);width:1.9rem;height:1.9rem}
+  .note.win{background:var(--good-bg);border:1px solid var(--good);color:var(--good)}
+  .note.win .ico{color:var(--good);--ico:#fff}
+  .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-family:var(--num);font-weight:800;line-height:1.12;text-align:center}
+  .fr>span{padding:0 .22em}
+  .fr>span:first-child{border-bottom:.09em solid currentColor;min-width:1.1em}
+  .mx{display:inline-flex;align-items:center;gap:.14em;vertical-align:middle;font-family:var(--num);font-weight:800}
+  .mx>b{font-size:1.35em;line-height:1;font-weight:800}
+  .ex{display:flex;align-items:center;justify-content:center;gap:.4em;font-family:var(--num);font-weight:800;color:var(--navy-deep);font-size:2rem}
+  .note .fr,.t .fr,.hint .fr{font-size:.95em;margin:0 .12em}
+  .hot{color:var(--rose-deep)}
+  @media (max-aspect-ratio:1/1){
+    html{font-size:min(calc(100vw / 36),calc(100vh / 62),22px)}
+    .body{grid-template-columns:none;grid-template-rows:minmax(0,1fr) auto}
+    h1{font-size:1.7rem}
+    .rule{font-size:1.25rem}
+    .controls{flex-wrap:wrap;justify-content:space-between}
+    .controls .main{flex:1 1 100%;min-height:4.400rem}
+    .stepper button{min-height:4rem;width:3.700rem}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+  .cell{stroke:#7a5a48;stroke-width:1.200;fill:#fffdf8;transition:fill .4s}
+  .cell.on{fill:#fecdd3}
+  .cell.pick{fill:var(--rose)}
+  body.cvd-mode .cell.on{fill:#b9ddf2}
+  .hatch{pointer-events:none;opacity:0}
+  body.cvd-mode .hatch{opacity:.5}
+  .cutline{stroke:var(--navy-deep);stroke-width:2.600;stroke-dasharray:8 5;clip-path:inset(-5px 0 -5px 0);animation:wipe .6s ease both}
+  @keyframes wipe{from{clip-path:inset(-5px 100% -5px 0)}}
+  .late{animation:fade .4s ease both}
+  @keyframes fade{from{opacity:0}}
+  .line{animation:fade .4s ease both}
+  .panel{gap:.35rem}
+  .panel .ex{font-size:1.750rem}
+  .panel .ex.goal{color:var(--rose-deep)}
+  .cancel{padding:.35rem .4rem .45rem;border-radius:.9rem;background:#fff7d6;border:1px solid #ecd27a}
+  .cancel small{color:#6b4e00}
+  .x{position:relative;display:inline-block}
+  .x::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:.12em solid var(--rose);transform:rotate(-24deg)}
+  .up{font-size:.8em;color:var(--rose-deep);margin-left:.3em}
+  .t{font-size:1.3rem;font-weight:600}
+  @media (max-aspect-ratio:1/1){.panel{min-height:18rem;flex-flow:row wrap;justify-content:center;align-content:center;align-items:center;gap:.6rem .8rem}.panel .t,.panel>small{flex-basis:100%}.cancel{padding:.6rem 1.600rem}.controls{gap:.5rem}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-pie" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico,#ffe4e6)"/><path d="M12 12V3M12 12l7.8 4.5M12 12l-7.8 4.5"/></symbol><symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5" fill="var(--ico,#ffe4e6)"/><path d="M9 4v16M15 4v16M3 12h18"/></symbol><symbol id="i-steps" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V15h5v-5h5V5h6v15z" fill="var(--ico,#ffe4e6)"/></symbol><symbol id="i-cut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6" fill="var(--ico,#ffe4e6)"/><circle cx="6" cy="18" r="2.6" fill="var(--ico,#ffe4e6)"/><path d="M8.2 7.5 20 17M8.2 16.5 20 7"/></symbol><symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.6h4.6"/></symbol><symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4M6 4h12l-3 4 3 4H6" fill="var(--ico,#ffe4e6)"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17c0-2-3-3.600-3-7a6 6 0 0 1 12 0c0 3.400-3 5-3 7z" fill="var(--ico,#ffe4e6)"/><path d="M9.500 20.500h5"/></symbol><symbol id="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico,#ffe4e6)"/><path d="m7.500 12.300 3 3 6-6.500"/></symbol><symbol id="i-no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico,#ffe4e6)"/><path d="m8.500 8.500 7 7m0-7-7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.700 5.700 6.300.800-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.800z" fill="var(--ico,#ffe4e6)"/></symbol></defs></svg>
+<main class="lab">
+  <header><h1><svg class="ico " aria-hidden="true"><use href="#i-grid"/></svg><span data-t="title"></span></h1><button type="button" id="reset"><svg class="ico " aria-hidden="true"><use href="#i-reset"/></svg><span data-t="reset"></span></button></header>
+  <section class="body">
+    <div class="stage"><svg id="scene" viewBox="0 0 360 250" role="img" data-a="scene">
+      <defs><filter id="sh" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#5a3210" flood-opacity=".4"/></filter>
+      <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" stroke="#fff" stroke-width="2.400"/></pattern></defs>
+      <g id="art"></g></svg></div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </section>
+  <section class="controls">
+    <div class="stepper" role="group" data-a="numer"><span data-t="numer"></span><div><button type="button" id="aMinus" data-a="minus">−</button><output id="aOut"></output><button type="button" id="aPlus" data-a="plus">+</button></div></div>
+    <div class="stepper" role="group" data-a="denom"><span data-t="denom"></span><div><button type="button" id="bMinus" data-a="minus">−</button><output id="bOut"></output><button type="button" id="bPlus" data-a="plus">+</button></div></div>
+    <div class="stepper" role="group" data-a="divisor"><span data-t="divisor"></span><div><button type="button" id="nMinus" data-a="minus">−</button><output id="nOut"></output><button type="button" id="nPlus" data-a="plus">+</button></div></div>
+    <button type="button" class="main" id="cut"><svg class="ico " aria-hidden="true"><use href="#i-cut"/></svg><span id="cutLabel"></span></button>
+  </section>
+  <p class="note" aria-live="polite"><svg class="ico " aria-hidden="true"><use href="#i-bulb"/></svg><span id="tip"></span></p>
+</main>
+<script>
+  const I18N = {
+    "ko": {
+      "title": "분수 넓이 모델 쪼개기 실험실",
+      "reset": "초기화",
+      "scene": "분수를 나타낸 직사각형 넓이 모델",
+      "numer": "분자",
+      "denom": "분모",
+      "divisor": "나누는 수",
+      "minus": "하나 줄이기",
+      "plus": "하나 늘리기",
+      "cut": "{n}등분으로 자르기",
+      "ask": "색칠한 부분을 {n}등분하면 한 부분은 얼마일까요?",
+      "tip0": "세로로 {b}등분한 것 중 {a}칸을 색칠했어요. 이제 가로로 {n}등분해 보세요.",
+      "tip1": "전체 {b} × {n} = {N}칸 중 진한 칸은 {a}칸이에요. 그래서 ÷ {n:은/는} × [1/{n}]과 같아요.",
+      "reduce": "약분하기 · {g:으로/로} 나누기",
+      "done": "이미 기약분수예요."
+    },
+    "ko-easy": {
+      "title": "분수 그림 자르기",
+      "reset": "처음으로",
+      "scene": "분수를 나타낸 네모 그림",
+      "numer": "분자 (위)",
+      "denom": "분모 (아래)",
+      "divisor": "나누는 수",
+      "minus": "하나 빼기",
+      "plus": "하나 더하기",
+      "cut": "똑같이 {n}개로 자르기",
+      "ask": "색칠한 부분을 똑같이 {n}개로 나눠요. 하나는 얼마일까요?",
+      "tip0": "네모를 {b}칸으로 나누고 {a}칸을 색칠했어요. 이제 가로로 잘라 보세요.",
+      "tip1": "모두 {N}칸이에요. 진한 칸은 {a}칸이에요. ÷ {n:은/는} × [1/{n}]과 같아요.",
+      "reduce": "약분: {g:으로/로} 나눠요",
+      "done": "더 간단히 쓸 수 없어요."
+    },
+    "en": {
+      "title": "Fraction Area Model Cutter",
+      "reset": "Reset",
+      "scene": "A rectangle showing the fraction as an area",
+      "numer": "Numerator",
+      "denom": "Denominator",
+      "divisor": "Divide by",
+      "minus": "One less",
+      "plus": "One more",
+      "cut": "Cut into {n} equal rows",
+      "ask": "Split the shaded part into {n} equal parts. How big is one part?",
+      "tip0": "The rectangle has {b} equal columns and {a} shaded. Now cut it into {n} equal rows.",
+      "tip1": "{a} of the {b} × {n} = {N} cells are dark. So ÷ {n} is the same as × [1/{n}].",
+      "reduce": "Simplify: divide by {g}",
+      "done": "Already in simplest form."
+    }
+  };
+
+  const $ = id => document.getElementById(id);
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const fr = (a, b) => '<span class="fr" role="img" aria-label="' + a + '/' + b + '"><span>' + a + '</span><span>' + b + '</span></span>';
+  const mx = (w, a, b) => '<span class="mx"><b>' + w + '</b>' + fr(a, b) + '</span>';
+  let lang = 'ko';
+  // 문장 속 {이름}은 값으로, [a/b]와 [w a/b]는 세로 분수로 바꾼다
+  function t(key, v = {}) {
+    const s = (I18N[lang][key] ?? I18N.ko[key])
+      .replace(/\{(\w+):(\S+?)\/(\S+?)\}/g, (_, k, end, open) => v[k] + ('013678'.includes(String(v[k]).at(-1)) ? end : open))   // {n:은/는} 받침 있는 수 / 없는 수
+      .replace(/\{(\w+)\}/g, (_, k) => v[k])
+      .replace(/([÷×]) /g, '$1&nbsp;');
+    return s.replace(/\[(?:(\d+) )?(\d+)\/(\d+)\]/g, (_, w, a, b) => w ? mx(w, a, b) : fr(a, b));
+  }
+  function applyLang(next) {
+    lang = Object.hasOwn(I18N, next) ? next : 'ko';
+    document.documentElement.lang = lang === 'ko-easy' ? 'ko' : lang;
+    document.title = t('title');
+    document.querySelectorAll('[data-t]').forEach(el => { el.innerHTML = t(el.dataset.t); });
+    document.querySelectorAll('[data-a]').forEach(el => el.setAttribute('aria-label', t(el.dataset.a)));
+    render();
+  }
+  window.addEventListener('message', e => {
+    if (e.data?.type === 'set-lang') applyLang(e.data.lang);
+    if (e.data?.type === 'set-cvd') document.body.classList.toggle('cvd-mode', !!e.data.enabled);
+  });
+
+  const X = 58, Y = 58, W = 272, H = 168;
+  let a = 3, b = 4, n = 2, phase = 'whole', run = 0;
+  const later = ms => new Promise(r => setTimeout(r, still.matches ? 0 : ms));
+  const sfr = (x, y, p, q, size, cls) => '<g class="' + (cls || '') + '" fill="#1d3557" font-family="Outfit, Malgun Gothic, sans-serif" font-weight="800" font-size="' + size + '" text-anchor="middle"><text x="' + x + '" y="' + (y - 3) + '">' + p + '</text><path d="M' + (x - size * .6) + ' ' + y + 'H' + (x + size * .6) + '" stroke="#1d3557" stroke-width="1.800"/><text x="' + x + '" y="' + (y + size * .86) + '">' + q + '</text></g>';
+
+  function draw() {
+    const cw = W / b, rows = phase === 'done' ? n : 1, rh = H / rows;
+    let s = '<rect x="' + (X - 5) + '" y="' + (Y - 5) + '" width="' + (W + 10) + '" height="' + (H + 10) + '" rx="4" fill="#fff" filter="url(#sh)"/>';
+    for (let r = 0; r < rows; r++) for (let c = 0; c < b; c++) {
+      const pick = phase === 'done' && r === 0 && c < a;
+      const box = 'x="' + (X + c * cw).toFixed(2) + '" y="' + (Y + r * rh).toFixed(2) + '" width="' + cw.toFixed(2) + '" height="' + rh.toFixed(2) + '"';
+      s += '<rect class="cell' + (pick ? ' pick' : c < a ? ' on' : '') + '" ' + box + '/>';
+      if (pick) s += '<rect class="hatch" fill="url(#hatch)" ' + box + '/><g class="late"><circle cx="' + (X + (c + .5) * cw) + '" cy="' + (Y + rh / 2) + '" r="11.500" fill="#fff"/><text x="' + (X + (c + .5) * cw) + '" y="' + (Y + rh / 2 + 5.500) + '" text-anchor="middle" font-size="15" font-weight="800" font-family="Outfit, Malgun Gothic, sans-serif" fill="#1d3557">' + (c + 1) + '</text></g>';
+    }
+    if (phase !== 'whole') for (let r = 1; r < n; r++)
+      s += '<path class="cutline" style="animation-delay:' + (phase === 'done' ? -9 : (r - 1) * .25) + 's" d="M' + (X - 8) + ' ' + (Y + r * H / n) + 'h' + (W + 16) + '"/>';
+    // 위쪽: a/b 묶음
+    const e = X + a * cw, mid = (X + e) / 2;
+    s += '<path d="M' + (X + 1) + ' 48v-6H' + (e - 1) + 'v6" fill="none" stroke="#1d3557" stroke-width="1.800"/>' + '<rect x="' + (mid - 13) + '" y="4" width="26" height="36" rx="5" fill="#fff8ee"/>' + sfr(mid, 21, a, b, 15);
+    if (phase === 'done') s += '<g class="late"><path d="M48 ' + (Y + 1) + 'h-6V' + (Y + H / n - 1) + 'h6" fill="none" stroke="#1d3557" stroke-width="1.800"/><rect x="11" y="' + (Y + H / n / 2 - 18) + '" width="26" height="36" rx="5" fill="#fff8ee"/>' + sfr(24, Y + H / n / 2 - 1, 1, n, 15) + '</g>';
+    $('art').innerHTML = s;
+  }
+  function render() {
+    for (const [id, v, lo, hi] of [['a', a, 1, b - 1], ['b', b, 2, 6], ['n', n, 2, 5]]) {
+      $(id + 'Out').textContent = v;
+      $(id + 'Minus').disabled = v <= lo;
+      $(id + 'Plus').disabled = v >= hi;
+    }
+    $('cut').disabled = phase !== 'whole';
+    $('cutLabel').innerHTML = t('cut', { n });
+    const N = b * n, g = gcd(a, N), v = { a, b, n, N, g };
+    $('tip').innerHTML = t(phase === 'done' ? 'tip1' : 'tip0', v);
+    const ex = (s, c) => '<div class="ex line ' + (c || '') + '">' + s + '</div>';
+    if (phase !== 'done') $('panel').innerHTML = ex(fr(a, b) + ' ÷ ' + n + ' = <span class="hot">?</span>') + '<p class="t">' + t('ask', v) + '</p>';
+    else {
+      const cut = (p, q) => '<span class="x">' + p + '</span><span class="up">' + q + '</span>';
+      $('panel').innerHTML = ex(fr(a, b) + ' ÷ ' + n) + ex('= ' + fr(a, b) + ' × ' + fr(1, n)) + ex('= ' + fr(a, N), g === 1 ? 'goal' : '') +
+        (g > 1 ? '<div class="cancel line"><small>' + t('reduce', v) + '</small><div class="ex"><span class="fr" role="img" aria-label="' + a + '/' + N + '"><span>' + cut(a, a / g) + '</span><span>' + cut(N, N / g) + '</span></span> = <span class="hot">' + fr(a / g, N / g) + '</span></div></div>' : '<small>' + t('done') + '</small>');
+    }
+    draw();
+  }
+  async function slice() {
+    const id = ++run;
+    phase = 'cutting'; render();
+    await later(700 + (n - 2) * 250); if (id !== run) return;
+    phase = 'done'; render();
+  }
+  function change(k, d) {
+    run++; phase = 'whole';
+    if (k === 'a') a = Math.min(b - 1, Math.max(1, a + d));
+    if (k === 'b') { b = Math.min(6, Math.max(2, b + d)); a = Math.min(a, b - 1); }
+    if (k === 'n') n = Math.min(5, Math.max(2, n + d));
+    render();
+  }
+  for (const k of ['a', 'b', 'n']) { $(k + 'Minus').onclick = () => change(k, -1); $(k + 'Plus').onclick = () => change(k, 1); }
+  $('cut').onclick = slice;
+  $('reset').onclick = () => { run++; a = 3; b = 4; n = 2; phase = 'whole'; render(); };
+
+  applyLang('ko');
+  if (parent !== window) parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>분수의 나눗셈</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&display=swap">
+<style>
+:root { --rose: #E11D48; --rose-deep: #9F1239; --rose-pastel: #FFE4E6; --rose-soft: #FFF1F2; --navy: #2B4C7E; --ink: #2a2230; --line: #f6cfd6;
+  --num: #E11D48; --den: #2B4C7E; --hit: #E11D48; --half: #FBB6C3; --font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; --disp: "NanumSquareRound", var(--font); --n: "Outfit", "NanumSquareRound", "Segoe UI", sans-serif; }
+/* 색약 모드: Okabe-Ito */
+.cvd-mode { --num: #C44B00; --den: #0072B2; --hit: #D55E00; --half: #F6CFA8; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: clamp(10px, min(2.96vw, 4.21vh), 27px); }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+body { font-family: var(--font); color: var(--ink); background: #FFFDF9; word-break: keep-all; user-select: none; display: flex; flex-direction: column; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: .18rem solid var(--navy); outline-offset: .1rem; }
+.i { width: 1.15em; height: 1.15em; flex: none; }
+.bar { flex: none; padding: .42rem .6rem .1rem; background: var(--rose-soft); border-bottom: 1px solid var(--line); }
+.row { display: flex; gap: .35rem; align-items: center; }
+.row button { height: 1.95rem; padding: 0 .62rem; border-radius: .55rem; border: 1px solid #f3b8c3; background: #fff; color: var(--rose-deep); font-size: .84rem; font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; }
+.row button:hover { background: var(--rose-pastel); }
+.row #play { background: var(--rose); border-color: var(--rose); color: #fff; min-width: 9.2rem; }
+.row #play:hover { background: #be123c; }
+.tabs { display: flex; gap: .3rem; margin-inline: auto; }
+.tabs button[aria-current=step] { background: var(--rose-deep); border-color: var(--rose-deep); color: #fff; }
+.track { position: relative; height: 1.15rem; display: flex; align-items: center; }
+.track input { -webkit-appearance: none; appearance: none; width: 100%; height: .42rem; border-radius: 1rem; cursor: pointer; background: linear-gradient(90deg, var(--rose) var(--v, 0%), #f8d3da var(--v, 0%)); }
+.track input::-webkit-slider-thumb { -webkit-appearance: none; width: .95rem; height: .95rem; border-radius: 50%; background: #fff; border: .2rem solid var(--rose); }
+.track input::-moz-range-thumb { width: .6rem; height: .6rem; border-radius: 50%; background: #fff; border: .2rem solid var(--rose); }
+.track i { position: absolute; width: .16rem; height: .42rem; background: #fff; pointer-events: none; }
+.stage { position: relative; flex: 1; min-height: 0; background-color: #FFFDF9; background-image: linear-gradient(#f7ece0 1px, transparent 1px), linear-gradient(90deg, #f7ece0 1px, transparent 1px); background-size: 1.5rem 1.5rem; background-position: center; }
+.stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+svg text { font-family: var(--font); }
+.cap { flex: none; height: 3.7rem; padding: 0 .9rem; background: #fff; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 1.04rem; font-weight: 700; line-height: 1.6; text-wrap: balance; }
+.fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font: 700 .86em/1.12 var(--n); margin: 0 .12em; color: var(--rose-deep); }
+.fr b { font-weight: 700; padding: 0 .2em; } .fr b + b { border-top: .11em solid; }
+.eq { font-family: var(--n); color: var(--rose-deep); white-space: nowrap; }
+.poster { position: absolute; inset: 0; width: 100%; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7rem; background: rgba(255, 253, 249, .93); color: var(--rose-deep); }
+.poster[hidden] { display: none; }
+.poster strong { font: 800 1.55rem/1.7 var(--disp); padding: 0 1rem; }
+.poster .go { width: 3.7rem; height: 3.7rem; border-radius: 50%; background: var(--rose); color: #fff; display: grid; place-items: center; box-shadow: 0 .4rem 1.2rem rgba(159, 18, 57, .3); }
+.poster .go svg { width: 1.7rem; height: 1.7rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-aspect-ratio: 11/10) { html { font-size: clamp(9.5px, min(3.3vw, 3.3vh), 26px); } .cap { height: 4.6rem; } }
+@media (max-width: 430px) { .row { gap: .25rem; } .row button { padding: 0 .5rem; } .row #play { min-width: 8.4rem; } #again span { display: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.200v13.600a1 1 0 0 0 1.500.9l11-6.800a1 1 0 0 0 0-1.800l-11-6.800A1 1 0 0 0 8 5.200Z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.500" width="4.500" height="15" rx="1.500" fill="currentColor"/><rect x="13.500" y="4.500" width="4.500" height="15" rx="1.500" fill="currentColor"/></symbol>
+  <symbol id="i-again" viewBox="0 0 24 24"><path d="M5 12a7.500 7.500 0 1 0 2.400-5.500M7 2.800v4.200h4.200" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<div class="bar">
+  <div class="row">
+    <button type="button" id="play"><svg class="i" aria-hidden="true"><use id="playI" href="#i-play"></use></svg><span id="playT"></span></button>
+    <div class="tabs"><button type="button"></button><button type="button"></button><button type="button"></button></div>
+    <button type="button" id="again"><svg class="i" aria-hidden="true"><use href="#i-again"></use></svg><span id="againT"></span></button>
+  </div>
+  <div class="track"><input type="range" id="seek" min="0" step="any" value="0"><i></i><i></i></div>
+</div>
+<div class="stage" id="stage">
+  <svg id="scene" role="img"></svg>
+  <button type="button" class="poster" id="poster"><strong id="ask"></strong><span class="go"><svg aria-hidden="true"><use href="#i-play"></use></svg></span></button>
+</div>
+<div class="cap" id="cap" aria-live="polite"><p></p></div>
+<script>
+const DUR = [8, 10, 13], CUE = [[0, 2.6, 5.6], [0, 4, 6.6], [0, 4.2, 8.6]];
+const UI = { play: '자동 설명 보기', pause: '일시정지', again: '다시 보기', seek: '재생 위치', step: ['1단계', '2단계', '3단계'] };
+const T = {
+  ko: { ...UI, title: '왜 3/4 ÷ 2는 3/4 × 1/2과 같을까?', ask: '왜 {3/4} <÷ 2>는 {3/4} <×> {1/2}과 같을까요?', one: '전체 1', n4: ['4칸 중 ', '칸'], n8: '전체 8칸 중 3칸', half: '둘로 나눈 것 중 하나', same: '같은 뜻!',
+    cap: [['직사각형 하나를 전체 1이라고 해요. 세로로 똑같이 4칸으로 나누어요.', '그중 3칸을 색칠해요.', '색칠한 부분은 전체의 {3/4}이에요.'],
+      ['{3/4}을 2로 나누려고 해요. 가로로 반을 잘라요.', '4칸이 위아래로 나뉘어 전체는 <4 × 2 = 8>칸이 되었어요.', '색칠한 부분을 똑같이 둘로 나눈 것 중 하나는 위쪽 3칸이에요.'],
+      ['2로 나눈 것 중 하나는 {1/2}배와 같아요. 그래서 <÷ 2>를 <×> {1/2}로 바꿔요.', '{3/4}의 {1/2}은 전체 8칸 중 3칸, 곧 {3/8}이에요.', '{3/4} <÷ 2> = {3/4} <×> {1/2} = {3/8}. 나누는 수 2는 분모에 곱해져요!']] },
+  'ko-easy': { ...UI, play: '설명 보기', pause: '잠깐 멈춤', title: '3/4 ÷ 2는 왜 3/4 × 1/2일까?', ask: '{3/4} <÷ 2>는 왜 {3/4} <×> {1/2}일까요?', one: '전체 1', n4: ['4칸 중 ', '칸'], n8: '전체 8칸 중 3칸', half: '둘 중 하나', same: '같은 뜻!',
+    cap: [['네모가 하나 있어요. 똑같이 4칸으로 나눠요.', '3칸에 색을 칠해요.', '4칸 중 3칸이에요. {3/4}이에요.'],
+      ['{3/4}을 둘로 나눠요. 가운데를 가로로 잘라요.', '4칸이 8칸이 되었어요.', '색칠한 칸을 둘로 나눴어요. 하나는 위쪽 3칸이에요.'],
+      ['둘로 나눈 것 중 하나는 {1/2}이에요. <÷ 2>를 <×> {1/2}로 바꿔요.', '8칸 중 3칸이에요. 그래서 {3/8}이에요.', '<÷ 2>와 <×> {1/2}은 답이 같아요. 답은 {3/8}이에요!']] },
+  en: { play: 'Play all', pause: 'Pause', again: 'Replay', seek: 'Playback position', step: ['Step 1', 'Step 2', 'Step 3'], title: 'Why is 3/4 ÷ 2 the same as 3/4 × 1/2?', ask: 'Why is {3/4} <÷ 2> the same as {3/4} <×> {1/2}?', one: '1 whole', n4: ['', ' of 4 parts'], n8: '3 of 8 parts', half: 'one of 2 equal parts', same: 'same!',
+    cap: [['This rectangle is 1 whole. Split it into 4 equal columns.', 'Color 3 of the columns.', 'The colored part is {3/4} of the whole.'],
+      ['We want to divide {3/4} by 2. Cut across the middle.', 'Each column is cut in two, so there are <4 × 2 = 8> parts.', 'One of the two equal shares is the 3 parts on top.'],
+      ['One of 2 equal shares is {1/2} of it, so <÷ 2> becomes <×> {1/2}.', 'Half of {3/4} is 3 of the 8 parts, which is {3/8}.', '{3/4} <÷ 2> = {3/4} <×> {1/2} = {3/8}. The 2 multiplies the denominator!']] }
+};
+const DEFS = `<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V9" stroke="#fff" stroke-width="2.400" opacity=".5"/></pattern></defs>`;
+const X = 48, Y = 62, CW = 58, CH = 82, W = CW * 4;
+const scissors = (x, y, open, o) => g(x, y, [1, -1].map(q => `<g transform="scale(1 ${q}) rotate(${f(open)})"><path d="M-2-1.500 27-3.500C31-3 31 0 27 .5L-2 1.500Z" fill="#dfe6f0" stroke="#7d8ba0" stroke-width=".9"/><path d="M-1 0-13-5" stroke="#2B4C7E" stroke-width="4" stroke-linecap="round"/><ellipse cx="-20" cy="-8" rx="8" ry="5.500" transform="rotate(16 -20 -8)" fill="none" stroke="#2B4C7E" stroke-width="3.600"/></g>`).join('') + '<circle r="2" fill="#5c6b82"/>', o);
+/* 넓이 그림. fill: 칠한 칸 수(0~3), cols: 세로선, split: 반으로 갈라진 정도, pick: 위쪽만 강조 */
+function area(s, v) {
+  const gap = v.split * 5; let out = `<rect x="${X + 3}" y="${Y + 5}" width="${W}" height="${CH * 2}" rx="3" fill="#8a5a3a" opacity=".12"/>`;
+  let whole = '', lines = '';
+  [0, 1].forEach(r => {
+    const y = Y + r * CH + (r ? gap : -gap); let q = `<rect x="${X}" y="${f(y)}" width="${W}" height="${CH + (v.split ? 0 : 1 - r)}" fill="#fff"/>`;
+    for (let c = 0; c < 3; c++) {
+      const k = clamp(v.fill - c); if (!k) continue;
+      if (!v.split) { /* 자르기 전에는 한 덩어리로 칠한다 */ if (!r) whole += [['half', 1], ['hit', .5]].map(([n, o]) => `<rect x="${X + c * CW}" y="${f(Y + CH * 2 * (1 - k))}" width="${CW}" height="${f(CH * 2 * k)}" fill="var(--${n})" opacity="${o}"/>`).join(''); continue; }
+      const h = CH * 2 * k, from = r ? Math.max(0, CH - (h - 0)) : CH * 2 - h, top = r ? Math.max(0, CH - h) : Math.max(0, CH * 2 - h); if (top >= CH) continue;
+      const box = `x="${X + c * CW}" y="${f(y + top)}" width="${CW}" height="${f(CH - top + (v.split || r ? 0 : 1))}"`;
+      q += `<rect ${box} fill="var(--half)"/><rect ${box} fill="var(--hit)" opacity="${f(mix(.5, r ? 0 : 1, v.pick))}"/>` + (r ? '' : `<rect ${box} fill="url(#hatch)" opacity="${f(v.pick)}"/>`);
+    }
+    for (let c = 1; c < 4; c++) { const k = clamp(v.cols - c + 1), len = CH * 2 * k, l = r ? len - CH : Math.min(CH, len); if (l > 0) lines += `<path d="M${X + c * CW} ${f(y)}V${f(y + l)}" stroke="#7a4453" stroke-width="1.800"/>`; }
+    if (v.split) { q += lines; lines = ''; }
+    q += v.split ? `<rect x="${X}" y="${f(y)}" width="${W}" height="${CH}" fill="none" stroke="#7a4453" stroke-width="2.200" stroke-linejoin="round"/>` : '';
+    out += q;
+  });
+  if (!v.split) out += whole + lines + `<rect x="${X}" y="${Y}" width="${W}" height="${CH * 2}" fill="none" stroke="#7a4453" stroke-width="2.200" stroke-linejoin="round"/>`;
+  if (v.pick) out += `<rect x="${X}" y="${Y - gap}" width="${CW * 3}" height="${CH}" fill="none" stroke="var(--rose-deep)" stroke-width="${f(3.6 * v.pick + (v.glow || 0) * 3)}" stroke-linejoin="round"/>`;
+  return out;
+}
+const count = (s, a, o) => [0, 1, 2, 3, 4, 5, 6, 7].map(i => g(X + (i % 4 + .5) * CW, Y + (i > 3 ? 1.5 : .5) * CH + (i > 3 ? 5 : -5), `<circle r="12.500" fill="#fff" stroke="#7a4453" stroke-width="1.200"/>` + num(i + 1, 15), o, pop(s, a + i * .17))).join('');
+const top34 = o => g(0, 0, `<path d="M${X + 2} ${Y - 12}v-6H${X + CW * 3 - 2}v6" fill="none" stroke="var(--rose-deep)" stroke-width="2" stroke-linejoin="round"/>` + `<circle cx="${X + CW * 1.5}" cy="${Y - 18}" r="0"/>` + g(X + CW * 1.5, Y - 36, `<rect x="-17" y="-21" width="34" height="42" rx="8" fill="#FFFDF9"/>` + frac(3, 4, 16)), o);
+const left12 = o => g(0, 0, `<path d="M${X - 8} ${Y - 3}h-6V${Y + CH - 7}h6" fill="none" stroke="var(--den)" stroke-width="2" stroke-linejoin="round"/>` + g(X - 30, Y + CH / 2 - 5, frac(1, 2, 16, 'var(--den)', 'var(--den)')), o);
+const base = { fill: 3, cols: 3, split: 0, pick: 0 };
+const pic = (b, inner) => g(b.wide ? 0 : 14, b.wide ? 0 : 2, inner), side = b => b.wide ? [304, 0] : [56, 264];
+const foot = (text, o, c = 'var(--rose-deep)') => g(X + W / 2, 247, label(text, 15, c), o);
+const SCENE = [
+  (s, b) => {
+    const u = T[lang], n = Math.min(3, Math.max(0, Math.ceil((s - 2.8) / .8))), [fx, fy] = side(b);
+    return pic(b, area(s, { ...base, cols: clamp((s - .9) / 1.5) * 3, fill: [0, 1, 2].reduce((a, i) => a + p(s, 2.8 + i * .8, 3.5 + i * .8), 0) }) + foot(u.one, p(s, .1, .5) * (1 - p(s, 2.5, 2.8)), '#5d5265') + top34(p(s, 5.6, 6.1))) +
+      (n ? g(fx + 116, fy + 100, frac(n, 4, 62), 1, n < 3 ? 1 : 1 + beat(s, 5.6, 6.4) * .12) + g(fx + 116, fy + 196, label(u.n4[0] + n + u.n4[1], 17, 'var(--rose-deep)'), p(s, 2.8, 3.2)) : '');
+  },
+  (s, b) => {
+    const u = T[lang], k = clamp((s - 1.2) / 1.7), split = p(s, 3, 3.5), pick = p(s, 6.7, 7.4), [fx, fy] = side(b), y = Y + CH, x = X - 16 + (W + 32) * k;
+    return pic(b, area(s, { ...base, split, pick, glow: beat(s, 7.4, 8.4) }) + top34(p(s, 0, .3) * (1 - p(s, 6.3, 6.7))) +
+      (s > .7 && !split ? `<path d="M${X - 14} ${y}H${f(X + W + 14)}" stroke="var(--navy)" stroke-width="2" stroke-dasharray="6 5" opacity="${f(p(s, .7, 1))}"/><path d="M${X - 2} ${y}H${f(Math.min(X + W, Math.max(X - 2, x)))}" stroke="#fff" stroke-width="3.500"/>` : '') +
+      count(s, 4.1, 1 - p(s, 6.2, 6.6)) + scissors(x, y, 10 + Math.abs(Math.sin(s * 9)) * 14, p(s, .7, 1.1) * (1 - p(s, 2.9, 3.1))) + foot(u.n8, p(s, 7.4, 7.9))) +
+      g(fx, fy, row1(p(s, .1, .5), 100, 40) + g(116, 192, label(u.half, 16, 'var(--rose-deep)'), p(s, 6.9, 7.4)));
+  },
+  (s, b) => {
+    const u = T[lang], [fx, fy] = side(b), S = 27, y1 = 42, y2 = 130, y3 = 218, k = p(s, 1.7, 3), c = p(s, .9, 1.5), hot = 'var(--den)', e = beat(s, 4.6, 5.6), z = beat(s, 5.6, 6.6);
+    const pill = (x, y, w, h, o) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#e8eff9" stroke="${hot}" stroke-width="1.500" opacity="${f(o)}"/>`;
+    return pic(b, area(s, { ...base, split: 1, pick: 1, glow: e }) + (z ? `<rect x="${X - 5}" y="${Y - 10}" width="${W + 10}" height="${CH * 2 + 20}" rx="6" fill="none" stroke="var(--den)" stroke-width="4" opacity="${f(z)}"/>` : '') + top34(p(s, .2, .6)) + left12(p(s, 1.7, 2.4)) + foot(u.n8, p(s, 4.4, 4.9))) +
+      g(fx, fy, pill(92, y1 - 21, 74, 42, p(s, .5, .9)) + row1(p(s, 0, .3), y1, S) +
+        g(22, y2, equal(S), c) + (c ? g(70, mix(y1, y2, c), frac(3, 4, S), c) : '') +
+        (k ? pill(92, mix(y1 - 21, y2 - 36, k), 74, mix(42, 72, k), k) + g(112, mix(y1, y2, k), divide(S), 1 - p(k, .3, .55)) + g(112, mix(y1, y2, k), times(S), p(k, .5, .75)) + g(146, mix(y1, y2 + S * .6, k), num(2, S, hot)) + g(146, y2, `${g(0, -S * .58, num(1, S, hot))}<path d="M-12.500 0H12.500" stroke="var(--ink)" stroke-width="2.400" stroke-linecap="round"/>`, p(k, .7, 1)) : '') +
+        g(178, (y1 + y2) / 2 - 4, `<path d="M-6-30C8-22 8 14-6 24M-6 24l1.500-8M-6 24l8-1" fill="none" stroke="${hot}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>${g(12, -3, label(u.same, 13, hot, 'start'))}`, p(s, 3.1, 3.6)) +
+        g(22, y3, equal(S), p(s, 4.2, 4.6)) + g(82, y3, frac('3×1', '4×2', 23, 'var(--num)', 'var(--den)', 3), p(s, 4.3, 4.8)) + g(142, y3, equal(S), p(s, 5.6, 6)) +
+        (s > 6.4 ? `<rect x="164" y="${y3 - 42}" width="52" height="84" rx="12" fill="var(--rose-pastel)" stroke="var(--num)" stroke-width="${f(1.5 + beat(s, 8.6, 10) * 3)}" opacity="${f(p(s, 6.4, 6.8))}"/>` : '') + g(190, y3, frac(3, 8, 30), 1, pop(s, 6.4)));
+  }
+];
+const row1 = (o, y, S) => { const q = S / 27, x = S > 30 ? -10 : 0; return g(x + 70 * (S > 30 ? .8 : 1), y, frac(3, 4, S), o) + g(x + (S > 30 ? 116 : 112), y, divide(S, 'var(--den)'), o) + g(x + (S > 30 ? 170 : 146), y, num(2, S, 'var(--den)'), o); };
+
+const $ = id => document.getElementById(id), svg = $('scene'), TOTAL = DUR.reduce((a, b) => a + b), START = DUR.map((_, i) => DUR.slice(0, i).reduce((a, b) => a + b, 0));
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lang = 'ko', t = 0, stopAt = 0, playing = false, last = 0, box, shownCap = '';
+
+/* 그리기 도구: 모든 장면은 시각 t 하나로 정해진다 */
+const clamp = x => Math.min(1, Math.max(0, x)), mix = (a, b, k) => a + (b - a) * k, f = x => +x.toFixed(2);
+const p = (s, a, b) => { const k = clamp((s - a) / (b - a)); return k * k * (3 - 2 * k); };
+const pop = (s, a) => { const k = clamp((s - a) / .5); return k <= 0 ? 0 : k >= 1 ? 1 : 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2; };
+const beat = (s, a, b) => s > a && s < b ? Math.sin((s - a) / (b - a) * Math.PI) : 0;
+const g = (x, y, inner, o = 1, k = 1, r = 0) => o <= .004 || k <= .004 ? '' : `<g transform="translate(${f(x)} ${f(y)})${r ? ` rotate(${f(r)})` : ''}${k === 1 ? '' : ` scale(${f(k)})`}"${o < 1 ? ` opacity="${f(o)}"` : ''}>${inner}</g>`;
+/* 숫자·기호: (0, 0)이 글자 한가운데 */
+const num = (c, s, color = 'var(--ink)') => `<text y="${f(s * .355)}" text-anchor="middle" style="font-family:var(--n)" font-weight="700" font-size="${s}" fill="${color}">${c}</text>`;
+const label = (c, s, color = 'var(--ink)', anchor = 'middle', w = 700) => `<text y="${f(s * .35)}" text-anchor="${anchor}" font-weight="${w}" font-size="${s}" fill="${color}">${c}</text>`;
+const divide = (s, color = 'var(--ink)', dots = 1) => `<path d="M${f(-s * .27)} 0H${f(s * .27)}" stroke="${color}" stroke-width="${f(s * .1)}" stroke-linecap="round"/><g opacity="${f(dots)}" fill="${color}"><circle cy="${f(-s * .22)}" r="${f(s * .072)}"/><circle cy="${f(s * .22)}" r="${f(s * .072)}"/></g>`;
+const times = (s, color = 'var(--ink)') => `<path d="M${f(-s * .18)} ${f(-s * .18)}L${f(s * .18)} ${f(s * .18)}M${f(s * .18)} ${f(-s * .18)}L${f(-s * .18)} ${f(s * .18)}" stroke="${color}" stroke-width="${f(s * .1)}" stroke-linecap="round"/>`;
+const equal = (s, color = 'var(--ink)') => `<path d="M${f(-s * .23)} ${f(-s * .11)}H${f(s * .23)}M${f(-s * .23)} ${f(s * .11)}H${f(s * .23)}" stroke="${color}" stroke-width="${f(s * .095)}" stroke-linecap="round"/>`;
+const plus = (s, color = 'var(--ink)') => `<path d="M${f(-s * .23)} 0H${f(s * .23)}M0 ${f(-s * .23)}V${f(s * .23)}" stroke="${color}" stroke-width="${f(s * .095)}" stroke-linecap="round"/>`;
+const barW = (s, n) => s * (.5 + n * .42);
+const frac = (n, d, s, cn = 'var(--num)', cd = 'var(--den)', w = 1) => `<g>${g(0, -s * .58, num(n, s, cn))}<path d="M${f(-barW(s, w) / 2)} 0H${f(barW(s, w) / 2)}" stroke="var(--ink)" stroke-width="${f(s * .09)}" stroke-linecap="round"/>${g(0, s * .6, num(d, s, cd))}</g>`;
+
+/* 자막 속 {1/3} 은 세로 분수, <2 ÷ 3> 은 수식 */
+const readFr = (a, b) => lang === 'en' ? a + ' over ' + b : b + '분의 ' + a;
+const rich = s => s.replace('|', '\u0003').replace(/<([^>]+)>/g, (_, e) => '\u0001' + e + '\u0002').replace(/\{(\w+)\/(\w+)\}/g, (_, a, b) => `<span class="fr" role="img" aria-label="${readFr(a, b)}"><b>${a}</b><b>${b}</b></span>`).replace(/\u0001/g, '<span class="eq">').replace(/\u0002/g, '</span>').replace('\u0003', '<br>');
+
+const stepAt = s => s >= START[2] ? 2 : s >= START[1] ? 1 : 0;
+function draw() {
+  const k = stepAt(t), s = calm ? DUR[k] - .01 : t - START[k];
+  svg.innerHTML = DEFS + SCENE[k](s, box);
+  let c = 0; CUE[k].forEach((at, i) => { if (t - START[k] >= at) c = i; });
+  const text = T[lang].cap[k][c];
+  if (text !== shownCap) { shownCap = text; $('cap').firstElementChild.innerHTML = rich(text); }
+  document.querySelectorAll('.tabs button').forEach((b, i) => i === k ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
+  $('seek').value = t; $('seek').style.setProperty('--v', t / TOTAL * 100 + '%');
+  $('seek').setAttribute('aria-valuetext', T[lang].step[k]);
+}
+function buttons() {
+  const u = T[lang]; $('playT').textContent = playing ? u.pause : u.play; $('playI').setAttribute('href', playing ? '#i-pause' : '#i-play');
+}
+function tick(now) {
+  if (!playing) return;
+  t += Math.min(.1, (now - last) / 1000); last = now;
+  if (t >= stopAt) { t = stopAt - .001; playing = false; buttons(); }
+  draw(); if (playing) requestAnimationFrame(tick);
+}
+function run(from, to) {
+  $('poster').hidden = true; t = from; stopAt = to; last = performance.now();
+  if (!playing) { playing = true; requestAnimationFrame(tick); }
+  buttons(); draw();
+}
+const pause = () => { playing = false; buttons(); };
+/* 자동 재생은 끝까지, 단계 버튼은 그 단계만 재생하고 멈춘다 */
+$('play').onclick = () => playing ? pause() : run(t >= TOTAL - .01 ? 0 : t, TOTAL);
+$('poster').onclick = () => { run(0, TOTAL); $('play').focus({ preventScroll: true }); };
+$('again').onclick = () => run(0, TOTAL);
+document.querySelectorAll('.tabs button').forEach((b, i) => b.onclick = () => run(START[i], START[i] + DUR[i]));
+$('seek').max = TOTAL - .001; $('seek').oninput = e => { pause(); $('poster').hidden = true; t = +e.target.value; draw(); };
+START.slice(1).forEach((s, i) => { document.querySelectorAll('.track i')[i].style.left = s / TOTAL * 100 + '%'; });
+
+/* 넓은 화면은 좌우, 긴 화면은 위아래로 배치 */
+function layout() {
+  const r = $('stage').getBoundingClientRect(); if (!r.width || !r.height) return;
+  const wide = Math.min(r.width / 540, r.height / 270) >= Math.min(r.width / 340, r.height / 530);
+  box = { wide, w: wide ? 540 : 340, h: wide ? 270 : 530 };
+  svg.setAttribute('viewBox', `0 0 ${box.w} ${box.h}`); draw();
+}
+function setLang(l) {
+  if (!T[l]) l = l && l.startsWith('ko') ? 'ko' : 'en';
+  lang = l; const u = T[l]; document.documentElement.lang = l === 'en' ? 'en' : 'ko'; document.title = u.title;
+  $('ask').innerHTML = rich(u.ask); $('againT').textContent = u.again; $('again').setAttribute('aria-label', u.again); $('again').title = u.again;
+  $('poster').setAttribute('aria-label', u.play); $('seek').setAttribute('aria-label', u.seek); svg.setAttribute('aria-label', u.title);
+  document.querySelectorAll('.tabs button').forEach((b, i) => b.textContent = u.step[i]);
+  shownCap = ''; buttons(); if (box) draw();
+}
+addEventListener('message', e => {
+  const m = e.data; if (!m || typeof m !== 'object') return;
+  if (m.type === 'set-lang') setLang(m.lang);
+  if (m.type === 'set-cvd') document.documentElement.classList.toggle('cvd-mode', !!m.enabled);
+});
+setLang('ko'); new ResizeObserver(layout).observe($('stage')); layout();
+if (parent !== window) parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>

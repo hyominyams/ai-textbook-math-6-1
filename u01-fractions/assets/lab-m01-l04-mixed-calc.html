@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대분수 나눗셈 단계 연습기</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&display=swap">
+<style>
+  :root{--rose:#E11D48;--rose-deep:#9F1239;--rose-mid:#FDA4AF;--rose-pastel:#FFE4E6;--rose-soft:#FFF1F2;--navy:#2B4C7E;--navy-deep:#1d3557;--ink:#25304a;--muted:#5b6478;--line:#ecc9cd;--good:#0f7a55;--good-bg:#e8f8f0;--bad:#dc2626;--bad-bg:#fff0f0;
+    --font:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;--disp:"NanumSquareRound",var(--font);--num:"Outfit",var(--font)}
+  body.cvd-mode{--rose:#0072B2;--rose-deep:#004a75;--rose-mid:#8cc6e8;--rose-pastel:#d6ebf7;--rose-soft:#eef7fc;--line:#9cc7e0;--good:#0072B2;--good-bg:#e0f1fb;--bad:#C24E00;--bad-bg:#fff0e2}
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html{font-size:min(calc(100vw / 56),calc(100vh / 41),24px);height:100%}
+  body{height:100%;overflow:hidden;font-family:var(--font);font-size:1.35rem;line-height:1.4;color:var(--ink);word-break:keep-all;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent;
+    background:radial-gradient(circle at 20% 0,#fffdf9,#fff3ea 60%,#fbe6da)}
+  .ico{width:1.3em;height:1.3em;flex:none;--ico:var(--rose-pastel)}
+  .lab{height:100%;padding:.8rem 1rem;display:flex;flex-direction:column;gap:.7rem}
+  header{display:flex;align-items:center;gap:.8rem;flex:none;min-height:3.4rem}
+  h1{font:800 1.85rem/1.2 var(--disp);color:var(--navy-deep);display:flex;align-items:center;gap:.6rem;flex:1;min-width:0;letter-spacing:-.02em}
+  h1 .ico{color:var(--rose)}
+  .rule{font-size:1.4rem;color:var(--rose-deep);white-space:nowrap;display:inline-flex;align-items:center;gap:.3em}
+  button{font:700 1.4rem/1.2 var(--font);color:var(--navy);background:#fff;border:1px solid #b9c6d8;border-radius:.9rem;cursor:pointer;min-height:3.4rem;padding:.3rem 1.1rem;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;touch-action:manipulation}
+  button:hover:not(:disabled){background:#f3f7fc}
+  button:disabled{opacity:.38;cursor:default}
+  button.main{background:var(--rose);border-color:var(--rose);color:#fff;font-size:1.5rem}
+  button.main .ico{--ico:rgba(255,255,255,.28)}
+  button.main:hover:not(:disabled){background:var(--rose-deep)}
+  :focus-visible{outline:.25rem solid #f59e0b;outline-offset:.1rem}
+  .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 17.500rem;gap:.8rem}
+  .stage{position:relative;min-height:0;border-radius:1.1rem;overflow:hidden;border:1px solid #cf9f6e;
+    background:linear-gradient(115deg,rgba(255,255,255,.34),transparent 45%,rgba(110,60,20,.14)),
+      repeating-linear-gradient(178deg,rgba(140,84,36,.09) 0 1px,transparent 1px 7px),
+      repeating-linear-gradient(0deg,rgba(120,70,30,.24) 0 1px,transparent 1px 5.200rem),
+      linear-gradient(#f1d2a8,#e6bd8a)}
+  .stage>svg{position:absolute;inset:0;width:100%;height:100%}
+  .panel{min-height:0;background:#fffdf9;border:1px solid var(--line);border-radius:1.1rem;padding:.9rem 1rem;display:flex;flex-direction:column;justify-content:safe center;gap:.6rem;text-align:center}
+  .panel small{font-size:1.25rem;font-weight:700;color:var(--muted)}
+  .controls{flex:none;display:flex;align-items:flex-end;gap:1rem}
+  .controls .main{flex:1;min-height:3.8rem}
+  .stepper{display:flex;flex-direction:column;gap:.2rem;font-size:1.25rem;font-weight:700;color:var(--navy-deep);text-align:center}
+  .stepper div{display:flex;align-items:center;background:#fff;border:1px solid #b9c6d8;border-radius:.9rem;overflow:hidden}
+  .stepper button{border:0;border-radius:0;width:3.600rem;min-height:3.600rem;padding:0;font:800 2.2rem/1 var(--num);color:var(--rose-deep);background:var(--rose-soft)}
+  .stepper button:focus-visible{outline-offset:-.3rem}
+  .stepper output{width:3.200rem;font:800 2rem/1 var(--num);color:var(--navy-deep)}
+  .note{flex:none;display:flex;align-items:center;gap:.7rem;min-height:3.8rem;padding:.5rem 1rem;border-radius:.9rem;background:#fff;border:1px dashed var(--rose-mid);font-size:1.35rem;font-weight:600;line-height:1.35}
+  .note .ico{color:var(--rose);width:1.9rem;height:1.9rem}
+  .note.win{background:var(--good-bg);border:1px solid var(--good);color:var(--good)}
+  .note.win .ico{color:var(--good);--ico:#fff}
+  .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-family:var(--num);font-weight:800;line-height:1.12;text-align:center}
+  .fr>span{padding:0 .22em}
+  .fr>span:first-child{border-bottom:.09em solid currentColor;min-width:1.1em}
+  .mx{display:inline-flex;align-items:center;gap:.14em;vertical-align:middle;font-family:var(--num);font-weight:800}
+  .mx>b{font-size:1.35em;line-height:1;font-weight:800}
+  .ex{display:flex;align-items:center;justify-content:center;gap:.4em;font-family:var(--num);font-weight:800;color:var(--navy-deep);font-size:2rem}
+  .note .fr,.t .fr,.hint .fr{font-size:.95em;margin:0 .12em}
+  .hot{color:var(--rose-deep)}
+  @media (max-aspect-ratio:1/1){
+    html{font-size:min(calc(100vw / 36),calc(100vh / 62),22px)}
+    .body{grid-template-columns:none;grid-template-rows:minmax(0,1fr) auto}
+    h1{font-size:1.7rem}
+    .rule{font-size:1.25rem}
+    .controls{flex-wrap:wrap;justify-content:space-between}
+    .controls .main{flex:1 1 100%;min-height:4.400rem}
+    .stepper button{min-height:4rem;width:3.700rem}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+  .lab{gap:.5rem;padding-block:.6rem}
+  header{min-height:2.600rem}
+  .count{display:flex;align-items:center;gap:.6rem;font:800 1.600rem/1 var(--num);color:var(--rose-deep);white-space:nowrap}
+  .dots{display:flex;gap:.3rem}
+  .dots i{width:1.200rem;height:1.200rem;border-radius:50%;border:1.500px solid var(--rose);background:#fff}
+  .dots i.on{background:var(--rose)}
+  .dots i.now{box-shadow:0 0 0 .22rem #fbd38d}
+  .quest{flex:none;display:flex;align-items:center;justify-content:center;gap:1.400rem;min-height:4.600rem;padding:.3rem 1rem;border-radius:1.1rem;border:1px solid #cf9f6e;position:relative;
+    background:linear-gradient(115deg,rgba(255,255,255,.4),transparent 55%),repeating-linear-gradient(178deg,rgba(140,84,36,.09) 0 1px,transparent 1px 7px),linear-gradient(#f1d2a8,#e9c594)}
+  .quest small{font-size:1.3rem;font-weight:800;color:#5a3210}
+  .quest .ex{font-size:1.800rem;background:#fffdf7;border-radius:.8rem;padding:.1rem 1.600rem;box-shadow:0 .2rem .5rem rgba(90,50,16,.28)}
+  .rows{flex:1;min-height:0;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:.5rem}
+  .row{min-height:0;display:grid;grid-template-columns:14.500rem 19rem minmax(0,1fr);align-items:center;gap:.8rem;padding:.15rem 1rem;border-radius:1rem;background:#fffdf9;border:1.500px solid var(--line)}
+  .row.good{border-color:var(--good);background:var(--good-bg)}
+  .row.bad{border:2.500px solid var(--bad);background:var(--bad-bg)}
+  body.cvd-mode .row.bad{border-style:dashed}
+  .name{font-weight:700;font-size:1.350rem;line-height:1.3;color:var(--navy-deep)}
+  .name b{display:block;font:800 1.300rem/1.4 var(--disp);color:var(--rose-deep)}
+  .calc{display:flex;align-items:center;justify-content:center;gap:.7rem;font:800 1.900rem/1 var(--num);color:var(--navy-deep)}
+  .fin{display:inline-flex;flex-direction:column;align-items:center;gap:.15rem}
+  .fin i{width:100%;border-top:.2rem solid var(--navy-deep)}
+  .fin b{height:2.700rem;display:grid;place-items:center;font-weight:800;min-width:3rem}
+  input{width:4.800rem;height:2.700rem;border:1.500px solid #8fa3c0;border-radius:.6rem;background:#fff;text-align:center;font:800 1.800rem/1 var(--num);color:var(--navy-deep);user-select:text}
+  input:focus{outline:.22rem solid #f59e0b;outline-offset:0}
+  .row.bad input.miss{border:2px solid var(--bad)}
+  .row.good input{border-color:var(--good)}
+  .hint{display:flex;align-items:center;gap:.6rem;font-size:1.300rem;font-weight:600;line-height:1.3;color:var(--muted)}
+  .row.good .hint{color:var(--good)} .row.bad .hint{color:var(--bad)}
+  .row.good .ico{--ico:#fff} .row.bad .ico{--ico:#fff}
+  .controls{align-items:center}
+  .controls button,.controls .main{min-height:3.400rem}
+  .controls .main{flex:1.500}
+  #next{flex:1}
+  .badge{position:absolute;right:1rem;top:50%;transform:translateY(-50%) rotate(-5deg);display:flex;align-items:center;gap:.4rem;padding:.5rem 1rem;border-radius:99px;background:var(--rose);color:#fff;font:800 1.400rem/1.2 var(--disp);--ico:#ffd166;animation:stamp .4s cubic-bezier(.2,1.6,.4,1)}
+  .badge .ico{--ico:#ffd166}
+  @keyframes stamp{from{transform:translateY(-50%) rotate(-5deg) scale(1.700);opacity:0}}
+  .quest.done{justify-content:flex-start;padding-left:1.600rem}
+  .note{min-height:3.400rem;padding-block:.35rem}
+  @media (max-aspect-ratio:1/1){
+    h1{font-size:1.600rem} header{min-height:3rem}
+    .quest{min-height:6rem;gap:.9rem} .quest .ex{font-size:2.100rem;padding-inline:1rem}
+    .quest.done small{display:none} .quest.done{padding-left:.8rem}
+    .row{grid-template-columns:11rem minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:.2rem .6rem;padding:.6rem .9rem}
+    .hint{grid-column:1/-1}
+    .fin b,input{height:3.100rem}
+    .controls{flex-wrap:nowrap} .controls .main{flex:1.300;min-height:4.200rem} .controls button{min-height:4.200rem;padding-inline:.7rem}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-pie" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico,#ffe4e6)"/><path d="M12 12V3M12 12l7.8 4.5M12 12l-7.8 4.5"/></symbol><symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5" fill="var(--ico,#ffe4e6)"/><path d="M9 4v16M15 4v16M3 12h18"/></symbol><symbol id="i-steps" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V15h5v-5h5V5h6v15z" fill="var(--ico,#ffe4e6)"/></symbol><symbol id="i-cut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6" fill="var(--ico,#ffe4e6)"/><circle cx="6" cy="18" r="2.6" fill="var(--ico,#ffe4e6)"/><path d="M8.2 7.5 20 17M8.2 16.5 20 7"/></symbol><symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.6h4.6"/></symbol><symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4M6 4h12l-3 4 3 4H6" fill="var(--ico,#ffe4e6)"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17c0-2-3-3.600-3-7a6 6 0 0 1 12 0c0 3.400-3 5-3 7z" fill="var(--ico,#ffe4e6)"/><path d="M9.500 20.500h5"/></symbol><symbol id="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico,#ffe4e6)"/><path d="m7.500 12.300 3 3 6-6.500"/></symbol><symbol id="i-no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico,#ffe4e6)"/><path d="m8.500 8.500 7 7m0-7-7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.700 5.700 6.300.800-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.800z" fill="var(--ico,#ffe4e6)"/></symbol></defs></svg>
+<main class="lab">
+  <header><h1><svg class="ico " aria-hidden="true"><use href="#i-steps"/></svg><span data-t="title"></span></h1><div class="count"><span class="dots" id="dots" aria-hidden="true"></span><span id="count" role="status"></span></div></header>
+  <section class="quest" id="quest"><small id="qno"></small><div class="ex" id="problem"></div><span class="badge" id="badge" hidden><svg class="ico " aria-hidden="true"><use href="#i-star"/></svg><span data-t="badge"></span></span></section>
+  <form class="rows" id="form" novalidate>
+    <div class="row" id="row1"><div class="name"><b data-t="s1"></b><span data-t="s1t"></span></div><div class="calc"><span class="fin"><input id="a1" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-a="numer"><i></i><input id="b1" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-a="denom"></span><span class="dv"></span></div><div class="hint" id="hint1" aria-live="polite"></div></div>
+    <div class="row" id="row2"><div class="name"><b data-t="s2"></b><span data-t="s2t"></span></div><div class="calc"><span class="fin"><input id="a2" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-a="numer"><i></i><input id="b2" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-a="denom"></span><span>×</span><span class="fin"><b>1</b><i></i><input id="c2" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-a="denom"></span></div><div class="hint" id="hint2" aria-live="polite"></div></div>
+    <div class="row" id="row3"><div class="name"><b data-t="s3"></b><span data-t="s3t"></span></div><div class="calc"><span>=</span><span class="fin"><input id="a3" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-a="numer"><i></i><input id="b3" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-a="denom"></span></div><div class="hint" id="hint3" aria-live="polite"></div></div>
+  </form>
+  <section class="controls"><button type="button" id="clear"><svg class="ico " aria-hidden="true"><use href="#i-reset"/></svg><span data-t="clear"></span></button><button type="submit" form="form" class="main" id="check"><svg class="ico " aria-hidden="true"><use href="#i-ok"/></svg><span data-t="check"></span></button><button type="button" id="next"><span id="nextLabel"></span><svg class="ico " aria-hidden="true"><use href="#i-next"/></svg></button></section>
+  <p class="note" id="note" aria-live="polite"></p>
+</main>
+<script>
+  const I18N = {
+    "ko": {
+      "title": "대분수 나눗셈 단계 연습기",
+      "numer": "분자",
+      "denom": "분모",
+      "qno": "문제 {i}",
+      "badge": "참 잘했어요!",
+      "s1": "1단계",
+      "s1t": "대분수를 가분수로 바꾸기",
+      "s2": "2단계",
+      "s2t": "곱셈으로 바꾸기",
+      "s3": "3단계",
+      "s3t": "약분하여 최종 답 쓰기",
+      "clear": "지우기",
+      "check": "정답 확인",
+      "next": "새 문제",
+      "again": "처음부터 다시",
+      "h1": "자연수 × 분모 + 분자를 구해요.",
+      "h2": "÷ {n:을/를} 곱셈으로 바꿔요.",
+      "h3": "기약분수로 써요.",
+      "ok": "맞았어요!",
+      "empty": "빈칸을 모두 채워 주세요.",
+      "e1": "자연수×분모+분자로 가분수를 다시 확인해 보세요!",
+      "e1d": "분모는 그대로 {q:이에요/예요}. 분자만 바뀌어요!",
+      "e2": "÷ {n:은/는} × [1/{n}]과 같아요. 분모 칸을 확인해 보세요!",
+      "e2f": "1단계에서 구한 가분수를 그대로 옮겨 써요!",
+      "e3": "분자끼리, 분모끼리 곱한 값을 다시 확인해 보세요!",
+      "e3r": "기약분수로 약분할 수 있어요!",
+      "note": "빈칸을 눌러 수를 쓰고 [정답 확인]을 눌러요. 틀린 단계만 고치면 돼요.",
+      "fix": "표시된 단계의 힌트를 읽고 다시 고쳐 보세요.",
+      "win": "정답은 {ans}이에요. [새 문제]로 이어서 풀어 보세요!",
+      "all": "다섯 문제를 모두 풀었어요! 정답은 {ans}이에요."
+    },
+    "ko-easy": {
+      "title": "대분수 나눗셈 연습",
+      "numer": "분자 (위)",
+      "denom": "분모 (아래)",
+      "qno": "문제 {i}",
+      "badge": "참 잘했어요!",
+      "s1": "1단계",
+      "s1t": "대분수를 가분수로 바꿔요",
+      "s2": "2단계",
+      "s2t": "÷를 ×로 바꿔요",
+      "s3": "3단계",
+      "s3t": "간단하게 답을 써요",
+      "clear": "지우기",
+      "check": "맞았는지 보기",
+      "next": "새 문제",
+      "again": "처음부터 다시",
+      "h1": "자연수 × 분모 + 분자를 계산해요.",
+      "h2": "÷ {n:을/를} ×로 바꿔요.",
+      "h3": "더 나눌 수 없을 때까지 약분해요.",
+      "ok": "맞았어요!",
+      "empty": "빈칸을 다 채우세요.",
+      "e1": "자연수 × 분모 + 분자를 다시 계산해 보세요!",
+      "e1d": "분모(아래 수)는 그대로 {q:이에요/예요}!",
+      "e2": "÷ {n:은/는} × [1/{n}]과 같아요. 아래 수를 다시 보세요!",
+      "e2f": "1단계의 분수를 똑같이 쓰세요!",
+      "e3": "위는 위끼리, 아래는 아래끼리 곱해 보세요!",
+      "e3r": "위와 아래를 같은 수로 더 나눌 수 있어요!",
+      "note": "빈칸에 수를 쓰고 [맞았는지 보기]를 누르세요.",
+      "fix": "틀린 단계를 읽고 다시 써 보세요.",
+      "win": "답은 {ans}이에요. [새 문제]를 눌러 보세요!",
+      "all": "다섯 문제를 다 풀었어요! 답은 {ans}이에요."
+    },
+    "en": {
+      "title": "Mixed Number Division Steps",
+      "numer": "Numerator",
+      "denom": "Denominator",
+      "qno": "Question {i}",
+      "badge": "Great job!",
+      "s1": "Step 1",
+      "s1t": "Write an improper fraction",
+      "s2": "Step 2",
+      "s2t": "Change to multiplication",
+      "s3": "Step 3",
+      "s3t": "Simplify the answer",
+      "clear": "Clear",
+      "check": "Check",
+      "next": "New question",
+      "again": "Start again",
+      "h1": "Whole × denominator + numerator.",
+      "h2": "Change ÷ {n} to multiplication.",
+      "h3": "Use the simplest form.",
+      "ok": "Correct!",
+      "empty": "Fill in every box.",
+      "e1": "Check again: whole × denominator + numerator!",
+      "e1d": "The denominator stays {q}. Only the top changes!",
+      "e2": "÷ {n} is the same as × [1/{n}]. Check the bottom box!",
+      "e2f": "Copy the improper fraction from Step 1!",
+      "e3": "Multiply the tops, then the bottoms, and check!",
+      "e3r": "You can still simplify this fraction!",
+      "note": "Fill in the boxes, then press [Check]. Fix only the steps that are marked.",
+      "fix": "Read the hint on each marked step and try again.",
+      "win": "The answer is {ans}. Try a [New question]!",
+      "all": "You solved all five! The answer is {ans}."
+    }
+  };
+
+  const $ = id => document.getElementById(id);
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const fr = (a, b) => '<span class="fr" role="img" aria-label="' + a + '/' + b + '"><span>' + a + '</span><span>' + b + '</span></span>';
+  const mx = (w, a, b) => '<span class="mx"><b>' + w + '</b>' + fr(a, b) + '</span>';
+  let lang = 'ko';
+  // 문장 속 {이름}은 값으로, [a/b]와 [w a/b]는 세로 분수로 바꾼다
+  function t(key, v = {}) {
+    const s = (I18N[lang][key] ?? I18N.ko[key])
+      .replace(/\{(\w+):(\S+?)\/(\S+?)\}/g, (_, k, end, open) => v[k] + ('013678'.includes(String(v[k]).at(-1)) ? end : open))   // {n:은/는} 받침 있는 수 / 없는 수
+      .replace(/\{(\w+)\}/g, (_, k) => v[k])
+      .replace(/([÷×]) /g, '$1&nbsp;');
+    return s.replace(/\[(?:(\d+) )?(\d+)\/(\d+)\]/g, (_, w, a, b) => w ? mx(w, a, b) : fr(a, b));
+  }
+  function applyLang(next) {
+    lang = Object.hasOwn(I18N, next) ? next : 'ko';
+    document.documentElement.lang = lang === 'ko-easy' ? 'ko' : lang;
+    document.title = t('title');
+    document.querySelectorAll('[data-t]').forEach(el => { el.innerHTML = t(el.dataset.t); });
+    document.querySelectorAll('[data-a]').forEach(el => el.setAttribute('aria-label', t(el.dataset.a)));
+    render();
+  }
+  window.addEventListener('message', e => {
+    if (e.data?.type === 'set-lang') applyLang(e.data.lang);
+    if (e.data?.type === 'set-cvd') document.body.classList.toggle('cvd-mode', !!e.data.enabled);
+  });
+
+  // [자연수, 분자, 분모, 나누는 자연수]
+  const SET = [[1, 1, 2, 3], [2, 2, 5, 4], [2, 1, 3, 2], [3, 1, 4, 5], [1, 3, 4, 2]];
+  const IDS = [['a1', 'b1'], ['a2', 'b2', 'c2'], ['a3', 'b3']];
+  let now = 0, state = [null, null, null];   // 단계마다 null 또는 {ok, key, miss}
+  const solved = new Set();
+  const val = id => { const s = $(id).value.normalize('NFKC').trim(); return /^\d+$/.test(s) ? +s : NaN; };
+  function info() {
+    const [w, p, q, n] = SET[now], top = w * q + p, g = gcd(top, q * n);
+    return { w, p, q, n, top, x: top / g, y: q * n / g };
+  }
+  function answer() {
+    const { x, y } = info();
+    return '[' + x + '/' + y + ']' + (x > y ? ' = [' + Math.floor(x / y) + ' ' + x % y + '/' + y + ']' : '');
+  }
+  function judge() {
+    const { q, n, top, x, y } = info();
+    const res = (tests, pick) => {
+      const miss = tests.filter(([id, right]) => val(id) !== right).map(([id]) => id);
+      if (!miss.length) return { ok: true, key: 'ok', miss };
+      const blank = tests.map(([id]) => id).filter(id => Number.isNaN(val(id)));
+      return blank.length ? { ok: false, key: 'empty', miss: blank } : { ok: false, ...pick(miss) };
+    };
+    return [
+      res([['a1', top], ['b1', q]], miss => ({ key: miss.includes('b1') ? 'e1d' : 'e1', miss })),
+      res([['a2', top], ['b2', q], ['c2', n]], miss => ({ key: miss.includes('c2') ? 'e2' : 'e2f', miss })),
+      res([['a3', x], ['b3', y]], miss => {
+        const a = val('a3'), b = val('b3');
+        return b > 0 && a * y === b * x ? { key: 'e3r', miss: ['a3', 'b3'] } : { key: 'e3', miss };
+      })
+    ];
+  }
+  const won = () => state.every(s => s?.ok);
+  function render() {
+    const f = info(), done = won();
+    $('problem').innerHTML = mx(f.w, f.p, f.q) + ' ÷ ' + f.n;
+    document.querySelector('.dv').textContent = '÷ ' + f.n;
+    $('qno').textContent = t('qno', { i: now + 1 });
+    $('count').textContent = solved.size + ' / ' + SET.length;
+    $('dots').innerHTML = SET.map((_, i) => '<i class="' + (solved.has(i) ? 'on ' : '') + (i === now ? 'now' : '') + '"></i>').join('');
+    $('badge').hidden = !done;
+    $('quest').classList.toggle('done', done);
+    state.forEach((s, i) => {
+      $('row' + (i + 1)).className = 'row' + (s ? s.ok ? ' good' : ' bad' : '');
+      $('hint' + (i + 1)).innerHTML = (s ? '<svg class="ico" aria-hidden="true"><use href="#i-' + (s.ok ? 'ok' : 'no') + '"/></svg>' : '') + '<span>' + t(s ? s.key : 'h' + (i + 1), f) + '</span>';
+      IDS[i].forEach(id => {
+        $(id).classList.toggle('miss', !!s && s.miss.includes(id));
+        $(id).setAttribute('aria-invalid', String(!!s && s.miss.includes(id)));
+        $(id).readOnly = done;
+      });
+    });
+    const all = solved.size === SET.length;
+    $('check').disabled = $('clear').disabled = done;
+    $('nextLabel').textContent = t(done && all ? 'again' : 'next');
+    const key = done ? all ? 'all' : 'win' : state.some(s => s) ? 'fix' : 'note';
+    $('note').className = 'note' + (done ? ' win' : '');
+    // 답({ans})을 먼저 넣은 뒤 세로 분수로 바꾼다
+    $('note').innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-' + (done ? 'ok' : 'bulb') + '"/></svg><span>' + t(key, { ans: answer() }) + '</span>';
+  }
+  function wipe() {
+    IDS.flat().forEach(id => { $(id).value = ''; });
+    state = [null, null, null];
+    render();
+  }
+  $('form').addEventListener('submit', e => {
+    e.preventDefault();
+    if (won()) return;
+    state = judge();
+    if (won()) solved.add(now);
+    render();
+    document.querySelector('input.miss')?.focus({ preventScroll: true });
+    if (won()) $('next').focus({ preventScroll: true });
+  });
+  IDS.forEach((ids, i) => ids.forEach(id => {
+    const el = $(id);
+    el.addEventListener('input', () => { if (state[i]) { state[i] = null; render(); } });
+    el.addEventListener('focus', () => el.select());
+    el.addEventListener('keydown', e => {
+      if (e.key.startsWith('Arrow')) e.stopPropagation();   // 책장이 넘어가지 않게
+      const list = IDS.flat(), at = list.indexOf(id);
+      if (e.key === 'Enter' && at < list.length - 1 && !$(list[at + 1]).value) { e.preventDefault(); $(list[at + 1]).focus(); }
+    });
+  }));
+  $('clear').onclick = wipe;
+  $('next').onclick = () => {
+    if (solved.size === SET.length) { solved.clear(); now = 0; }
+    else do now = (now + 1) % SET.length; while (solved.has(now));
+    wipe();
+  };
+
+  applyLang('ko');
+  if (parent !== window) parent.postMessage({ type: 'module-ready' }, '*');
+</script>
+</body>
+</html>
